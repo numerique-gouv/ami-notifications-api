@@ -73,7 +73,7 @@ describe('/+page.svelte', () => {
     const backButton = screen.getByTestId('back-button');
     await fireEvent.click(backButton);
     await waitFor(() => {
-      expect(spy).toHaveBeenCalledWith('/#/login');
+      expect(spy).toHaveBeenCalledWith('/#/login', undefined);
     });
   });
 
@@ -89,7 +89,7 @@ describe('/+page.svelte', () => {
     const backButton = screen.getByTestId('back-button');
     await fireEvent.click(backButton);
     await waitFor(() => {
-      expect(spy).toHaveBeenCalledWith('/#/help-center');
+      expect(spy).toHaveBeenCalledWith('/#/help-center', undefined);
     });
   });
 
