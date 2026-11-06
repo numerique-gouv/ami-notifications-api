@@ -95,8 +95,8 @@ export const AMIGoto = (
   }
 };
 
-export const AMIBack = (backUrl: string) => {
-  if (history.length > 1) {
+export const AMIBack = (backUrl: string, allowHistoryBack?: boolean) => {
+  if (history.length > 1 && allowHistoryBack !== false) {
     history.back();
   } else {
     self.AMIGoto(backUrl);
