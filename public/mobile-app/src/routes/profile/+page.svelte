@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { PUBLIC_FEATURE_FLAG_MON_FOYER_ENABLED } from '$env/static/public';
   import { AMIGoto } from '$lib/ami-navigation';
   import PersonalDataConsentModal from '$lib/components/modal/PersonalDataConsentModal.svelte';
   import NavWithBackButton from '$lib/components/NavWithBackButton.svelte';
@@ -28,6 +29,13 @@
       title: 'Mes coordonnées',
       iconClass: 'fr-icon-map-pin-user-line',
       id: 'addresses',
+    },
+    {
+      isVisible: PUBLIC_FEATURE_FLAG_MON_FOYER_ENABLED === 'true',
+      url: '/#/profile/foyer/',
+      title: 'Mon foyer',
+      iconClass: 'fr-icon-parent-line',
+      id: 'foyer',
     },
     {
       url: '/#/profile/city/',
