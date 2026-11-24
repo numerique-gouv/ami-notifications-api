@@ -29,7 +29,8 @@
 
 <style>
   .content-header-fixe {
-    padding-top: 7rem;
+    padding-top: 4rem;
+    min-height: 36rem;
 
     &.header-fix-with-logo {
       padding-top: 12rem;
