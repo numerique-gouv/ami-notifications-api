@@ -78,5 +78,9 @@ init-annuaire:
 check-links:
 	$(RUN) python manage.py check_links --sentry
 
+.PHONY: init-sp-actus
+init-sp-actus:
+	$(RUN) python manage.py import_sp_actus
+
 .PHONY: daily-cron
-daily-cron: init-annuaire check-links
+daily-cron: init-annuaire check-links init-sp-actus
