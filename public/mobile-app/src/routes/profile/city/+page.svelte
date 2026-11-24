@@ -31,9 +31,9 @@
   <title>Mon profil - Ma commune</title>
 </svelte:head>
 
-<NavWithBackButton className="small-header" title="Ma commune" {backUrl} />
+<NavWithBackButton title="Ma commune" {backUrl} />
 
-<div class="fr-container profile-content-container fr-pt-10w" data-testid="ma-commune">
+<div class="fr-container profile-content-container fr-pt-14w" data-testid="ma-commune">
   {#if mairie}
     <p class="fr-mb-2w">Votre mairie&nbsp;:</p>
 
