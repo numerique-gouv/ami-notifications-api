@@ -35,6 +35,12 @@
       iconClass: 'fr-icon-school-line',
       id: 'city',
     },
+    {
+      url: '/#/profile/vote/',
+      title: 'Ma situation électorale',
+      iconClass: 'fr-icon-inbox-unarchive-line',
+      id: 'vote',
+    },
   ]);
 
   onMount(async () => {
