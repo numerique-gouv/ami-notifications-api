@@ -9,7 +9,7 @@ import * as AMINavigationMethods from '$lib/ami-navigation';
 import * as personalDataConsentMethods from '$lib/personal-data-consent';
 import { PersonalDataConsent } from '$lib/personal-data-consent';
 import { toastStore } from '$lib/state/toast.svelte';
-import { User, userStore } from '$lib/state/User.svelte';
+import { userStore } from '$lib/state/User.svelte';
 import { expectBackButtonPresent, mockUserIdentity, mockUserInfo } from '$tests/utils';
 import Page from './+page.svelte';
 
@@ -218,9 +218,6 @@ describe('/+page.svelte', () => {
       ).mockResolvedValue(personalDataConsent);
 
       delete userStore.connected?.identity?.address;
-      const spyDeleteScheduled = vi
-        .spyOn(User.prototype, 'deleteScheduledNotifications')
-        .mockResolvedValue();
       const connectedUser = userStore.connected;
       if (!connectedUser) {
         throw new Error('User should be connected');
@@ -290,7 +287,6 @@ describe('/+page.svelte', () => {
         expect(
           userStore.connected?.identity?.dataDetails.address.lastUpdate
         ).not.toBeUndefined();
-        expect(spyDeleteScheduled).toHaveBeenCalledTimes(1);
         expect(spy).toHaveBeenCalledWith(
           'Information bien enregistrée !',
           'success',
@@ -317,7 +313,6 @@ describe('/+page.svelte', () => {
         expect(
           userStore.connected?.identity?.dataDetails.address.lastUpdate
         ).not.toBeUndefined();
-        expect(spyDeleteScheduled).toHaveBeenCalledTimes(2);
       });
     });
   });
@@ -336,7 +331,6 @@ describe('/+page.svelte', () => {
       vi.spyOn(personalDataConsent, 'updateConsent').mockResolvedValue(true);
 
       delete userStore.connected?.identity?.address;
-      vi.spyOn(User.prototype, 'deleteScheduledNotifications').mockResolvedValue();
       const connectedUser = userStore.connected;
       if (!connectedUser) {
         throw new Error('User should be connected');

@@ -7,7 +7,7 @@ import {
   getPeriod,
 } from '$lib/followup';
 import { type User, userStore } from '$lib/state/User.svelte';
-import { dateToISO, getTimestamp, uniqueId } from '$lib/utils';
+import { getTimestamp, uniqueId } from '$lib/utils';
 
 export type Kind = 'holiday' | 'election' | 'personal';
 
@@ -331,9 +331,6 @@ export class Agenda {
     // build items from followup
     this.createPersonalItems(followupItems);
 
-    // do something with school holidays for OTVs
-    this.processOTVs(school_holidays);
-
     // sort items by date
     this._items.sort((a, b) => (a.date?.getTime() || 0) - (b.date?.getTime() || 0));
   }
@@ -455,57 +452,6 @@ export class Agenda {
       title += ` ${holiday.emoji}`;
     }
     return new Item(uniqueId(), 'holiday', title, '', null, holiday.date, null, null);
-  }
-
-  private processOTVs(school_holidays: APIAgendaItem[]) {
-    const seenSchoolHolidays: Set<string> = new Set();
-    school_holidays.forEach((holiday) => {
-      if (!holiday.start_date || !holiday.end_date) {
-        // should not happen for school holiday
-        return;
-      }
-      const userZone = this._connectedUser?.identity.address?.zone;
-      const key = JSON.stringify({
-        desc: holiday.title,
-        year: holiday.start_date.getFullYear(),
-      });
-      if (seenSchoolHolidays.has(key)) {
-        return;
-      }
-      if (userZone === undefined) {
-        // don't push OTV's if user has no address
-        return;
-      }
-      if (userZone !== undefined && !holiday.zones.includes(userZone)) {
-        // Only push OTV notification for the user's zone, if present
-        return;
-      }
-      seenSchoolHolidays.add(key);
-      if (holiday.end_date < this._today) {
-        // exclude past school holiday
-        return;
-      }
-      this.pushOTVNotification(holiday);
-    });
-  }
-
-  private pushOTVNotification(holiday: APIAgendaItem) {
-    if (!holiday.start_date) {
-      // should not happen for school holiday
-      return;
-    }
-    const startDate = new Date(holiday.start_date.getTime() - 3 * 7 * oneday_in_ms);
-    const scheduledNotificationKey = `ami-otv:d-3w:${holiday.start_date.getFullYear()}:${slugify(holiday.title)}`;
-    const scheduledNotification = {
-      content_title: 'Et si on veillait sur votre logement ? 👮',
-      content_body:
-        'Demandez l’Opération Tranquillité Vacances afin de partir en vacances l’esprit (plus) tranquille.',
-      content_icon: 'fr-icon-megaphone-line',
-      reference: scheduledNotificationKey,
-      internal_url: `/#/procedure?date=${dateToISO(startDate)}`,
-      scheduled_at: startDate,
-    };
-    this._connectedUser?.createScheduledNotification(scheduledNotification);
   }
 
   private createElectionItems(elections: APIAgendaItem[]) {
