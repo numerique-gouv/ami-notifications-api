@@ -24,7 +24,7 @@ class Migration(migrations.Migration):
                     ),
                 ),
                 ("nonce", models.CharField(max_length=256)),
-                ("context", models.JSONField(blank=True, null=True)),
+                ("encrypted_context", models.BinaryField(blank=True, null=True)),
                 ("created_at", models.DateTimeField(auto_now_add=True)),
                 ("updated_at", models.DateTimeField(auto_now=True)),
                 (
