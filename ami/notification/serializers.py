@@ -40,19 +40,6 @@ class NotificationSerializer(serializers.ModelSerializer):
         model = Notification
 
 
-class ScheduledNotificationCreateSerializer(serializers.Serializer):
-    content_title = serializers.CharField(allow_blank=False)
-    content_body = serializers.CharField(allow_blank=False)
-    content_icon = serializers.CharField(allow_blank=False)
-    reference = serializers.CharField(allow_blank=False)
-    internal_url = serializers.CharField(allow_blank=False, default=None)
-    scheduled_at = serializers.DateTimeField()
-
-
-class ScheduledNotificationResponseSerializer(serializers.Serializer):
-    scheduled_notification_id = serializers.UUIDField()
-
-
 class PartnerEventCreateMixin:
     def validate(self, attrs):
         # check that if at least one item field is provided, all required item fields are set
