@@ -52,10 +52,10 @@
 </svelte:head>
 
 <div class="themes fr-px-2w">
-  <NavWithBackButton title="Thèmes" {backUrl} />
-  <div class="themes-container fr-pt-14w fr-pb-14w">
+  <NavWithBackButton className="small-header" title="Thèmes" {backUrl} />
+  <div class="themes-container fr-pt-10w fr-pb-14w">
     {#if selectedThemes.length}
-      <div class="themes-clear fr-pt-2w">
+      <div class="themes-clear">
         <button
           type="button"
           class="fr-btn fr-btn--tertiary"
@@ -67,28 +67,32 @@
         </button>
       </div>
     {/if}
-    {#each THEMES as theme}
-      <div class="fr-pt-2w">
-        <div class="fr-checkbox-group">
-          <input
-            name="checkbox"
-            id={theme.id}
-            type="checkbox"
-            checked={selectedThemes.includes(theme.id)}
-            onchange={(e) => saveThemes(theme.id, (e.target as HTMLInputElement).checked)}
-            data-testid={theme.id}
-          >
-          <label class="fr-label" for={theme.id}>
-            <div aria-hidden="true">
+    <p class="fr-sr-only">
+      Dès la sélection/désélection d’un filtre, votre choix est enregistré.
+    </p>
+    <div class="themes-list">
+      {#each THEMES as theme}
+        <div class="fr-mb-3w">
+          <div class="fr-checkbox-group">
+            <input
+              name="checkbox-{theme.id}"
+              id={theme.id}
+              type="checkbox"
+              checked={selectedThemes.includes(theme.id)}
+              onchange={(e) => saveThemes(theme.id, (e.target as HTMLInputElement).checked)}
+              data-testid={theme.id}
+            >
+            <label class="fr-label" for={theme.id}>
               <p
-                class="fr-badge fr-badge--sm fr-badge--icon-left {theme.icon} {theme.badgeClassName}"
+                aria-hidden="true"
+                class="fr-badge fr-badge--sm fr-badge--icon-left fr-mr-2w {theme.icon} {theme.badgeClassName}"
               ></p>
-            </div>
-            {theme.label}
-          </label>
+              {theme.label}
+            </label>
+          </div>
         </div>
-      </div>
-    {/each}
+      {/each}
+    </div>
     <div class="fr-p-2w themes-footer">
       <button
         class="fr-btn fr-btn--secondary cancel-button am-btn-w100"
@@ -112,6 +116,34 @@
       width: 100%;
       background-color: var(--background-lifted-grey);
       border-top: 1px solid var(--border-default-grey);
+    }
+
+    .themes-clear {
+      position: fixed;
+      z-index: 1100;
+      top: 0.75rem;
+      right: 1rem;
+    }
+
+    .themes-list {
+      .fr-badge {
+        min-height: 1.5rem;
+        flex-shrink: 0;
+        &:before {
+          margin: 0;
+        }
+      }
+
+      .fr-checkbox-group input[type="checkbox"] + label {
+        margin-left: 2.5rem;
+        flex-wrap: nowrap;
+
+        &:before {
+          left: -2.5rem;
+          top: 50%;
+          transform: translateY(-50%);
+        }
+      }
     }
   }
 </style>
