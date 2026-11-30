@@ -12,11 +12,6 @@ import * as auth from '$lib/auth';
 import { emit } from '$lib/bridges/nativeBridge';
 import { franceConnectLogout, parseJwt } from '$lib/france-connect';
 import { disableNotificationsAtLogout } from '$lib/notifications';
-import {
-  createScheduledNotification as createScheduledNotificationFunc,
-  deleteScheduledNotifications as deleteScheduledNotificationsFunc,
-  type ScheduledNotification,
-} from '$lib/scheduled-notifications';
 import { Preferences, type ZoneInfo } from '$lib/state/preferences';
 import * as telemetry from '$lib/telemetry';
 import { formatShortDate } from '$lib/utils';
@@ -61,7 +56,6 @@ export type UserIdentity = {
   preferred_username?: string | null;
   email: string;
   address?: AddressType;
-  scheduledNotificationsCreatedKeys: string[];
   dataDetails: DataDetails;
   preferences: Preferences;
   hasPersonalization: boolean;
@@ -176,8 +170,6 @@ export class User {
         parsedIdentity?.preferred_username || this._pivot.preferred_username,
       email: parsedIdentity?.email || this._pivot.email,
       address: parsedIdentity?.address,
-      scheduledNotificationsCreatedKeys:
-        parsedIdentity?.scheduledNotificationsCreatedKeys || [],
       dataDetails: parsedIdentity?.dataDetails || {},
       preferences: parsedIdentity?.preferences,
       hasPersonalization: parsedIdentity?.hasPersonalization || false,
@@ -324,38 +316,6 @@ export class User {
 
   formatBirthdate(birthdate: string) {
     return formatShortDate(birthdate);
-  }
-
-  addScheduledNotificationCreatedKey(key: string) {
-    const scheduledNotificationsCreatedKeys = new Set(
-      this._identity.scheduledNotificationsCreatedKeys
-    );
-    scheduledNotificationsCreatedKeys.add(key);
-    this._identity.scheduledNotificationsCreatedKeys = [
-      ...scheduledNotificationsCreatedKeys,
-    ];
-    localStorage.setItem('user_identity', JSON.stringify(this.identity));
-  }
-
-  clearScheduledNotificationCreatedKey() {
-    this._identity.scheduledNotificationsCreatedKeys = [];
-    localStorage.setItem('user_identity', JSON.stringify(this.identity));
-  }
-
-  async createScheduledNotification(scheduledNotification: ScheduledNotification) {
-    const scheduledNotificationKey = scheduledNotification.reference;
-    const scheduledNotificationsCreatedKeys = new Set(
-      this._identity.scheduledNotificationsCreatedKeys
-    );
-    if (!scheduledNotificationsCreatedKeys.has(scheduledNotificationKey)) {
-      await createScheduledNotificationFunc(scheduledNotification);
-      this.addScheduledNotificationCreatedKey(scheduledNotificationKey);
-    }
-  }
-
-  async deleteScheduledNotifications() {
-    await deleteScheduledNotificationsFunc();
-    this.clearScheduledNotificationCreatedKey();
   }
 
   async updateIdentity() {

@@ -143,8 +143,6 @@
     submittedAddress = selectedAddress;
     if (userStore.connected) {
       userStore.connected.setAddress(selectedAddress);
-      // delete old scheduled notifications
-      userStore.connected.deleteScheduledNotifications();
       toastStore.addToast('Information bien enregistrée !', 'success', 3000, false);
     }
     console.log(submittedAddress);
@@ -155,8 +153,6 @@
     hasSelectedAddress = false;
     if (userStore.connected) {
       userStore.connected.setAddress(undefined);
-      // delete old scheduled notifications
-      userStore.connected.deleteScheduledNotifications();
     }
     disabledButton = false;
     selectedAddress = undefined;
