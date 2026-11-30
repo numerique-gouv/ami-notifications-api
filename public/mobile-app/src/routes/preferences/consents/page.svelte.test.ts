@@ -46,6 +46,23 @@ describe('/+page.svelte', () => {
     expect(document.querySelector('.skeleton')).not.toBeNull();
   });
 
+  test('should register event listner on mount, unregister on unmout', () => {
+    const add = vi.spyOn(window, 'addEventListener');
+    const remove = vi.spyOn(window, 'removeEventListener');
+
+    const { unmount } = render(Page);
+    expect(add).toHaveBeenCalledWith(
+      'ami:reload-push-notification-state',
+      expect.anything()
+    );
+
+    unmount();
+    expect(remove).toHaveBeenCalledWith(
+      'ami:reload-push-notification-state',
+      expect.anything()
+    );
+  });
+
   describe('When user toggles on', () => {
     test('should enable consent', async () => {
       // Given
@@ -382,6 +399,48 @@ describe('/+page.svelte', () => {
 
       // Then
       expect(screen.queryByTestId('push-notification-btn')).toBeInTheDocument();
+    });
+    test('should hide block if push notification state has changed', async () => {
+      // Given
+      await userStore.login(mockUserInfo);
+
+      vi.spyOn(nativeAppStateMethods, 'isPushNotificationEnabled')
+        .mockReturnValueOnce(false)
+        .mockReturnValueOnce(true);
+
+      const apiPartnersItem1: APIPartnersItem = {
+        slug: 'dinum-ami',
+        name: 'AMI',
+        link: 'http://fake-link-1',
+      };
+      const apiPartnersItem2: APIPartnersItem = {
+        slug: 'dinum-dn',
+        name: 'Démarche Numérique',
+        link: 'http://fake-link-2',
+      };
+      const partners = new Partners([apiPartnersItem1, apiPartnersItem2]);
+      vi.spyOn(partnersMethods, 'buildPartners').mockResolvedValue(partners);
+
+      const consentsItem1 = new ConsentsItem('dinum-ami', 'AMI', new Date());
+      const consentsItem2 = new ConsentsItem('dinum-dn', 'Démarche Numérique', null);
+      const consents = new Consents(
+        { consents: [consentsItem1, consentsItem2] },
+        partners.items
+      );
+      vi.spyOn(consentsMethods, 'buildConsents').mockResolvedValue(consents);
+
+      render(Page);
+      await waitAfterSkeleton();
+
+      expect(screen.queryByTestId('push-notification-btn')).toBeInTheDocument();
+
+      // When
+      window.dispatchEvent(new CustomEvent('ami:reload-push-notification-state'));
+
+      // Then
+      await waitFor(() => {
+        expect(screen.queryByTestId('push-notification-btn')).not.toBeInTheDocument();
+      });
     });
     test('should not display block as push notification is enabled', async () => {
       // Given

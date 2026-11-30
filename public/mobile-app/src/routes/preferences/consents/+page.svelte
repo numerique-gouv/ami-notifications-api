@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onDestroy, onMount } from 'svelte';
   import { SvelteMap } from 'svelte/reactivity';
   import { AMIGoto } from '$lib/ami-navigation';
   import { isPushNotificationEnabled } from '$lib/bridges/nativeAppState';
@@ -25,7 +25,7 @@
   let partners: Partners = $state() as Partners;
   let followup: Followup = $state() as Followup;
   let displayWarningBlocks: SvelteMap<string, boolean> = new SvelteMap();
-  let pushNotificationEnabled = isPushNotificationEnabled();
+  let pushNotificationEnabled: boolean = $state(isPushNotificationEnabled());
 
   const buildConsentsAndPartners = async () => {
     partners = await buildPartners(); // expected side-effect
@@ -41,11 +41,26 @@
     updateWarningBlock();
   };
 
+  const reloadPushNotificationEnabled = async () => {
+    pushNotificationEnabled = isPushNotificationEnabled();
+  };
+
   onMount(async () => {
     if (!userStore.connected) {
       AMIGoto('/#/login');
       return;
     }
+    window.addEventListener(
+      'ami:reload-push-notification-state',
+      reloadPushNotificationEnabled
+    );
+  });
+
+  onDestroy(async () => {
+    window.removeEventListener(
+      'ami:reload-push-notification-state',
+      reloadPushNotificationEnabled
+    );
   });
 
   const selectAll = async () => {
