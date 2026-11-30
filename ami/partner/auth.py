@@ -2,6 +2,7 @@ import logging
 
 import sentry_sdk
 from django.conf import settings
+from django.db.models import Q
 from drf_spectacular.authentication import BasicScheme
 from rest_framework.authentication import BasicAuthentication
 from rest_framework.exceptions import AuthenticationFailed
@@ -20,9 +21,13 @@ class PartnerBasicAuthentication(BasicAuthentication):
             partner = Partner()
             logger.error("API call with empty partner authentication identifier")
         else:
-            try:
-                partner = Partner.objects.get(authentication_identifier=userid)
-            except Partner.DoesNotExist:
+            if settings.FEATURE_FLAG_PARTNER_SLUG_AUTH:
+                partner = Partner.objects.filter(
+                    Q(authentication_identifier=userid) | Q(slug=userid)
+                ).first()
+            else:
+                partner = Partner.objects.filter(authentication_identifier=userid).first()
+            if not partner:
                 logger.error("API call with unknown partner authentication identifier")
                 partner = Partner()
                 bad_auth = True

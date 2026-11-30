@@ -117,3 +117,18 @@ def test_partner_authentication_ip_allow_list_custom_header(settings, caplog):
     partner.save()
     PartnerBasicAuthentication().authenticate_credentials("test", "test", request)
     assert getattr(request, "ami_partner") == partner
+
+
+@pytest.mark.django_db
+def test_partner_authentication_with_slug(settings):
+    partner = Partner.objects.create(
+        slug="test", authentication_identifier="test-id", name="Partner", consent_is_enabled=True
+    )
+    settings.PARTNERS_SECRETS = {"test": "test"}
+    request = APIRequestFactory().get("/")
+    with pytest.raises(AuthenticationFailed):
+        PartnerBasicAuthentication().authenticate_credentials("test", "test", request)
+
+    settings.FEATURE_FLAG_PARTNER_SLUG_AUTH = True
+    PartnerBasicAuthentication().authenticate_credentials("test", "test", request)
+    assert getattr(request, "ami_partner") == partner
