@@ -2,12 +2,17 @@ import { PUBLIC_APP_URL } from '$env/static/public';
 import { emit } from '$lib/bridges/nativeBridge';
 import { getUrlAliases } from '$lib/urlAliases';
 
-window.WebAppBridge = {
-  getUrlAliases: () => JSON.stringify(getUrlAliases()),
-  getAuthenticationUrls: () => authenticationUrls,
+export const initWebAppBridge = () => {
+  window.WebAppBridge = {
+    getUrlAliases: () => JSON.stringify(getUrlAliases()),
+    getAuthenticationUrls: () => authenticationUrls,
+  };
 };
 
 export const notifyWebappBridgeReady = () => {
+  if (!window.WebAppBridge) {
+    initWebAppBridge();
+  }
   emit('webappBridgeReady');
 };
 

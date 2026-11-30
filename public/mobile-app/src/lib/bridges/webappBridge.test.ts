@@ -1,5 +1,6 @@
 import { describe, expect, test, vi } from 'vitest';
 import '@testing-library/jest-dom/vitest';
+import { initWebAppBridge } from '$lib/bridges/webappBridge';
 import * as UrlAliasesMethods from '$lib/urlAliases';
 
 describe('/webappBridge.ts', () => {
@@ -11,7 +12,7 @@ describe('/webappBridge.ts', () => {
         { pattern: '/#/resources/:id', alias: 'resource:detail' },
       ];
       vi.spyOn(UrlAliasesMethods, 'getUrlAliases').mockReturnValue(aliases);
-      await import('$lib/bridges/webappBridge');
+      initWebAppBridge();
 
       // When
       const result = window.WebAppBridge.getUrlAliases();
@@ -22,6 +23,9 @@ describe('/webappBridge.ts', () => {
   });
   describe('getAuthenticationUrls', () => {
     test('should return the list of authentication urls', async () => {
+      // Given
+      initWebAppBridge();
+
       // When
       const result = window.WebAppBridge.getAuthenticationUrls();
 
