@@ -23,6 +23,15 @@
       userFcHash = localStorage.getItem('user_fc_hash') || '<error>';
       userDebugFcHash = userFcHash.substring(0, 9);
     }
+
+    function updateViewportHeight() {
+      document.documentElement.style.setProperty(
+        '--app-vheight',
+        `${window.innerHeight}px`
+      );
+    }
+    window.addEventListener('resize', updateViewportHeight);
+    updateViewportHeight();
   });
 </script>
 
@@ -56,7 +65,10 @@
     </div>
   </div>
 
-  <p class="fr-m-4v am-text-mention-grey debug-infos" data-testid="debug-infos">
+  <p
+    class="fr-m-2w fr-text--xs am-text-mention-grey debug-infos"
+    data-testid="debug-infos"
+  >
     version :
     {#if platform && version}
       {platform} {version} ·
@@ -69,7 +81,7 @@
 
 <style>
   .contact-page {
-    min-height: 100vh;
+    min-height: var(--app-vheight);
     display: flex;
     flex-direction: column;
     .contact-page-wrapper {
