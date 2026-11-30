@@ -35,9 +35,8 @@
   <title>Filtres</title>
 </svelte:head>
 
-<NavWithBackButton title="" {backUrl} />
+<NavWithBackButton title="Filtres" {backUrl} />
 
-<div class="filters-container fr-pt-8w fr-px-2w">
-  <h1 class="fr-h2 fr-mb-4w">Filtres</h1>
+<div class="filters-container fr-pt-14w fr-px-2w">
   <SideMenu sideMenus={sideMenuEntries} />
 </div>

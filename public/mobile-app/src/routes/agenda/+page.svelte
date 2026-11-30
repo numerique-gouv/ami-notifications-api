@@ -38,7 +38,7 @@
         type="button"
         onclick={()=>AMIGoto("/#/agenda/filters")}
       >
-        Préférences
+        Filtrer dans mon agenda
       </button>
     </div>
   </div>
@@ -99,6 +99,12 @@
             <AgendaItemModal item={item} bind:agenda={agenda} index="agenda-next-{i}" />
           {/each}
         </div>
+      </div>
+    {/if}
+
+    {#if agenda && agenda.now.length===0 && agenda.next.length===0}
+      <div class="fr-py-3w">
+        <p>Aucun résultat ne correspond à votre filtre</p>
       </div>
     {/if}
   {/await}
