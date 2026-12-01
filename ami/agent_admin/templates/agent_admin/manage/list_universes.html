@@ -1,0 +1,30 @@
+{% extends "agent_admin/base.html" %}
+{% load dsfr_tags %}
+
+{% block content %}
+  <h1>Gestion des univers</h1>
+
+  <div class="fr-table fr-table--multiline">
+    <div class="fr-table__wrapper">
+      <div class="fr-table__container">
+        <div class="fr-table__content">
+          <table>
+            <tbody>
+              {% for universe in object_list %}
+                <tr>
+                  <td>
+                    {{ universe.title }}
+                  </td>
+                  <td>
+                    <a href="{% url 'agent-admin:manage:detail-universe' universe.id %}" class="fr-link"><span class="fr-text--xs">détail</span></a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% dsfr_button_group btn_group %}
+{% endblock %}
