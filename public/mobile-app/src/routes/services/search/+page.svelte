@@ -4,9 +4,9 @@
   import ServicesItemModal from '$lib/components/modal/ServicesItemModal.svelte';
   import NavWithBackButton from '$lib/components/NavWithBackButton.svelte';
   import ServicesItem from '$lib/components/ServicesItem.svelte';
-  import { buildFollowup, type Followup } from '$lib/followup';
+  import { buildFollowupFromLocalStorage, type Followup } from '$lib/followup';
   import {
-    buildServices,
+    buildServicesFromLocalStorage,
     type ServicesItem as Item,
     type Services,
     type ServicesItemSearchResult,
@@ -27,7 +27,8 @@
       AMIGoto('/#/login');
       return;
     }
-    [followup, services] = await Promise.all([buildFollowup(), buildServices()]);
+    followup = await buildFollowupFromLocalStorage();
+    services = await buildServicesFromLocalStorage();
     document.getElementById('search-input')?.focus();
   });
 

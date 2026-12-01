@@ -1,6 +1,10 @@
 import { describe, expect, test, vi } from 'vitest';
 import '@testing-library/jest-dom/vitest';
-import { archiveFollowupItem, retrieveFollowup } from '$lib/api-followup';
+import {
+  archiveFollowupItem,
+  retrieveFollowup,
+  retrieveFollowupFromLocalStorage,
+} from '$lib/api-followup';
 
 const followupItemsData = {
   notifications: {
@@ -460,6 +464,60 @@ describe('/api-followup', () => {
           notifications: followupItemsData.notifications.items,
         });
       }
+    });
+  });
+
+  describe('retrieveFollowupFromLocalStorage', () => {
+    test('should get followup items from localstorage when localstorage has data', () => {
+      // Given
+      window.localStorage.setItem(
+        'notifications_followup_source',
+        JSON.stringify(followupItemsData.notifications)
+      );
+
+      // When
+      const result = retrieveFollowupFromLocalStorage();
+
+      // Then
+      expect(result).toEqual({
+        notifications: followupItemsData.notifications.items,
+      });
+    });
+
+    test('should return null when followup items entry is missing in localstorage', () => {
+      // Given
+      window.localStorage.removeItem('notifications_followup_source');
+
+      // When
+      const result = retrieveFollowupFromLocalStorage();
+
+      // Then
+      expect(result).toBeNull();
+    });
+
+    test('should return null when followup items entry is wrong in localstorage', () => {
+      // Given
+      window.localStorage.setItem('notifications_followup_source', 'wrong');
+
+      // When
+      const result = retrieveFollowupFromLocalStorage();
+
+      // Then
+      expect(result).toBeNull();
+    });
+
+    test('should return null when followup items entry is in failed status in localstorage', () => {
+      // Given
+      window.localStorage.setItem(
+        'notifications_followup_source',
+        '{ status: "failed" }'
+      );
+
+      // When
+      const result = retrieveFollowupFromLocalStorage();
+
+      // Then
+      expect(result).toBeNull();
     });
   });
 
