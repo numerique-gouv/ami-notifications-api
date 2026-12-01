@@ -107,16 +107,6 @@
               <li>
                 <button
                   type="button"
-                  class="fr-sidemenu__link fr-text--regular fr-icon-edit-fill"
-                  onclick={()=> AMIGoto(getContactUrl(userFcHash))}
-                  data-testid="connection-help-link-url"
-                >
-                  Faire une demande en ligne
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
                   class="fr-sidemenu__link fr-text--regular fr-icon-mail-fill"
                   onclick={() => window.location.href = getContactMailToUri(userFcHash)}
                   data-testid="connection-help-link-email"
