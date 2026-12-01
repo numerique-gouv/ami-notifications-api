@@ -1,6 +1,7 @@
 import asyncio
 import logging
 
+import lxml.etree
 import markdown
 import pyquery
 from django.conf import settings
@@ -49,8 +50,13 @@ class Command(BaseCommand):
 
         for section in Section.objects.all().select_related("page"):
             source = f"Page « {section.page.title} - {section.title} »"
-            for a_tag in pyquery.PyQuery(markdown.markdown(section.text)).find("a[href]"):
-                collect_link(source, a_tag.attrib["href"])
+            try:
+                for a_tag in pyquery.PyQuery(markdown.markdown(section.text)).find("a[href]"):
+                    collect_link(source, a_tag.attrib["href"])
+            except lxml.etree.ParserError:
+                # skip section if it cannot be parsed
+                logger.exception(f"Erreur à l’analyse de {source}")
+                continue
 
         errors = asyncio.run(self.check_links(links, verbosity))
 

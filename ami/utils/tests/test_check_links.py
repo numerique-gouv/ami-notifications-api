@@ -138,6 +138,15 @@ def test_management_command_check_links_errors_in_pages(db, httpx_mock, partner)
     )
 
 
+def test_management_command_check_links_empty_section(db):
+    page = Page.objects.create(slug="test", title="test")
+    Section.objects.create(page=page, slug="section", title="section", order=0, text="")
+
+    out = StringIO()
+    call_command("check_links", stdout=out)
+    assert out.getvalue() == "Pas d’erreur détectée\n"
+
+
 def test_management_command_check_links_errors_send_mail(db, httpx_mock):
     out = StringIO()
     with mock.patch("ami.utils.management.commands.check_links.send_mail") as mock_send:
