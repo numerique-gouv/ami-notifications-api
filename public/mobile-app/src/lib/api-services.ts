@@ -16,6 +16,13 @@ export type APIServices = {
   internal: APIServicesItem[];
 };
 
+const buildApiServices = (apiServicesData: { internal: string }) => {
+  const apiServices = {
+    internal: JSON.parse(apiServicesData.internal).items || ([] as APIServicesItem[]),
+  } as APIServices;
+  return apiServices;
+};
+
 export const retrieveServices = async (
   date: Date | null = null
 ): Promise<APIServices> => {
@@ -65,10 +72,25 @@ export const retrieveServices = async (
       }
     }
   }
-  const apiServices = {
-    internal: JSON.parse(apiServicesData.internal).items || ([] as APIServicesItem[]),
-  } as APIServices;
-  return apiServices;
+  return buildApiServices(apiServicesData);
+};
+
+export const retrieveServicesFromLocalStorage = (): APIServices | null => {
+  const apiServicesData = {
+    internal: localStorage.getItem('internal_services_source') || '{}',
+  };
+  type APIServicesKey = keyof typeof apiServicesData;
+  for (const key of Object.keys(apiServicesData) as APIServicesKey[]) {
+    try {
+      const data = JSON.parse(apiServicesData[key]);
+      if (!data || data.status !== 'success') {
+        return null;
+      }
+    } catch {
+      return null;
+    }
+  }
+  return buildApiServices(apiServicesData);
 };
 
 const PARAMETER_DEFINITIONS = {

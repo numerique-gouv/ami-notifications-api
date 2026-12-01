@@ -5,6 +5,7 @@ import {
   getServicesItemParameters,
   isParameterKey,
   retrieveServices,
+  retrieveServicesFromLocalStorage,
 } from '$lib/api-services';
 
 const apiServicesData = {
@@ -421,6 +422,57 @@ describe('/api-services', () => {
         internal: apiServicesData.internal.items,
       });
       expect(window.localStorage.getItem('services_minisearch')).not.toBeNull();
+    });
+  });
+
+  describe('retrieveServicesFromLocalStorage', () => {
+    test('should get followup items from localstorage when localstorage has data', async () => {
+      // Given
+      window.localStorage.setItem(
+        'internal_services_source',
+        JSON.stringify(apiServicesData.internal)
+      );
+
+      // When
+      const result = retrieveServicesFromLocalStorage();
+
+      // Then
+      expect(result).toEqual({
+        internal: apiServicesData.internal.items,
+      });
+    });
+
+    test('should return null when services items entry is missing in localstorage', async () => {
+      // Given
+      window.localStorage.removeItem('internal_services_source');
+
+      // When
+      const result = retrieveServicesFromLocalStorage();
+
+      // Then
+      expect(result).toBeNull();
+    });
+
+    test('should return null when services items entry is wrong in localstorage', async () => {
+      // Given
+      window.localStorage.setItem('internal_services_source', 'wrong');
+
+      // When
+      const result = retrieveServicesFromLocalStorage();
+
+      // Then
+      expect(result).toBeNull();
+    });
+
+    test('should return null when services items entry is in failed status in localstorage', async () => {
+      // Given
+      window.localStorage.setItem('internal_services_source', '{ status: "failed" }');
+
+      // When
+      const result = retrieveServicesFromLocalStorage();
+
+      // Then
+      expect(result).toBeNull();
     });
   });
 
