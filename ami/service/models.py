@@ -3,7 +3,7 @@ import uuid
 from django.db import models
 
 from ami.partner.models import Partner
-from ami.service.schemas import ServicesItem
+from ami.service.schemas import OrganismItem, ServicesItem, UniverseItem
 from ami.user.models import User
 
 
@@ -21,6 +21,16 @@ class Universe(models.Model):
     def __str__(self):
         return self.title
 
+    def to_universe_item(self):
+        return UniverseItem(
+            id=self.slug,
+            title=self.title,
+            pictogram=self.pictogram,
+            organisms=[o.to_organism_item() for o in self.prefetched_organisms],  # type: ignore[reportAttributeAccessIssue]
+            created_at=self.created_at,
+            updated_at=self.updated_at,
+        )
+
 
 class Organism(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
@@ -33,6 +43,14 @@ class Organism(models.Model):
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    def to_organism_item(self):
+        return OrganismItem(
+            title=self.title,
+            url=self.url,
+            created_at=self.created_at,
+            updated_at=self.updated_at,
+        )
 
 
 class Service(models.Model):
@@ -90,6 +108,7 @@ class Service(models.Model):
             description=self.description,
             url=self.url,
             icon=self.icon,
+            universes=[u.slug for u in self.universes.filter(enabled=True).order_by("title")],
             with_silent_login=self.with_silent_login,
             created_at=self.created_at,
             updated_at=self.updated_at,
