@@ -33,6 +33,11 @@
                         <span class="fr-text--xs">{{ service.service_name }}</span>
                       </td>
                       <td>
+                        {% for universe in service.universes.all|dictsort:"title" %}
+                          {{ universe }}{% if not forloop.last %}, {% endif %}
+                        {% endfor %}
+                      </td>
+                      <td>
                         <a href="{% url 'agent-admin:manage:edit-service' service.id %}" class="fr-link"><span class="fr-text--xs">modifier</span></a>
                       </td>
                     </tr>
@@ -85,6 +90,11 @@
                         <span class="{{ service.icon }}"></span> {{ service.title }}
                         <br />
                         <span class="fr-text--xs">{{ service.service_name }}</span>
+                      </td>
+                      <td>
+                        {% for universe in service.universes.all|dictsort:"title" %}
+                          {{ universe }}{% if not forloop.last %}, {% endif %}
+                        {% endfor %}
                       </td>
                       <td>
                         <a href="{% url 'agent-admin:manage:edit-service' service.id %}" class="fr-link"><span class="fr-text--xs">modifier</span></a>
