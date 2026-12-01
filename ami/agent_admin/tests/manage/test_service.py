@@ -585,13 +585,13 @@ def test_delete_service_not_found(app, admin_agent: Agent):
 
 
 @pytest.mark.django_db
-def test_delete_user_method_not_allowed(app, admin_agent: Agent):
+def test_delete_service_method_not_allowed(app, admin_agent: Agent):
     app.set_user(admin_agent.user)
     app.get(f"/agent-admin/manage/service/{uuid.uuid4()}/delete/", status=405)
 
 
 @pytest.mark.django_db
-def test_delete_user_without_agent_admin_auth(app) -> None:
+def test_delete_service_without_agent_admin_auth(app) -> None:
     assert_query_fails_without_agent_admin_auth(
         app, f"/agent-admin/manage/service/{uuid.uuid4()}/delete/", method="post"
     )

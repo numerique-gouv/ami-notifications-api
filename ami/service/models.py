@@ -22,6 +22,7 @@ class Universe(models.Model):
 class Organism(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
 
+    universe_id: uuid.UUID  # For typing purposes: this is only a type annotation
     universe = models.ForeignKey(Universe, on_delete=models.deletion.CASCADE)
 
     title = models.CharField()
