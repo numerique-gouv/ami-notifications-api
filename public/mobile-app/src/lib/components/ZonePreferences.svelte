@@ -101,14 +101,14 @@
   {/if}
   <div class="zones-content fr-pb-9w {fromPage === 'preferences' ? 'fr-pt-14w': ''}">
     <div class="preferences-city-search-container fr-mb-3w">
-      <p class="fr-mb-1w">
+      <p class="fr-mb-2w">
         Quelles zones scolaires et communes associées voulez-vous voir affichées dans
         votre agenda&nbsp;?
       </p>
       <div class="preferences-city-add">
         <button
           type="button"
-          class="fr-btn fr-btn--secondary am-btn-w100"
+          class="fr-btn fr-btn--secondary fr-btn--lg am-btn-w100"
           onclick={() => AMIGoto('/#/preferences/zones/city')}
           data-testid="add-address"
         >
@@ -131,9 +131,12 @@
     </div>
 
     <div class="preferences-content-container">
+      <p class="fr-sr-only">
+        Dès la sélection/désélection, votre choix est enregistré.
+      </p>
       <div class="fr-pb-3w am-zone-checkbox-container">
         {#each zoneInfos as zoneInfo}
-          <div class="fr-pt-2w">
+          <div class="fr-mb-4w">
             <div class="fr-checkbox-group">
               <input
                 name="checkbox"
@@ -151,7 +154,7 @@
               {#each zoneInfo.tags as tag (tag.id)}
                 {#if tag.removable}
                   <button
-                    class="fr-tag fr-mt-1w fr-tag--dismiss"
+                    class="fr-tag fr-tag--dismiss fr-mt-1w fr-mr-1w fr-background-action-low--blue-france fr-text-action-high--blue-france"
                     type="button"
                     aria-label="Retirer {tag.label}"
                     id={tag.id}
@@ -210,6 +213,15 @@
       button.fr-btn--tertiary-no-outline {
         text-decoration: underline;
         text-underline-offset: 0.125rem;
+      }
+    }
+
+    .am-zone-checkbox-container {
+      .fr-checkbox-group input[type="checkbox"] + label {
+        margin-left: 2.5rem;
+        &:before {
+          left: -2.5rem;
+        }
       }
     }
   }
