@@ -161,11 +161,10 @@ describe('/+page.svelte', () => {
 
     // Then
     const connectionHelpButton = screen.getByTestId('connection-help-button');
-    expect(screen.queryByTestId('connection-help-link-url')).not.toBeVisible();
+    expect(screen.queryByTestId('connection-help-link-email')).not.toBeVisible();
     await waitFor(() => {
       connectionHelpButton.click();
       // now the popup is open
-      expect(screen.queryByTestId('connection-help-link-url')).toBeInTheDocument();
       expect(screen.queryByTestId('connection-help-link-email')).toBeInTheDocument();
     });
   });
