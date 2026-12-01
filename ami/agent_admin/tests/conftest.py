@@ -67,6 +67,17 @@ def universe() -> Universe:
 
 
 @pytest.fixture
+def universes(universe: Universe) -> list[Universe]:
+    universe2 = Universe.objects.create(
+        slug="univers-2",
+        title="Univers 2",
+        pictogram="pictogram-2",
+        enabled=True,
+    )
+    return [universe, universe2]
+
+
+@pytest.fixture
 def checklist(partner_dn: Partner) -> CheckList:
     return CheckList.objects.create(
         partner=partner_dn,

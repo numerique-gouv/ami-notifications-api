@@ -18,6 +18,9 @@ class Universe(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    def __str__(self):
+        return self.title
+
 
 class Organism(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
@@ -52,6 +55,7 @@ class Service(models.Model):
     service_name = models.CharField("Service", db_column="short_description")
     description = models.TextField()
     url = models.CharField()
+    universes = models.ManyToManyField(Universe, related_name="services", blank=True)
 
     icon = models.CharField(blank=True)
 
@@ -64,8 +68,6 @@ class Service(models.Model):
         help_text="fc_hash des utilisateurs autorisés à voir cette démarche dans le catalogue de démarches, séparés par un espace. "
         "Laisser vide pour un accès à tous les utilisateurs.",
     )
-
-    universes = models.ManyToManyField(Universe, related_name="services", blank=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
