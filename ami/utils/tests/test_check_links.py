@@ -144,3 +144,20 @@ def test_management_command_check_links_errors_send_mail(db, httpx_mock):
         mock_send.return_value = None
         call_command("check_links", stdout=out, send=True)
         assert mock_send.call_args[0] == ("[AMI] Scan des liens", "Pas d’erreur détectée\n")
+
+
+def test_management_command_check_links_errors_sentry(db, httpx_mock, caplog, partner):
+    out = StringIO()
+    caplog.clear()
+    call_command("check_links", stdout=out, sentry=True)
+    assert caplog.messages == []
+
+    httpx_mock.add_response(
+        url=URL("http://www.example.org/not-found"), status_code=404, is_reusable=True
+    )
+    Service.objects.create(
+        title="test2", item_type="b", url="http://www.example.org/not-found", partner=partner
+    )
+
+    call_command("check_links", stdout=out, sentry=True)
+    assert caplog.messages == ["Erreur sur le lien http://www.example.org/not-found"]

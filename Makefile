@@ -73,3 +73,10 @@ init-checklists:
 .PHONY: init-annuaire
 init-annuaire:
 	$(RUN) python manage.py init_annuaire
+
+.PHONY: check-links
+check-links:
+	$(RUN) python manage.py check_links --sentry
+
+.PHONY: daily-cron
+daily-cron: init-annuaire check-links
