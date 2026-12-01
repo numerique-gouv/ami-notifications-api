@@ -17,7 +17,7 @@ from ami.amidsfr.widgets import AutocompleteInput, ToggleInput
 from ami.checklist.models import CheckList
 from ami.page.models import Page, Section
 from ami.partner.models import Partner
-from ami.service.models import Service
+from ami.service.models import Organism, Service, Universe
 from ami.user.models import User
 
 
@@ -260,6 +260,59 @@ class ServiceForm(forms.ModelForm, AMIDsfrBaseForm):
         else:
             action = "services:service-updated"
             extra_data = {"service": self.instance, "old_service_values": self.old_instance}
+        audit(action, self.author, extra_data)
+
+        return self.instance
+
+
+class UniverseForm(forms.ModelForm, AMIDsfrBaseForm):
+    class Meta:
+        model = Universe
+        exclude = []
+        widgets = {
+            "enabled": ToggleInput,
+        }
+
+    def __init__(self, *args, **kwargs):
+        self.author = kwargs.pop("author")
+        super().__init__(*args, **kwargs)
+        self.old_instance = copy.deepcopy(self.instance)
+
+    def save(self, commit=True):
+        created = self.instance._state.adding
+        super().save(commit=commit)
+
+        if created:
+            action = "universes:universe-added"
+            extra_data = {"universe": self.instance}
+        else:
+            action = "universes:universe-updated"
+            extra_data = {"universe": self.instance, "old_universe_values": self.old_instance}
+        audit(action, self.author, extra_data)
+
+        return self.instance
+
+
+class OrganismForm(forms.ModelForm, AMIDsfrBaseForm):
+    class Meta:
+        model = Organism
+        exclude = ["universe"]
+
+    def __init__(self, *args, **kwargs):
+        self.author = kwargs.pop("author")
+        super().__init__(*args, **kwargs)
+        self.old_instance = copy.deepcopy(self.instance)
+
+    def save(self, commit=True):
+        created = self.instance._state.adding
+        super().save(commit=commit)
+
+        if created:
+            action = "organisms:organism-added"
+            extra_data = {"organism": self.instance}
+        else:
+            action = "organisms:organism-updated"
+            extra_data = {"organism": self.instance, "old_organism_values": self.old_instance}
         audit(action, self.author, extra_data)
 
         return self.instance
