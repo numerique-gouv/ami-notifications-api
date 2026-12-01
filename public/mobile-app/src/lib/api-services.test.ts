@@ -422,6 +422,21 @@ describe('/api-services', () => {
       });
       expect(window.localStorage.getItem('services_minisearch')).not.toBeNull();
     });
+
+    test('should store API services items in localStorage', async () => {
+      // Given
+      vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+        new Response(JSON.stringify(apiServicesData), { status: 200 })
+      );
+
+      // When
+      const result = await retrieveServices(new Date('2025-11-01T12:00:00Z'));
+
+      // Then
+      expect(window.localStorage.getItem('api_services')).toEqual(
+        JSON.stringify(result)
+      );
+    });
   });
 
   describe('isParameterKey', () => {

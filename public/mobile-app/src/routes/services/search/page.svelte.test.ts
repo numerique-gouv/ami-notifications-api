@@ -12,7 +12,9 @@ import Page from './+page.svelte';
 describe('/+page.svelte', () => {
   beforeEach(async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
-    vi.spyOn(followupMethods, 'buildFollowup').mockResolvedValue(new Followup());
+    vi.spyOn(followupMethods, 'buildFollowupFromLocalStorage').mockResolvedValue(
+      new Followup()
+    );
   });
 
   afterEach(() => {
@@ -21,7 +23,9 @@ describe('/+page.svelte', () => {
 
   test('user has to be connected', async () => {
     // Given
-    vi.spyOn(servicesMethods, 'buildServices').mockResolvedValue(new Services());
+    vi.spyOn(servicesMethods, 'buildServicesFromLocalStorage').mockResolvedValue(
+      new Services()
+    );
     const spy = vi.spyOn(AMINavigationMethods, 'AMIGoto').mockResolvedValue();
 
     // When
@@ -75,7 +79,9 @@ describe('/+page.svelte', () => {
         ),
       ],
     });
-    vi.spyOn(servicesMethods, 'buildServices').mockResolvedValue(services);
+    vi.spyOn(servicesMethods, 'buildServicesFromLocalStorage').mockResolvedValue(
+      services
+    );
     render(Page);
 
     // When
@@ -99,7 +105,9 @@ describe('/+page.svelte', () => {
     await userStore.login(mockUserInfo);
     const services = new Services();
     vi.spyOn(services, 'search').mockReturnValue({ terms: 'Opération', services: [] });
-    vi.spyOn(servicesMethods, 'buildServices').mockResolvedValue(services);
+    vi.spyOn(servicesMethods, 'buildServicesFromLocalStorage').mockResolvedValue(
+      services
+    );
     render(Page);
 
     // When
@@ -138,7 +146,9 @@ describe('/+page.svelte', () => {
             ),
           ],
         });
-        vi.spyOn(servicesMethods, 'buildServices').mockResolvedValue(services);
+        vi.spyOn(servicesMethods, 'buildServicesFromLocalStorage').mockResolvedValue(
+          services
+        );
         const spyUrl = vi
           .spyOn(ServicesItem.prototype, 'getServiceUrl')
           .mockResolvedValue('http://external-url');
@@ -189,7 +199,9 @@ describe('/+page.svelte', () => {
             ),
           ],
         });
-        vi.spyOn(servicesMethods, 'buildServices').mockResolvedValue(services);
+        vi.spyOn(servicesMethods, 'buildServicesFromLocalStorage').mockResolvedValue(
+          services
+        );
         const spyUrl = vi
           .spyOn(ServicesItem.prototype, 'getServiceUrl')
           .mockResolvedValue('http://external-url');
@@ -241,7 +253,9 @@ describe('/+page.svelte', () => {
             ),
           ],
         });
-        vi.spyOn(servicesMethods, 'buildServices').mockResolvedValue(services);
+        vi.spyOn(servicesMethods, 'buildServicesFromLocalStorage').mockResolvedValue(
+          services
+        );
         vi.spyOn(Followup.prototype, 'hasNonArchivedItems').mockReturnValue(true);
 
         render(Page);
@@ -285,7 +299,10 @@ describe('/+page.svelte', () => {
                 ),
               ],
             });
-            vi.spyOn(servicesMethods, 'buildServices').mockResolvedValue(services);
+            vi.spyOn(
+              servicesMethods,
+              'buildServicesFromLocalStorage'
+            ).mockResolvedValue(services);
             vi.spyOn(Followup.prototype, 'hasNonArchivedItems').mockReturnValue(true);
             const spy = vi.spyOn(AMINavigationMethods, 'AMIGoto').mockResolvedValue();
 
@@ -336,7 +353,10 @@ describe('/+page.svelte', () => {
                 ),
               ],
             });
-            vi.spyOn(servicesMethods, 'buildServices').mockResolvedValue(services);
+            vi.spyOn(
+              servicesMethods,
+              'buildServicesFromLocalStorage'
+            ).mockResolvedValue(services);
             const spyUrl = vi
               .spyOn(ServicesItem.prototype, 'getServiceUrl')
               .mockResolvedValue('http://external-url');
@@ -389,7 +409,10 @@ describe('/+page.svelte', () => {
                 ),
               ],
             });
-            vi.spyOn(servicesMethods, 'buildServices').mockResolvedValue(services);
+            vi.spyOn(
+              servicesMethods,
+              'buildServicesFromLocalStorage'
+            ).mockResolvedValue(services);
             const spyUrl = vi
               .spyOn(ServicesItem.prototype, 'getServiceUrl')
               .mockResolvedValue('http://external-url');
@@ -447,7 +470,9 @@ describe('/+page.svelte', () => {
           ),
         ],
       });
-      vi.spyOn(servicesMethods, 'buildServices').mockResolvedValue(services);
+      vi.spyOn(servicesMethods, 'buildServicesFromLocalStorage').mockResolvedValue(
+        services
+      );
       const spyUrl = vi
         .spyOn(ServicesItem.prototype, 'getServiceUrl')
         .mockResolvedValue('http://external-url');
@@ -497,7 +522,9 @@ describe('/+page.svelte', () => {
           ),
         ],
       });
-      vi.spyOn(servicesMethods, 'buildServices').mockResolvedValue(services);
+      vi.spyOn(servicesMethods, 'buildServicesFromLocalStorage').mockResolvedValue(
+        services
+      );
       const spyUrl = vi
         .spyOn(ServicesItem.prototype, 'getServiceUrl')
         .mockResolvedValue('http://external-url');
@@ -549,7 +576,9 @@ describe('/+page.svelte', () => {
           ),
         ],
       });
-      vi.spyOn(servicesMethods, 'buildServices').mockResolvedValue(services);
+      vi.spyOn(servicesMethods, 'buildServicesFromLocalStorage').mockResolvedValue(
+        services
+      );
       const spyUrl = vi
         .spyOn(ServicesItem.prototype, 'getServiceUrl')
         .mockResolvedValue('http://external-url');
@@ -599,7 +628,9 @@ describe('/+page.svelte', () => {
           ),
         ],
       });
-      vi.spyOn(servicesMethods, 'buildServices').mockResolvedValue(services);
+      vi.spyOn(servicesMethods, 'buildServicesFromLocalStorage').mockResolvedValue(
+        services
+      );
       const spyUrl = vi
         .spyOn(ServicesItem.prototype, 'getServiceUrl')
         .mockResolvedValue('http://external-url');

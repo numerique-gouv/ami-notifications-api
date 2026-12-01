@@ -5,6 +5,7 @@ import * as apiFollowupMethods from '$lib/api-followup';
 import * as followupMethods from '$lib/followup';
 import {
   buildFollowup,
+  buildFollowupFromLocalStorage,
   Followup,
   FollowupItemEvent,
   getPeriod,
@@ -2333,6 +2334,222 @@ describe('/followup.ts', () => {
 
       // When
       const followup = await buildFollowup();
+
+      // Then
+      expect(spy).toHaveBeenCalledTimes(1);
+      expect(followup).toBeInstanceOf(Followup);
+      expect(followup.items.length).equal(1);
+      expect(
+        followup.items[0].equals(
+          new Item(
+            'psl',
+            'OperationTranquilliteVacances',
+            '42',
+            '42',
+            'notifications',
+            null,
+            null,
+            [],
+            'Opération Tranquillité Vacances',
+            'subheading',
+            'Votre demande est en brouillon.',
+            'icon',
+            new Date('2026-02-23T15:55:00.000Z'),
+            'new',
+            'Brouillon',
+            false,
+            null,
+            []
+          )
+        )
+      ).toBe(true);
+      expect(followup.archived_items.length).equal(1);
+      expect(
+        followup.archived_items[0].equals(
+          new Item(
+            'psl',
+            'OperationTranquilliteVacances',
+            '43',
+            '43',
+            'notifications',
+            null,
+            null,
+            [],
+            'Opération Tranquillité Vacances',
+            'subheading',
+            'Votre demande est terminée.',
+            'icon',
+            new Date('2026-02-22T15:55:00.000Z'),
+            'closed',
+            'Terminée',
+            true,
+            null,
+            []
+          )
+        )
+      ).toBe(true);
+    });
+  });
+  describe('buildFollowupFromLocalStorage', () => {
+    test('should init followup with data from localStorage when localstorage has data', async () => {
+      // Given
+      const followupItemsData = {
+        notifications: [
+          {
+            partner_id: 'psl',
+            item_type: 'OperationTranquilliteVacances',
+            item_external_id: '42',
+            reference: '42',
+            status_id: 'new',
+            status_label: 'Brouillon',
+            milestone_start_date: null,
+            milestone_end_date: null,
+            events: [],
+            title: 'Opération Tranquillité Vacances',
+            subheading: 'subheading',
+            last_message_title: 'Votre demande est en brouillon.',
+            icon: 'icon',
+            is_archived: false,
+            external_url: null,
+            created_at: new Date('2026-02-23T15:50:00Z'),
+            updated_at: new Date('2026-02-23T15:55:00Z'),
+            sub_items: [],
+          },
+          {
+            partner_id: 'psl',
+            item_type: 'OperationTranquilliteVacances',
+            item_external_id: '43',
+            reference: '43',
+            status_id: 'closed',
+            status_label: 'Terminée',
+            milestone_start_date: null,
+            milestone_end_date: null,
+            events: [],
+            title: 'Opération Tranquillité Vacances',
+            subheading: 'subheading',
+            last_message_title: 'Votre demande est terminée.',
+            icon: 'icon',
+            is_archived: true,
+            external_url: null,
+            created_at: new Date('2026-02-22T15:50:00Z'),
+            updated_at: new Date('2026-02-22T15:55:00Z'),
+            sub_items: [],
+          },
+        ],
+      };
+
+      window.localStorage.setItem('api_followup', JSON.stringify(followupItemsData));
+
+      const spy = vi.spyOn(apiFollowupMethods, 'retrieveFollowup');
+
+      // When
+      const followup = await buildFollowupFromLocalStorage();
+
+      // Then
+      expect(spy).not.toHaveBeenCalled();
+      expect(followup).toBeInstanceOf(Followup);
+      expect(followup.items.length).equal(1);
+      expect(
+        followup.items[0].equals(
+          new Item(
+            'psl',
+            'OperationTranquilliteVacances',
+            '42',
+            '42',
+            'notifications',
+            null,
+            null,
+            [],
+            'Opération Tranquillité Vacances',
+            'subheading',
+            'Votre demande est en brouillon.',
+            'icon',
+            new Date('2026-02-23T15:55:00.000Z'),
+            'new',
+            'Brouillon',
+            false,
+            null,
+            []
+          )
+        )
+      ).toBe(true);
+      expect(followup.archived_items.length).equal(1);
+      expect(
+        followup.archived_items[0].equals(
+          new Item(
+            'psl',
+            'OperationTranquilliteVacances',
+            '43',
+            '43',
+            'notifications',
+            null,
+            null,
+            [],
+            'Opération Tranquillité Vacances',
+            'subheading',
+            'Votre demande est terminée.',
+            'icon',
+            new Date('2026-02-22T15:55:00.000Z'),
+            'closed',
+            'Terminée',
+            true,
+            null,
+            []
+          )
+        )
+      ).toBe(true);
+    });
+
+    test('should retrieve inventories and init followup with them when localStorage is empty', async () => {
+      // Given
+      window.localStorage.removeItem('api_followup');
+
+      const followupItem1 = {
+        partner_id: 'psl',
+        item_type: 'OperationTranquilliteVacances',
+        item_external_id: '42',
+        reference: '42',
+        status_id: 'new',
+        status_label: 'Brouillon',
+        milestone_start_date: null,
+        milestone_end_date: null,
+        events: [],
+        title: 'Opération Tranquillité Vacances',
+        subheading: 'subheading',
+        last_message_title: 'Votre demande est en brouillon.',
+        icon: 'icon',
+        is_archived: false,
+        external_url: null,
+        created_at: new Date('2026-02-23T15:50:00Z'),
+        updated_at: new Date('2026-02-23T15:55:00Z'),
+        sub_items: [],
+      };
+      const followupItem2 = {
+        partner_id: 'psl',
+        item_type: 'OperationTranquilliteVacances',
+        item_external_id: '43',
+        reference: '43',
+        status_id: 'closed',
+        status_label: 'Terminée',
+        milestone_start_date: null,
+        milestone_end_date: null,
+        events: [],
+        title: 'Opération Tranquillité Vacances',
+        subheading: 'subheading',
+        last_message_title: 'Votre demande est terminée.',
+        icon: 'icon',
+        is_archived: true,
+        external_url: null,
+        created_at: new Date('2026-02-22T15:50:00Z'),
+        updated_at: new Date('2026-02-22T15:55:00Z'),
+        sub_items: [],
+      };
+      const spy = vi.spyOn(apiFollowupMethods, 'retrieveFollowup').mockResolvedValue({
+        notifications: [followupItem1, followupItem2],
+      });
+
+      // When
+      const followup = await buildFollowupFromLocalStorage();
 
       // Then
       expect(spy).toHaveBeenCalledTimes(1);

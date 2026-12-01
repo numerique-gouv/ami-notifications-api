@@ -115,6 +115,9 @@ export const retrieveFollowup = async (
       });
     });
   }
+
+  localStorage.setItem('api_followup', JSON.stringify(apiFollowup));
+
   return apiFollowup;
 };
 
