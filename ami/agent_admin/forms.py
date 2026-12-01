@@ -209,9 +209,10 @@ class ServiceForm(forms.ModelForm, AMIDsfrBaseForm):
         model = Service
         exclude = ["kind"]
         widgets = {
+            "universes": forms.CheckboxSelectMultiple,
             "with_silent_login": ToggleInput,
             "with_followup_integration": ToggleInput,
-            "restricted_to": forms.Textarea(),
+            "restricted_to": forms.Textarea,
         }
 
     def __init__(self, *args, **kwargs):
@@ -227,6 +228,8 @@ class ServiceForm(forms.ModelForm, AMIDsfrBaseForm):
             self.fields.pop("icon")
         if self.instance.kind == Service.Kind.STEPS:
             self.fields.pop("with_silent_login")
+        if self.instance.kind == Service.Kind.SOS:
+            self.fields.pop("universes")
         if self.instance.kind != Service.Kind.CATALOG:
             self.fields.pop("with_followup_integration")
 
