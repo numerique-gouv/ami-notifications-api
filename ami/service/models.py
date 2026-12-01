@@ -7,6 +7,30 @@ from ami.service.schemas import ServicesItem
 from ami.user.models import User
 
 
+class Universe(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+
+    slug = models.SlugField(unique=True)
+    title = models.CharField()
+    icon = models.CharField()
+    enabled = models.BooleanField()
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+
+class Organism(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+
+    universe = models.ForeignKey(Universe, on_delete=models.deletion.CASCADE)
+
+    title = models.CharField()
+    url = models.CharField()
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+
 class Service(models.Model):
     class Kind(models.TextChoices):
         CATALOG = "catalog", "Catalogue"
@@ -39,6 +63,8 @@ class Service(models.Model):
         help_text="fc_hash des utilisateurs autorisés à voir cette démarche dans le catalogue de démarches, séparés par un espace. "
         "Laisser vide pour un accès à tous les utilisateurs.",
     )
+
+    universes = models.ManyToManyField(Universe, related_name="services", blank=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
