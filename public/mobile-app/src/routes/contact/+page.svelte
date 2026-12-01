@@ -43,47 +43,17 @@
       Nous sommes là pour vous écouter et pour vous aider.
     </p>
 
-    <div class="contact-us-wrapper fr-btns-group">
+    <div class="contact-us-wrapper">
       <button
-        data-fr-opened="false"
-        aria-controls="contact-us-modal"
         id="contact-us-button"
-        class="fr-btn"
+        class="fr-btn fr-icon-mail-line fr-btn--icon-left am-btn-w100"
+        type="button"
         data-testid="contact-us-button"
+        onclick={() => window.location.href = getContactMailToUri(userFcHash)}
       >
         Contacter notre équipe
       </button>
     </div>
-
-    <BottomModal modalId="contact-us-modal">
-      {#snippet modalContent()}
-        <h2 id="contact-us-modal-title" class="fr-sr-only">Contact</h2>
-        <div class="fr-sidemenu">
-          <ul class="fr-sidemenu__list contact-us-links">
-            <li>
-              <button
-                type="button"
-                class="fr-sidemenu__link fr-text--regular fr-icon-edit-fill"
-                onclick={() => AMIGoto(getContactUrl(userFcHash))}
-                data-testid="contact-us-link-url"
-              >
-                Faire une demande en ligne
-              </button>
-            </li>
-            <li>
-              <button
-                type="button"
-                class="fr-sidemenu__link fr-text--regular fr-icon-mail-fill"
-                onclick={() => window.location.href = getContactMailToUri(userFcHash)}
-                data-testid="contact-us-link-email"
-              >
-                Envoyer un mail
-              </button>
-            </li>
-          </ul>
-        </div>
-      {/snippet}
-    </BottomModal>
   </div>
 
   <p class="fr-m-4v am-text-mention-grey debug-infos" data-testid="debug-infos">
@@ -110,18 +80,6 @@
         justify-content: center;
         margin-bottom: 1.5rem;
       }
-      ul.contact-us-links {
-        button {
-          color: var(--text-default-grey);
-          &:before {
-            margin-right: 0.5rem;
-            color: var(--text-action-high-blue-france);
-          }
-        }
-      }
-    }
-    .fr-sidemenu {
-      box-shadow: none;
     }
     .debug-infos {
       text-align: center;
