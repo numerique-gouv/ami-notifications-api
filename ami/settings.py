@@ -44,6 +44,7 @@ ALLOWED_HOSTS = [
     ".osc-fr1.scalingo.io",
     "ami-back-prod.osc-secnum-fr1.scalingo.io",
 ]
+ALLOWED_HOSTS.extend(CONFIG["ALLOWED_HOST"].split(",") if CONFIG.get("ALLOWED_HOST") else [])
 
 
 # Application definition
