@@ -1,13 +1,19 @@
 from functools import wraps
 
+from django.conf import settings
 from django.contrib.auth import REDIRECT_FIELD_NAME
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.shortcuts import redirect
 
 
-def agent_login_required(function=None, redirect_field_name=REDIRECT_FIELD_NAME, login_url=None):
+def agent_login_required(function, redirect_field_name=REDIRECT_FIELD_NAME, login_url=None):
     def check(user):
         return getattr(user, "agent", None) is not None
+
+    @wraps(function)
+    def wrapper(request, *args, **kwargs):
+        request.session.set_expiry(settings.ADMIN_SESSION_INACTIVIY_DELAY)
+        return function(request, *args, **kwargs)
 
     def actual_decorator(f):
         return login_required(
@@ -20,9 +26,7 @@ def agent_login_required(function=None, redirect_field_name=REDIRECT_FIELD_NAME,
             redirect_field_name=redirect_field_name,
         )
 
-    if function:
-        return actual_decorator(function)
-    return actual_decorator
+    return actual_decorator(wrapper)
 
 
 def role_support_required(view_func):
