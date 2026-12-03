@@ -39,7 +39,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = CONFIG["DJANGO_SECRET_KEY"]
 assert SECRET_KEY, "set a random DJANGO_SECRET_KEY in your .env.local file"
 
-ALLOWED_HOSTS = [CONFIG["ALLOWED_HOST"]]
+ALLOWED_HOSTS = CONFIG["ALLOWED_HOST"].split(",") if CONFIG["ALLOWED_HOST"] else []
 
 
 # Application definition
