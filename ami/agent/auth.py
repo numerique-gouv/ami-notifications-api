@@ -51,6 +51,7 @@ class AgentAuthenticationBackend(OIDCAuthenticationBackend):
         user = super().authenticate(request, **kwargs)
         if user is not None:
             request.session["django_timezone"] = "Europe/Paris"
+            request.session.set_expiry(settings.ADMIN_SESSION_INACTIVIY_DELAY)
         return user
 
 
