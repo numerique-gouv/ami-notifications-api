@@ -3,7 +3,8 @@ from base64 import urlsafe_b64encode
 
 import pytest
 
-from ami.authentication.auth import generate_nonce, get_fc_scope
+from ami.authentication.auth import generate_nonce
+from ami.authentication.views import ScopeRequestDenied, get_fc_scope_string
 
 
 def test_generate_nonce(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -17,20 +18,28 @@ def test_generate_nonce(monkeypatch: pytest.MonkeyPatch) -> None:
     )
 
 
-def test_get_fc_scope(settings) -> None:
-    settings.API_PARTICULIER_QUOTIENT_ENABLED = False
+def test_get_fc_scope_string(settings):
+    assert get_fc_scope_string() == "openid identite_pivot preferred_username email"
+    assert get_fc_scope_string([]) == "openid identite_pivot preferred_username email"
 
-    assert get_fc_scope([]) == settings.FC_SCOPE
-    assert get_fc_scope(["foo"]) == settings.FC_SCOPE
-    assert get_fc_scope(["api_particulier_quotient"]) == settings.FC_SCOPE
+    with pytest.raises(ScopeRequestDenied):
+        get_fc_scope_string(["foo"])
 
-    settings.API_PARTICULIER_QUOTIENT_ENABLED = True
+    settings.FC_DATAPASS_EXTRA_SCOPES = ["foo"]
+    assert get_fc_scope_string(["foo"]) == "openid identite_pivot preferred_username email foo"
 
-    assert get_fc_scope([]) == settings.FC_SCOPE
-    assert get_fc_scope(["foo"]) == settings.FC_SCOPE
+    # default mode = ANY
     assert (
-        get_fc_scope(["api_particulier_quotient"])
-        == f"{settings.FC_SCOPE} {settings.API_PARTICULIER_QUOTIENT_SCOPE}"
+        get_fc_scope_string(["foo", "bar"]) == "openid identite_pivot preferred_username email foo"
+    )
+
+    # mode = ALL
+    with pytest.raises(ScopeRequestDenied):
+        get_fc_scope_string(["foo", "bar"], mode="ALL")
+    settings.FC_DATAPASS_EXTRA_SCOPES = ["foo", "bar"]
+    assert (
+        get_fc_scope_string(["foo", "bar"], mode="ALL")
+        == "openid identite_pivot preferred_username email foo bar"
     )
 
 
