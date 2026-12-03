@@ -1,14 +1,7 @@
 import datetime
 from dataclasses import dataclass, field
-from enum import Enum
 
 from ami.utils.schemas import ExpirationRule
-
-
-class ServicesSourceStatus(Enum):
-    LOADING = "loading"
-    SUCCESS = "success"
-    FAILED = "failed"
 
 
 @dataclass
@@ -51,16 +44,10 @@ class UniverseItem:
 
 
 @dataclass
-class ServicesSource:
-    status: ServicesSourceStatus = field(default=ServicesSourceStatus.LOADING)
+class Services:
     items: list[ServicesItem] = field(default_factory=list[ServicesItem])
     universes: list[UniverseItem] = field(default_factory=list[UniverseItem])
     expires_at: datetime.datetime | None = field(default=None)
 
     def set_expires_at(self, expiration_rule: ExpirationRule):
         self.expires_at = expiration_rule.compute_expires_at()
-
-
-@dataclass
-class Services:
-    internal: ServicesSource | None = field(default_factory=ServicesSource)

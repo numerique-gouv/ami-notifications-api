@@ -1,24 +1,19 @@
-import datetime
-from unittest import mock
-
 import pytest
 from pytest_httpx import HTTPXMock
 
 from ami.partner.models import Partner
-from ami.service.data.internal import get_internal_data, get_internal_source, get_universes_data
+from ami.service.data import get_services_data, get_universes_data
 from ami.service.models import Organism, Service, Universe
 from ami.service.schemas import (
     OrganismItem,
     ServicesItem,
-    ServicesSource,
-    ServicesSourceStatus,
     UniverseItem,
 )
 from ami.user.models import User
 
 
 @pytest.mark.django_db
-def test_get_internal_data(
+def test_get_services_data(
     user: User,
     partner_dn: Partner,
     partner_psl: Partner,
@@ -90,7 +85,7 @@ def test_get_internal_data(
         url="https://localhost:8000/",
         restricted_to="another-fake-fc-hash",
     )
-    result = get_internal_data(current_user=user)
+    result = get_services_data(current_user=user)
     assert result == [
         ServicesItem(
             partner_id="dinum-dn",
@@ -199,89 +194,3 @@ def test_get_universes_data(
             updated_at=universe2.updated_at,
         ),
     ]
-
-
-@pytest.mark.django_db
-def test_get_internal_source(
-    user: User,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    items = [
-        ServicesItem(
-            partner_id="psl",
-            item_type="OperationTranquilliteVacances",
-            title="Opération Tranquillité Vacances",
-            kind="catalog",
-            service_name="Inscrivez-vous pour protéger votre domicile pendant votre absence",
-            description="Pendant toute absence prolongée de votre domicile, vous pouvez vous inscrire à l'**opération tranquillité vacances**.",
-            url="https://localhost:8000/mademarche/demarcheGenerique/?codeDemarche=OperationTranquilliteVacances&caller={back_param_token_jwt}",
-            icon="",
-            universes=[],
-            with_silent_login=True,
-            created_at=datetime.datetime.now(datetime.timezone.utc),
-            updated_at=datetime.datetime.now(datetime.timezone.utc),
-        ),
-        ServicesItem(
-            partner_id="dinum-dn",
-            item_type="ContacterAMI",
-            title="Contacter l'équipe AMI",
-            kind="catalog",
-            service_name="Faites-nous votre retour",
-            description="Pour tout retour sur l'application AMI, vous pouvez nous contacter par le biais de ce formulaire",
-            url="https://localhost:8000/commencer/todo?id_hash_fc={fc_hash}&id_version={app_version_id}",
-            icon="",
-            universes=[
-                "adb65348-ca79-4f59-8093-8038df496095",
-                "baa91b7c-9a1d-4a3a-96fa-d7bb11d7ab5e",
-            ],
-            with_silent_login=False,
-            created_at=datetime.datetime.now(datetime.timezone.utc),
-            updated_at=datetime.datetime.now(datetime.timezone.utc),
-        ),
-    ]
-    universes = [
-        UniverseItem(
-            id="adb65348-ca79-4f59-8093-8038df496095",
-            title="Univers 1",
-            pictogram="pictogram-1",
-            organisms=[
-                OrganismItem(
-                    title="Organisme 1",
-                    url="url-organisme-1",
-                    created_at=datetime.datetime.now(datetime.timezone.utc),
-                    updated_at=datetime.datetime.now(datetime.timezone.utc),
-                )
-            ],
-            created_at=datetime.datetime.now(datetime.timezone.utc),
-            updated_at=datetime.datetime.now(datetime.timezone.utc),
-        ),
-        UniverseItem(
-            id="baa91b7c-9a1d-4a3a-96fa-d7bb11d7ab5e",
-            title="Univers 2",
-            pictogram="pictogram-2",
-            organisms=[
-                OrganismItem(
-                    title="Organisme 2",
-                    url="url-organisme-2",
-                    created_at=datetime.datetime.now(datetime.timezone.utc),
-                    updated_at=datetime.datetime.now(datetime.timezone.utc),
-                ),
-                OrganismItem(
-                    title="Organisme 3",
-                    url="url-organisme-3",
-                    created_at=datetime.datetime.now(datetime.timezone.utc),
-                    updated_at=datetime.datetime.now(datetime.timezone.utc),
-                ),
-            ],
-            created_at=datetime.datetime.now(datetime.timezone.utc),
-            updated_at=datetime.datetime.now(datetime.timezone.utc),
-        ),
-    ]
-    data_mock = mock.Mock(return_value=items)
-    monkeypatch.setattr("ami.service.data.internal.get_internal_data", data_mock)
-    universes_mock = mock.Mock(return_value=universes)
-    monkeypatch.setattr("ami.service.data.internal.get_universes_data", universes_mock)
-    result = get_internal_source(current_user=user)
-    assert result == ServicesSource(
-        status=ServicesSourceStatus.SUCCESS, items=items, universes=universes
-    )
