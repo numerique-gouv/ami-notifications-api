@@ -11,10 +11,9 @@ from django.shortcuts import redirect
 from django.urls import reverse
 from django.views.decorators.http import require_GET
 
-from ami.authentication.auth import create_jwt_token, generate_nonce, get_fc_scope, get_fc_token
+from ami.authentication.auth import create_jwt_token, generate_nonce, get_fc_token
 from ami.authentication.exception import FCError
 from ami.authentication.models import DataNonce, Nonce
-from ami.authentication.schemas import data_providers
 from ami.partner.utils import is_allowed_url
 from ami.user.data import (
     get_address_from_api_particulier_quotient,
@@ -36,6 +35,29 @@ FC_ERROR_DESCRIPTION_TRANSLATIONS = {
 }
 
 
+FC_BASE_SCOPES = ["openid", "identite_pivot", "preferred_username", "email"]
+
+
+class ScopeRequestDenied(Exception):
+    pass
+
+
+def get_fc_scope_string(requested_scopes: list[str] | None = None, mode="ANY"):
+    allowed_extra_scopes = settings.FC_DATAPASS_EXTRA_SCOPES
+    requested_scopes_set = {x for x in requested_scopes or []}
+    extra_scopes = []
+    for scope in requested_scopes or []:
+        if scope in allowed_extra_scopes:
+            requested_scopes_set.remove(scope)
+            extra_scopes.append(scope)
+    if requested_scopes:
+        if mode == "ANY" and not extra_scopes:
+            raise ScopeRequestDenied()
+        if mode == "ALL" and requested_scopes_set:
+            raise ScopeRequestDenied()
+    return " ".join(FC_BASE_SCOPES + extra_scopes)
+
+
 def retry_fc_later(error_dict: dict | None = None):
     logger.debug("retry_fc_later", extra=error_dict)
     error_dict = error_dict or {}
@@ -51,7 +73,7 @@ def login(request, login_type):
     try:
         context = None
         if login_type == "silent-ami-fi":
-            scope = get_fc_scope([])
+            scope = get_fc_scope_string()
             context = {"idp": login_type}
             request.session["login_from_hash"] = request.GET.get("from_hash") or ""
             request.session["login_redirect_url"] = request.GET.get("redirect_url") or ""
@@ -64,10 +86,16 @@ def login(request, login_type):
                 )
                 return redirect(f"{settings.PUBLIC_APP_URL}/#/technical-error")
         elif login_type == "relogin":
-            scope = get_fc_scope([])
+            scope = get_fc_scope_string()
             context = {"idp": login_type}
         else:
-            scope = get_fc_scope(["api_particulier_quotient"])
+            scope = get_fc_scope_string()
+            if settings.FEATURE_FLAG_REQUEST_ADDRESS_ON_LOGIN:
+                try:
+                    scope = get_fc_scope_string(["cnaf_adresse"])
+                except ScopeRequestDenied:
+                    # continue without address
+                    logger.error("address requested on login but cnaf_adresse scope is missing")
             context = {}
 
         if "data-mode" in request.GET:
@@ -75,7 +103,13 @@ def login(request, login_type):
                 "data-mode"
             ]
             if data_mode == "foyer":
-                scope = "openid cnaf_enfants cnaf_quotient_familial"
+                try:
+                    scope = get_fc_scope_string(["cnaf_enfants", "cnaf_quotient_familial"])
+                except ScopeRequestDenied:
+                    logger.error(
+                        "foyer requested but cnaf_enfants/cnaf_quotient_familial are missing"
+                    )
+                    return redirect("/#/technical-error")
 
         NONCE = generate_nonce()
         nonce = Nonce.objects.create(
@@ -362,7 +396,7 @@ async def get_user_data(
         },
         "address": {
             "func": get_address_from_api_particulier_quotient,
-            "enabled": data_providers["api_particulier_quotient"].is_enabled(),
+            "enabled": settings.FEATURE_FLAG_REQUEST_ADDRESS_ON_LOGIN,
         },
         "foyer": {
             "func": get_infos_foyer_from_api_particulier_quotient,
