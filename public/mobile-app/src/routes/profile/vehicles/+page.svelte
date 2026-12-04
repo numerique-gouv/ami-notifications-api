@@ -4,27 +4,24 @@
   import Card from '$lib/components/Card.svelte';
   import NavWithBackButton from '$lib/components/NavWithBackButton.svelte';
   import { userStore } from '$lib/state/User.svelte';
-  import { formatShortDate } from '$lib/utils';
+  import type { VehiclesData as VehiclesDataType } from '$lib/user-data';
 
   const backUrl: string = '/#/profile';
-
-  let vehiclesData: {} = $state() as {};
+  let vehiclesData: VehiclesDataType | null | undefined = $state();
 
   onMount(async () => {
     if (!userStore.connected) {
       AMIGoto('/#/login');
       return;
     }
-    vehiclesData = localStorage.getItem('registration_number') || '';
-  });
 
-  const formattedDate = (): string => {
-    const date = new Date();
-    const nowDay = formatShortDate(date);
-    const hours = String(date.getHours()).padStart(2, '0');
-    const minutes = String(date.getMinutes()).padStart(2, '0');
-    return `le ${nowDay} à ${hours}:${minutes}`;
-  };
+    vehiclesData = userStore.connected.getVehicles();
+    console.log(vehiclesData);
+    if (vehiclesData === undefined) {
+      AMIGoto('/silent-login-ami-fi?data-mode=vehicles');
+      return;
+    }
+  });
 </script>
 
 <svelte:head>
@@ -33,15 +30,19 @@
 
 <NavWithBackButton title="Mes véhicules" {backUrl} />
 
-<div class="fr-container vehicles-content-container fr-pt-14w" data-testid="vehicles-data">
+<div
+  class="fr-container vehicles-content-container fr-pt-14w"
+  data-testid="vehicles-data"
+>
   {#if !vehiclesData}
     <div class="fr-py-2w image-wrapper">
       <img src="/remixicons/driving-license-new.svg" alt="">
     </div>
 
     <p>
-      Ajouter vos véhicules grâce à leur <strong>certificat d’immatriculation</strong> pour
-      voir remonter ici leurs informations (carte grise, immatriculation, caractéristiques techniques).
+      Ajouter vos véhicules grâce à leur <strong>certificat d’immatriculation</strong>
+      pour voir remonter ici leurs informations (carte grise, immatriculation,
+      caractéristiques techniques).
     </p>
 
     <button
@@ -53,12 +54,24 @@
       Ajouter un véhicule
     </button>
   {:else}
-    <Card
-      id="profile-vehicles-owner"
-      title="TODO"
-    >
-      {vehiclesData}
-    </Card>
+    {#each vehiclesData as vehicleData}
+      <Card
+        id="profile-vehicles-owner"
+        title="{vehicleData.caracteristiques_techniques_vehicule.marque} {vehicleData.caracteristiques_techniques_vehicule.denomination_commerciale}"
+      >
+        {vehicleData.donnees_immatriculation_vehicule.numero_immatriculation}
+
+        <button
+          type="button"
+          class="fr-btn fr-icon-add-line fr-btn--icon-left fr-btn--tertiary"
+          onclick={() => AMIGoto(`/#/profile/vehicles/registration-number/${vehicleData.donnees_immatriculation_vehicule.numero_immatriculation}`)}
+          data-testid="details-vehicle-button"
+          aria-label="Détails du véhicule"
+        >
+          Détails du véhicule
+        </button>
+      </Card>
+    {/each}
 
     <button
       type="button"

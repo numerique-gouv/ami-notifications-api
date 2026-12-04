@@ -3,26 +3,38 @@
   import { AMIGoto } from '$lib/ami-navigation';
   import Card from '$lib/components/Card.svelte';
   import NavWithBackButton from '$lib/components/NavWithBackButton.svelte';
-  import { userStore } from '$lib/state/User.svelte.js';
+  import { userStore } from '$lib/state/User.svelte';
+  import type {
+    VehicleData as VehicleDataType,
+    VehiclesData as VehiclesDataType,
+  } from '$lib/user-data';
   import { formatShortDate } from '$lib/utils';
 
   const backUrl: string = '/#/profile/vehicles';
-  const CHECK_DEMARCHE_URL = 'https://situation.elections.interieur.gouv.fr/';
-  const POLLING_STATION_UPDATE_URL = 'https://inscription.elections.interieur.gouv.fr/';
-
-  let vehicleData: {} = $state() as {};
+  let { params } = $props();
+  let registration_number = '';
+  let vehicleData: VehicleDataType | undefined = $state();
 
   onMount(async () => {
     if (!userStore.connected) {
       AMIGoto('/#/login');
       return;
     }
-    vehicleData = {};
+    registration_number = params.registration_number;
+    let vehiclesData: VehiclesDataType | null | undefined;
+    vehiclesData = userStore.connected.getVehicles();
+    vehiclesData.forEach((item) => {
+      if (
+        item.donnees_immatriculation_vehicule.numero_immatriculation ===
+        registration_number
+      ) {
+        vehicleData = item;
+        console.log(vehicleData.identite_particulier.prenom);
+        console.log(vehicleData.identite_particulier.nom);
+      }
+    });
+    console.log($state.snapshot(vehicleData));
   });
-
-  const goToDemarche = () => {
-    AMIGoto(CHECK_DEMARCHE_URL);
-  };
 
   const formattedDate = (): string => {
     const date = new Date();
@@ -39,56 +51,40 @@
 
 <NavWithBackButton title="Mon véhicule" {backUrl} />
 
-<div class="fr-container vehicle-content-container fr-pt-14w" data-testid="vehicle-data">
-  {#if !vehicleData}
-    <div class="fr-py-2w image-wrapper">
-      <img src="/remixicons/driving-license-new.svg" alt="">
-    </div>
-
-    <p>
-      Ajouter vos véhicules grâce à leur <strong>certificat d’immatriculation</strong> pour
-      voir remonter ici leurs informations (carte grise, immatriculation, caractéristiques techniques).
-    </p>
+<div
+  class="fr-container vehicle-content-container fr-pt-14w"
+  data-testid="vehicle-data"
+>
+  <Card
+    id="profile-vehicle-owner"
+    iconClassName="fr-icon-account-circle-line fr-mr-1w am-icon-20"
+    title="Propriétaire"
+  >
+    <ul class="fr-raw-list">
+      <li class="fr-mb-2w profile-info">
+        <p class="fr-mb-0">
+          <span class="fr-mb-1w profile-info-label">Identité&nbsp;:</span>
+          {vehicleData?.identite_particulier.prenom}
+          {vehicleData?.identite_particulier.nom}
+        </p>
+      </li>
+      <li class="fr-mb-2w profile-info">
+        <p class="fr-mb-0 fr-text--xs fr-text-mention--grey">
+          Informations fournies par , mises à jour {formattedDate()}
+        </p>
+      </li>
+    </ul>
 
     <button
       type="button"
-      class="fr-btn fr-btn--lg am-btn-w100"
-      onclick={goToDemarche}
-      data-testid="external-item-button"
+      class="fr-btn fr-icon-edit-line fr-btn--icon-left fr-btn--tertiary"
+      onclick={() => AMIGoto('/')}
+      data-testid="modification-vehicle-button"
+      aria-label="Modifier mon bureau de vehicle"
     >
-      Ajouter un véhicule
+      Modifier
     </button>
-  {:else}
-    <Card
-      id="profile-vehicle-owner"
-      iconClassName="fr-icon-account-circle-line fr-mr-1w am-icon-20"
-      title="Propriétaire"
-    >
-      <ul class="fr-raw-list">
-        <li class="fr-mb-2w profile-info">
-          <p class="fr-mb-0">
-            <span class="fr-mb-1w profile-info-label">Identité&nbsp;:</span>
-            Coucou
-          </p>
-        </li>
-        <li class="fr-mb-2w profile-info">
-          <p class="fr-mb-0 fr-text--xs fr-text-mention--grey">
-            Informations fournies par , mises à jour {formattedDate()}
-          </p>
-        </li>
-      </ul>
-
-      <button
-        type="button"
-        class="fr-btn fr-icon-edit-line fr-btn--icon-left fr-btn--tertiary"
-        onclick={() => AMIGoto(POLLING_STATION_UPDATE_URL)}
-        data-testid="modification-vehicle-button"
-        aria-label="Modifier mon bureau de vehicle"
-      >
-        Modifier
-      </button>
-    </Card>
-  {/if}
+  </Card>
 </div>
 
 <style>

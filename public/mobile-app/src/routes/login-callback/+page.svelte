@@ -61,9 +61,14 @@
       const dataNonce = page.url.searchParams.get('data-nonce');
       if (dataNonce) {
         const response = await apiFetch(`/api/v1/users/login-data?nonce=${dataNonce}`);
+        console.log(response);
         const responseData = await response.json();
         if (Object.hasOwn(responseData, 'foyer')) {
           userStore.connected.setFoyer(responseData.foyer);
+        }
+        if (Object.hasOwn(responseData, 'vehicles')) {
+          console.log(responseData);
+          userStore.connected.setVehicles(responseData.vehicles);
         }
         redirectLoggedInUser(false);
         return;

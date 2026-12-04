@@ -20,6 +20,7 @@ from ami.user.data import (
     get_address_from_api_particulier_quotient,
     get_fc_userinfo,
     get_infos_foyer_from_api_particulier_quotient,
+    get_infos_vehicles_from_api_particulier_vehicules,
 )
 from ami.utils.httpx import httpxAsyncClient
 
@@ -67,7 +68,9 @@ def login(request, login_type):
             scope = get_fc_scope([])
             context = {"idp": login_type}
         else:
-            scope = get_fc_scope(["api_particulier_quotient"])
+            scope = get_fc_scope(["api_particulier_quotient", "api_particulier_vehicule"])
+            print("context")
+            print(context)
             context = {}
 
         if "data-mode" in request.GET:
@@ -76,6 +79,8 @@ def login(request, login_type):
             ]
             if data_mode == "foyer":
                 scope = "openid cnaf_enfants cnaf_quotient_familial"
+            if data_mode == "vehicles":
+                scope = "openid ants_extrait_immatriculation_vehicule_identite_particulier ants_extrait_immatriculation_vehicule_adresse_particulier ants_extrait_immatriculation_vehicule_statut_rattachement ants_extrait_immatriculation_vehicule_donnees_immatriculation_vehicule ants_extrait_immatriculation_vehicule_caracteristiques_techniques_vehicule"
 
         NONCE = generate_nonce()
         nonce = Nonce.objects.create(
@@ -184,6 +189,8 @@ async def login_callback(request):
             user_data_types = []
             if nonce_context.get("data-mode") == "foyer":
                 user_data_types.append("foyer")
+            if nonce_context.get("data-mode") == "vehicles":
+                user_data_types.append("vehicles")
             if login_type in ("fc", "relogin"):
                 # required on relogin to check identity did not change
                 user_data_types.append("userinfo")
@@ -224,6 +231,15 @@ async def login_callback(request):
                     user=request.ami_user,
                     context={"foyer": tasks["foyer"].result()},
                 )
+            if nonce_context.get("data-mode") == "vehicles":
+                print("-----------------------------")
+                print(tasks["vehicles"].result())
+                print("-----------------------------")
+                data_nonce = await DataNonce.objects.acreate(
+                    nonce=generate_nonce(),
+                    user=request.ami_user,
+                    context={"vehicles": tasks["vehicles"].result()},
+                )
 
             request.session.pop("data-mode", "")
 
@@ -240,6 +256,8 @@ async def login_callback(request):
 
                 if nonce_context.get("data-mode") == "foyer":
                     params["redirect_to_hash"] = "/profile/foyer"
+                if nonce_context.get("data-mode") == "vehicles":
+                    params["redirect_to_hash"] = "/profile/vehicles"
 
                 redirect_url = f"{settings.PUBLIC_APP_URL}/?{urlencode(params)}#/login-callback"
 
@@ -367,6 +385,10 @@ async def get_user_data(
         "foyer": {
             "func": get_infos_foyer_from_api_particulier_quotient,
         },
+        "vehicles": {
+            "func": get_infos_vehicles_from_api_particulier_vehicules,
+            "params": {"vehicule_immatriculations": ["TM-001-YB", "FC-123-AB"]},
+        },
     }
 
     async with asyncio.TaskGroup() as task_group:
@@ -378,6 +400,7 @@ async def get_user_data(
                 user_data_type_info["func"](
                     token_type=token_type,
                     access_token=access_token,
+                    params=user_data_type_info.get("params"),
                     httpx_async_client=httpx_async_client,
                     **task_kwargs,
                 )

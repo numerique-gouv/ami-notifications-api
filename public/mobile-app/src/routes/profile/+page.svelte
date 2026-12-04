@@ -1,6 +1,9 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { PUBLIC_FEATURE_FLAG_MON_FOYER_ENABLED } from '$env/static/public';
+  import {
+    PUBLIC_FEATURE_FLAG_MON_FOYER_ENABLED,
+    PUBLIC_FEATURE_FLAG_VEHICLES_ENABLED,
+  } from '$env/static/public';
   import { AMIGoto } from '$lib/ami-navigation';
   import PersonalDataConsentModal from '$lib/components/modal/PersonalDataConsentModal.svelte';
   import NavWithBackButton from '$lib/components/NavWithBackButton.svelte';
@@ -44,6 +47,7 @@
       id: 'city',
     },
     {
+      isVisible: PUBLIC_FEATURE_FLAG_VEHICLES_ENABLED === 'true',
       url: '/#/profile/vehicles/',
       title: 'Mes véhicules',
       iconClass: 'fr-icon-inbox-unarchive-line',
