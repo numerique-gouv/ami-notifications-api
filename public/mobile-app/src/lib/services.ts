@@ -392,3 +392,13 @@ export const buildServices = async (): Promise<Services> => {
   const apiServices: APIServices = await retrieveServices();
   return new Services(apiServices);
 };
+
+export const buildServicesFromLocalStorage = async (): Promise<Services> => {
+  if (localStorage.getItem('api_services') === null) {
+    return buildServices();
+  }
+  const apiServices: APIServices = JSON.parse(
+    localStorage.getItem('api_services') || '{}'
+  ) as APIServices;
+  return new Services(apiServices);
+};

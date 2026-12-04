@@ -3,7 +3,12 @@ import '@testing-library/jest-dom/vitest';
 import MiniSearch from 'minisearch';
 import * as apiServicesMethods from '$lib/api-services';
 import * as nativeInfosMethods from '$lib/bridges/nativeInfos';
-import { buildServices, Services, ServicesItem } from '$lib/services';
+import {
+  buildServices,
+  buildServicesFromLocalStorage,
+  Services,
+  ServicesItem,
+} from '$lib/services';
 import { userStore } from '$lib/state/User.svelte';
 import { mockAddress, mockUserInfo } from '$tests/utils';
 
@@ -803,6 +808,211 @@ describe('/services.ts', () => {
 
       // When
       const services = await buildServices();
+
+      // Then
+      expect(spy).toHaveBeenCalledTimes(1);
+      expect(services).toBeInstanceOf(Services);
+      expect(services.catalog.length).equal(1);
+      expect(
+        services.catalog[0].equals(
+          new ServicesItem(
+            'psl',
+            'OperationTranquilliteVacances',
+            'catalog',
+            'Opération Tranquillité Vacances',
+            'Sécurisez votre logement',
+            'Vous partez en vacances ? **Securisez votre logement.**',
+            'http://external-url',
+            'icon',
+            true
+          )
+        )
+      ).toBe(true);
+      expect(services.sos.length).equal(1);
+      expect(
+        services.sos[0].equals(
+          new ServicesItem(
+            'psl',
+            'OperationTranquilliteVacances',
+            'sos',
+            'Opération Tranquillité Vacances',
+            'Sécurisez votre logement',
+            'Vous partez en vacances ? **Securisez votre logement.**',
+            'http://external-url',
+            'icon',
+            true
+          )
+        )
+      ).toBe(true);
+      expect(services.steps.length).equal(1);
+      expect(
+        services.steps[0].equals(
+          new ServicesItem(
+            'psl',
+            'OperationTranquilliteVacances',
+            'steps',
+            'Opération Tranquillité Vacances',
+            'Sécurisez votre logement',
+            'Vous partez en vacances ? **Securisez votre logement.**',
+            'http://external-url',
+            'icon',
+            true
+          )
+        )
+      ).toBe(true);
+    });
+  });
+  describe('buildServicesFromLocalStorage', () => {
+    test('should init services with data from localStorage when localstorage has data', async () => {
+      // Given
+      const apiServicesData = {
+        internal: [
+          {
+            partner_id: 'psl',
+            item_type: 'OperationTranquilliteVacances',
+            kind: 'catalog',
+            title: 'Opération Tranquillité Vacances',
+            service_name: 'Sécurisez votre logement',
+            description: 'Vous partez en vacances ? **Securisez votre logement.**',
+            url: 'http://external-url',
+            icon: 'icon',
+            with_silent_login: true,
+            created_at: '2026-02-23T17:24:00Z',
+            updated_at: '2026-02-24T17:24:00Z',
+          },
+          {
+            partner_id: 'psl',
+            item_type: 'OperationTranquilliteVacances',
+            kind: 'sos',
+            title: 'Opération Tranquillité Vacances',
+            service_name: 'Sécurisez votre logement',
+            description: 'Vous partez en vacances ? **Securisez votre logement.**',
+            url: 'http://external-url',
+            icon: 'icon',
+            with_silent_login: true,
+            created_at: '2026-01-26T17:24:00Z',
+            updated_at: '2026-01-27T17:24:00Z',
+          },
+          {
+            partner_id: 'psl',
+            item_type: 'OperationTranquilliteVacances',
+            kind: 'steps',
+            title: 'Opération Tranquillité Vacances',
+            service_name: 'Sécurisez votre logement',
+            description: 'Vous partez en vacances ? **Securisez votre logement.**',
+            url: 'http://external-url',
+            icon: 'icon',
+            with_silent_login: true,
+            created_at: '2026-01-20T17:24:00Z',
+            updated_at: '2026-01-21T17:24:00Z',
+          },
+        ],
+      };
+
+      window.localStorage.setItem('api_services', JSON.stringify(apiServicesData));
+
+      const spy = vi.spyOn(apiServicesMethods, 'retrieveServices');
+
+      // When
+      const services = await buildServicesFromLocalStorage();
+
+      // Then
+      expect(spy).not.toHaveBeenCalled();
+      expect(services).toBeInstanceOf(Services);
+      expect(services.catalog.length).equal(1);
+      console.log('services.catalog[0]', services.catalog[0]);
+      expect(
+        services.catalog[0].equals(
+          new ServicesItem(
+            'psl',
+            'OperationTranquilliteVacances',
+            'catalog',
+            'Opération Tranquillité Vacances',
+            'Sécurisez votre logement',
+            'Vous partez en vacances ? **Securisez votre logement.**',
+            'http://external-url',
+            'icon',
+            true
+          )
+        )
+      ).toBe(true);
+      expect(services.sos.length).equal(1);
+      expect(
+        services.sos[0].equals(
+          new ServicesItem(
+            'psl',
+            'OperationTranquilliteVacances',
+            'sos',
+            'Opération Tranquillité Vacances',
+            'Sécurisez votre logement',
+            'Vous partez en vacances ? **Securisez votre logement.**',
+            'http://external-url',
+            'icon',
+            true
+          )
+        )
+      ).toBe(true);
+      expect(services.steps.length).equal(1);
+      expect(
+        services.steps[0].equals(
+          new ServicesItem(
+            'psl',
+            'OperationTranquilliteVacances',
+            'steps',
+            'Opération Tranquillité Vacances',
+            'Sécurisez votre logement',
+            'Vous partez en vacances ? **Securisez votre logement.**',
+            'http://external-url',
+            'icon',
+            true
+          )
+        )
+      ).toBe(true);
+    });
+
+    test('should retrieve sources and init services with them when localStorage is empty', async () => {
+      // Given
+      window.localStorage.removeItem('api_services');
+
+      const servicesItem1 = {
+        partner_id: 'psl',
+        item_type: 'OperationTranquilliteVacances',
+        kind: 'catalog',
+        title: 'Opération Tranquillité Vacances',
+        service_name: 'Sécurisez votre logement',
+        description: 'Vous partez en vacances ? **Securisez votre logement.**',
+        url: 'http://external-url',
+        icon: 'icon',
+        with_silent_login: true,
+      };
+      const servicesItem2 = {
+        partner_id: 'psl',
+        item_type: 'OperationTranquilliteVacances',
+        kind: 'sos',
+        title: 'Opération Tranquillité Vacances',
+        service_name: 'Sécurisez votre logement',
+        description: 'Vous partez en vacances ? **Securisez votre logement.**',
+        url: 'http://external-url',
+        icon: 'icon',
+        with_silent_login: true,
+      };
+      const servicesItem3 = {
+        partner_id: 'psl',
+        item_type: 'OperationTranquilliteVacances',
+        kind: 'steps',
+        title: 'Opération Tranquillité Vacances',
+        service_name: 'Sécurisez votre logement',
+        description: 'Vous partez en vacances ? **Securisez votre logement.**',
+        url: 'http://external-url',
+        icon: 'icon',
+        with_silent_login: true,
+      };
+      const spy = vi.spyOn(apiServicesMethods, 'retrieveServices').mockResolvedValue({
+        internal: [servicesItem1, servicesItem2, servicesItem3],
+      });
+
+      // When
+      const services = await buildServicesFromLocalStorage();
 
       // Then
       expect(spy).toHaveBeenCalledTimes(1);

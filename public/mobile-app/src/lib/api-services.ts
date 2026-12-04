@@ -68,6 +68,9 @@ export const retrieveServices = async (
   const apiServices = {
     internal: JSON.parse(apiServicesData.internal).items || ([] as APIServicesItem[]),
   } as APIServices;
+
+  localStorage.setItem('api_services', JSON.stringify(apiServices));
+
   return apiServices;
 };
 
