@@ -272,10 +272,10 @@ export class Services {
   private _miniSearch: MiniSearch<IndexedServicesItem> | null = null;
 
   constructor(apiServices: APIServices | null = null) {
-    const internal: APIServicesItem[] = apiServices?.internal || [];
+    const items: APIServicesItem[] = apiServices?.items || [];
 
     // build items
-    internal.forEach((item) => {
+    items.forEach((item) => {
       const servicesItem = this.createServicesItem(item);
       this._items.push(servicesItem);
     });

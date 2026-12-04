@@ -8,51 +8,72 @@ import {
 } from '$lib/api-services';
 
 const apiServicesData = {
-  internal: {
-    status: 'success',
-    items: [
-      {
-        partner_id: 'psl',
-        item_type: 'OperationTranquilliteVacances',
-        kind: 'catalog',
-        title: 'Opération Tranquillité Vacances',
-        service_name:
-          'Inscrivez-vous pour protéger votre domicile pendant votre absence',
-        description:
-          'Pendant toute absence prolongée de votre domicile, vous pouvez vous inscrire à l’**opération tranquillité vacances**.',
-        url: 'https://localhost:5173/mademarche/demarcheGenerique/?codeDemarche=OperationTranquilliteVacances&caller={back_param_token_jwt}',
-        icon: '',
-        with_silent_login: true,
-        created_at: '2026-02-23T17:24:00Z',
-        updated_at: '2026-02-24T17:24:00Z',
-      },
-      {
-        partner_id: 'dinum-dn',
-        item_type: 'ContacterAMI',
-        kind: 'sos',
-        title: 'Contacter l’équipe AMI',
-        service_name: 'Faites-nous votre retour',
-        description:
-          'Pour tout retour sur l’application AMI, vous pouvez nous contacter par le biais de ce formulaire',
-        url: 'https://localhost:5173/commencer/todo?id_hash_fc={fc_hash}&id_version={app_version_id}',
-        icon: 'fr-icon-earth-line',
-        with_silent_login: false,
-        created_at: '2026-01-26T17:24:00Z',
-        updated_at: '2026-01-27T17:24:00Z',
-      },
-    ],
-    expires_at: new Date('2025-11-02T12:00:00Z'),
-  },
-};
-
-type APIServicesItemsKey = keyof typeof apiServicesData;
-type NullableAPIServicesItems = {
-  [K in APIServicesItemsKey]: (typeof apiServicesData)[K] | null;
+  items: [
+    {
+      partner_id: 'psl',
+      item_type: 'OperationTranquilliteVacances',
+      kind: 'catalog',
+      title: 'Opération Tranquillité Vacances',
+      service_name: 'Inscrivez-vous pour protéger votre domicile pendant votre absence',
+      description:
+        'Pendant toute absence prolongée de votre domicile, vous pouvez vous inscrire à l’**opération tranquillité vacances**.',
+      url: 'https://localhost:5173/mademarche/demarcheGenerique/?codeDemarche=OperationTranquilliteVacances&caller={back_param_token_jwt}',
+      icon: '',
+      universes: ['univers-1', 'univers-2'],
+      with_silent_login: true,
+      created_at: '2026-02-23T17:24:00Z',
+      updated_at: '2026-02-24T17:24:00Z',
+    },
+    {
+      partner_id: 'dinum-dn',
+      item_type: 'ContacterAMI',
+      kind: 'sos',
+      title: 'Contacter l’équipe AMI',
+      service_name: 'Faites-nous votre retour',
+      description:
+        'Pour tout retour sur l’application AMI, vous pouvez nous contacter par le biais de ce formulaire',
+      url: 'https://localhost:5173/commencer/todo?id_hash_fc={fc_hash}&id_version={app_version_id}',
+      icon: 'fr-icon-earth-line',
+      universes: [],
+      with_silent_login: false,
+      created_at: '2026-01-26T17:24:00Z',
+      updated_at: '2026-01-27T17:24:00Z',
+    },
+  ],
+  universes: [
+    {
+      id: 'univers-1',
+      title: 'Univers 1',
+      pictogram: 'pictogram-1',
+      organisms: [
+        {
+          title: 'Organisme 1',
+          url: 'url-organisme-1',
+        },
+      ],
+    },
+    {
+      id: 'univers-2',
+      title: 'Univers 2',
+      pictogram: 'pictogram-2',
+      organisms: [
+        {
+          title: 'Organisme 2',
+          url: 'url-organisme-2',
+        },
+        {
+          title: 'Organisme 3',
+          url: 'url-organisme-3',
+        },
+      ],
+    },
+  ],
+  expires_at: new Date('2025-11-02T12:00:00Z'),
 };
 
 describe('/api-services', () => {
   describe('retrieveServices', () => {
-    test('should get services items from API', async () => {
+    test('should get services from API', async () => {
       // Given
       const spy = vi
         .spyOn(globalThis, 'fetch')
@@ -65,19 +86,18 @@ describe('/api-services', () => {
       const result = await retrieveServices(new Date('2025-11-01T12:00:00Z'));
 
       // Then
-      expect(spy).toHaveBeenCalledExactlyOnceWith(
-        '/api/v1/users/data/services?filter-items=internal'
-      );
+      expect(spy).toHaveBeenCalledExactlyOnceWith('/api/v1/users/data/services');
       expect(result).toEqual({
-        internal: apiServicesData.internal.items,
+        items: apiServicesData.items,
+        universes: apiServicesData.universes,
       });
-      expect(window.localStorage.getItem('internal_services_source')).toEqual(
-        JSON.stringify(apiServicesData.internal)
+      expect(window.localStorage.getItem('services_source')).toEqual(
+        JSON.stringify(apiServicesData)
       );
       expect(window.localStorage.getItem('services_minisearch')).toBeNull();
     });
 
-    test('should get services items from API - with error', async () => {
+    test('should get services from API - with error', async () => {
       // Given
       const spy = vi
         .spyOn(globalThis, 'fetch')
@@ -88,22 +108,18 @@ describe('/api-services', () => {
       const result = await retrieveServices(new Date('2025-11-01T12:00:00Z'));
 
       // Then
-      expect(spy).toHaveBeenCalledExactlyOnceWith(
-        '/api/v1/users/data/services?filter-items=internal'
-      );
+      expect(spy).toHaveBeenCalledExactlyOnceWith('/api/v1/users/data/services');
       expect(result).toEqual({
-        internal: [],
+        items: [],
+        universes: [],
       });
-      expect(window.localStorage.getItem('internal_services_source')).toBeNull();
+      expect(window.localStorage.getItem('services_source')).toBeNull();
       expect(window.localStorage.getItem('services_minisearch')).not.toBeNull();
     });
 
-    test('should get services items from localstorage', async () => {
+    test('should get services from localstorage', async () => {
       // Given
-      window.localStorage.setItem(
-        'internal_services_source',
-        JSON.stringify(apiServicesData.internal)
-      );
+      window.localStorage.setItem('services_source', JSON.stringify(apiServicesData));
       window.localStorage.setItem('services_minisearch', 'some data');
 
       // When
@@ -111,17 +127,15 @@ describe('/api-services', () => {
 
       // Then
       expect(result).toEqual({
-        internal: apiServicesData.internal.items,
+        items: apiServicesData.items,
+        universes: apiServicesData.universes,
       });
       expect(window.localStorage.getItem('services_minisearch')).not.toBeNull();
     });
 
-    test('should get services items from API - no date param', async () => {
+    test('should get services from API - no date param', async () => {
       // Given
-      window.localStorage.setItem(
-        'internal_services_source',
-        JSON.stringify(apiServicesData.internal)
-      );
+      window.localStorage.setItem('services_source', JSON.stringify(apiServicesData));
       const spy = vi
         .spyOn(globalThis, 'fetch')
         .mockResolvedValue(
@@ -133,284 +147,100 @@ describe('/api-services', () => {
       const result = await retrieveServices();
 
       // Then
-      expect(spy).toHaveBeenCalledExactlyOnceWith(
-        '/api/v1/users/data/services?filter-items=internal'
-      );
+      expect(spy).toHaveBeenCalledExactlyOnceWith('/api/v1/users/data/services');
       expect(result).toEqual({
-        internal: apiServicesData.internal.items,
+        items: apiServicesData.items,
+        universes: apiServicesData.universes,
       });
-      expect(window.localStorage.getItem('internal_services_source')).toEqual(
-        JSON.stringify(apiServicesData.internal)
+      expect(window.localStorage.getItem('services_source')).toEqual(
+        JSON.stringify(apiServicesData)
       );
       expect(window.localStorage.getItem('services_minisearch')).toBeNull();
     });
 
-    test.each(
-      Object.keys(apiServicesData) as APIServicesItemsKey[]
-    )('should get services items from API - services items entry is missing in localstorage ($0)', async (key: APIServicesItemsKey) => {
+    test('should get services from API - services entry is wrong in localstorage', async () => {
       // Given
-      for (const key2 of Object.keys(apiServicesData) as APIServicesItemsKey[]) {
-        if (key2 === key) {
-          continue;
-        }
-        window.localStorage.setItem(
-          `${key2}_services_source`,
-          JSON.stringify(apiServicesData[key2])
-        );
-      }
-      const responseData: NullableAPIServicesItems = {
-        internal: null,
-      };
-      responseData[key] = apiServicesData[key];
+      window.localStorage.setItem('services_source', 'wrong');
       const spy = vi
         .spyOn(globalThis, 'fetch')
-        .mockResolvedValue(new Response(JSON.stringify(responseData), { status: 200 }));
+        .mockResolvedValue(
+          new Response(JSON.stringify(apiServicesData), { status: 200 })
+        );
       window.localStorage.setItem('services_minisearch', 'some data');
 
       // When
       const result = await retrieveServices(new Date('2025-11-01T12:00:00Z'));
 
       // Then
-      expect(spy).toHaveBeenCalledExactlyOnceWith(
-        `/api/v1/users/data/services?filter-items=${key}`
-      );
+      expect(spy).toHaveBeenCalledExactlyOnceWith('/api/v1/users/data/services');
       expect(result).toEqual({
-        internal: apiServicesData.internal.items,
+        items: apiServicesData.items,
+        universes: apiServicesData.universes,
       });
-      expect(window.localStorage.getItem(`${key}_services_source`)).toEqual(
-        JSON.stringify(apiServicesData[key])
+      expect(window.localStorage.getItem('services_source')).toEqual(
+        JSON.stringify(apiServicesData)
       );
       expect(window.localStorage.getItem('services_minisearch')).toBeNull();
     });
 
-    test.each(
-      Object.keys(apiServicesData) as APIServicesItemsKey[]
-    )('should get services items from API - services items entry is wrong in localstorage ($0)', async (key: APIServicesItemsKey) => {
+    test('should get services from API - services entry has no expiration in localstorage', async () => {
       // Given
-      for (const key2 of Object.keys(apiServicesData) as APIServicesItemsKey[]) {
-        if (key2 === key) {
-          window.localStorage.setItem(`${key2}_services_source`, 'wrong');
-          continue;
-        }
-        window.localStorage.setItem(
-          `${key2}_services_source`,
-          JSON.stringify(apiServicesData[key2])
-        );
-      }
-      const responseData: NullableAPIServicesItems = {
-        internal: null,
-      };
-      responseData[key] = apiServicesData[key];
+      const { expires_at, ...entry } = { ...apiServicesData }; // old entry, no expiration date
+      window.localStorage.setItem('services_source', JSON.stringify(entry));
       const spy = vi
         .spyOn(globalThis, 'fetch')
-        .mockResolvedValue(new Response(JSON.stringify(responseData), { status: 200 }));
+        .mockResolvedValue(
+          new Response(JSON.stringify(apiServicesData), { status: 200 })
+        );
       window.localStorage.setItem('services_minisearch', 'some data');
 
       // When
       const result = await retrieveServices(new Date('2025-11-01T12:00:00Z'));
 
       // Then
-      expect(spy).toHaveBeenCalledExactlyOnceWith(
-        `/api/v1/users/data/services?filter-items=${key}`
-      );
+      expect(spy).toHaveBeenCalledExactlyOnceWith('/api/v1/users/data/services');
       expect(result).toEqual({
-        internal: apiServicesData.internal.items,
+        items: apiServicesData.items,
+        universes: apiServicesData.universes,
       });
-      expect(window.localStorage.getItem(`${key}_services_source`)).toEqual(
-        JSON.stringify(apiServicesData[key])
+      expect(window.localStorage.getItem('services_source')).toEqual(
+        JSON.stringify(apiServicesData)
       );
       expect(window.localStorage.getItem('services_minisearch')).toBeNull();
     });
 
-    test.each(
-      Object.keys(apiServicesData) as APIServicesItemsKey[]
-    )('should get services items from API - services items entry is in failed status in localstorage ($0)', async (key: APIServicesItemsKey) => {
+    test('should get services from API - services entry is expired in localstorage', async () => {
       // Given
-      for (const key2 of Object.keys(apiServicesData) as APIServicesItemsKey[]) {
-        if (key2 === key) {
-          window.localStorage.setItem(
-            `${key2}_services_source`,
-            JSON.stringify({ status: 'failed' })
-          );
-          continue;
-        }
-        window.localStorage.setItem(
-          `${key2}_services_source`,
-          JSON.stringify(apiServicesData[key2])
-        );
-      }
-      const responseData: NullableAPIServicesItems = {
-        internal: null,
-      };
-      responseData[key] = apiServicesData[key];
+      const entry = { ...apiServicesData };
+      entry.expires_at = new Date('2025-11-01T11:59:59Z'); // expired
+      window.localStorage.setItem('services_source', JSON.stringify(entry));
       const spy = vi
         .spyOn(globalThis, 'fetch')
-        .mockResolvedValue(new Response(JSON.stringify(responseData), { status: 200 }));
+        .mockResolvedValue(
+          new Response(JSON.stringify(apiServicesData), { status: 200 })
+        );
       window.localStorage.setItem('services_minisearch', 'some data');
 
       // When
       const result = await retrieveServices(new Date('2025-11-01T12:00:00Z'));
 
       // Then
-      expect(spy).toHaveBeenCalledExactlyOnceWith(
-        `/api/v1/users/data/services?filter-items=${key}`
-      );
+      expect(spy).toHaveBeenCalledExactlyOnceWith('/api/v1/users/data/services');
       expect(result).toEqual({
-        internal: apiServicesData.internal.items,
+        items: apiServicesData.items,
+        universes: apiServicesData.universes,
       });
-      expect(window.localStorage.getItem(`${key}_services_source`)).toEqual(
-        JSON.stringify(apiServicesData[key])
+      expect(window.localStorage.getItem('services_source')).toEqual(
+        JSON.stringify(apiServicesData)
       );
       expect(window.localStorage.getItem('services_minisearch')).toBeNull();
     });
 
-    test.each(
-      Object.keys(apiServicesData) as APIServicesItemsKey[]
-    )('should get services items from API - services items entry has no expiration in localstorage ($0)', async (key: APIServicesItemsKey) => {
+    test('should get services items from API - services items entry is not expired in localstorage', async () => {
       // Given
-      for (const key2 of Object.keys(apiServicesData) as APIServicesItemsKey[]) {
-        if (key2 === key) {
-          const { expires_at, ...entry } = { ...apiServicesData[key2] }; // old entry, no expiration date
-          window.localStorage.setItem(`${key2}_services_source`, JSON.stringify(entry));
-          continue;
-        }
-        window.localStorage.setItem(
-          `${key2}_services_source`,
-          JSON.stringify(apiServicesData[key2])
-        );
-      }
-      const responseData: NullableAPIServicesItems = {
-        internal: null,
-      };
-      responseData[key] = apiServicesData[key];
-      const spy = vi
-        .spyOn(globalThis, 'fetch')
-        .mockResolvedValue(new Response(JSON.stringify(responseData), { status: 200 }));
-      window.localStorage.setItem('services_minisearch', 'some data');
-
-      // When
-      const result = await retrieveServices(new Date('2025-11-01T12:00:00Z'));
-
-      // Then
-      expect(spy).toHaveBeenCalledExactlyOnceWith(
-        `/api/v1/users/data/services?filter-items=${key}`
-      );
-      expect(result).toEqual({
-        internal: apiServicesData.internal.items,
-      });
-      expect(window.localStorage.getItem(`${key}_services_source`)).toEqual(
-        JSON.stringify(apiServicesData[key])
-      );
-      expect(window.localStorage.getItem('services_minisearch')).toBeNull();
-    });
-
-    test.each(
-      Object.keys(apiServicesData) as APIServicesItemsKey[]
-    )('should get services items from API - services items entry has no expiration in localstorage - with error ($0)', async (key: APIServicesItemsKey) => {
-      // Given
-      const apiServicesData2: NullableAPIServicesItems = {
-        internal: null,
-      };
-      for (const key2 of Object.keys(apiServicesData) as APIServicesItemsKey[]) {
-        if (key2 === key) {
-          const { expires_at, ...entry } = { ...apiServicesData[key2] }; // old entry, no expiration date
-          apiServicesData2[key2] = entry as (typeof apiServicesData)[typeof key2];
-          window.localStorage.setItem(
-            `${key2}_services_source`,
-            JSON.stringify(apiServicesData2[key2])
-          );
-          continue;
-        }
-        apiServicesData2[key2] = apiServicesData[key2];
-        window.localStorage.setItem(
-          `${key2}_services_source`,
-          JSON.stringify(apiServicesData2[key2])
-        );
-      }
-      const responseData: NullableAPIServicesItems = {
-        internal: null,
-      };
-      const { ...entry } = apiServicesData[key];
-      entry.status = 'failed';
-      responseData[key] = entry;
-      const spy = vi
-        .spyOn(globalThis, 'fetch')
-        .mockResolvedValue(new Response(JSON.stringify(responseData), { status: 200 }));
-      window.localStorage.setItem('services_minisearch', 'some data');
-
-      // When
-      const result = await retrieveServices(new Date('2025-11-01T12:00:00Z'));
-
-      // Then
-      expect(spy).toHaveBeenCalledExactlyOnceWith(
-        `/api/v1/users/data/services?filter-items=${key}`
-      );
-      expect(result).toEqual({
-        internal: apiServicesData2.internal?.items,
-      });
-      expect(window.localStorage.getItem(`${key}_services_source`)).toEqual(
-        JSON.stringify(apiServicesData2[key])
-      );
-      expect(window.localStorage.getItem('services_minisearch')).not.toBeNull();
-    });
-
-    test.each(
-      Object.keys(apiServicesData) as APIServicesItemsKey[]
-    )('should get services items from API - services items entry is expired in localstorage ($0)', async (key: APIServicesItemsKey) => {
-      // Given
-      for (const key2 of Object.keys(apiServicesData) as APIServicesItemsKey[]) {
-        if (key2 === key) {
-          const entry = { ...apiServicesData[key2] };
-          entry.expires_at = new Date('2025-11-01T11:59:59Z'); // expired
-          window.localStorage.setItem(`${key2}_services_source`, JSON.stringify(entry));
-          continue;
-        }
-        window.localStorage.setItem(
-          `${key2}_services_source`,
-          JSON.stringify(apiServicesData[key2])
-        );
-      }
-      const responseData: NullableAPIServicesItems = {
-        internal: null,
-      };
-      responseData[key] = apiServicesData[key];
-      const spy = vi
-        .spyOn(globalThis, 'fetch')
-        .mockResolvedValue(new Response(JSON.stringify(responseData), { status: 200 }));
-      window.localStorage.setItem('services_minisearch', 'some data');
-
-      // When
-      const result = await retrieveServices(new Date('2025-11-01T12:00:00Z'));
-
-      // Then
-      expect(spy).toHaveBeenCalledExactlyOnceWith(
-        `/api/v1/users/data/services?filter-items=${key}`
-      );
-      expect(result).toEqual({
-        internal: apiServicesData.internal.items,
-      });
-      expect(window.localStorage.getItem(`${key}_services_source`)).toEqual(
-        JSON.stringify(apiServicesData[key])
-      );
-      expect(window.localStorage.getItem('services_minisearch')).toBeNull();
-    });
-
-    test.each(
-      Object.keys(apiServicesData) as APIServicesItemsKey[]
-    )('should get services items from API - services items entry is not expired in localstorage ($0)', async (key: APIServicesItemsKey) => {
-      // Given
-      for (const key2 of Object.keys(apiServicesData) as APIServicesItemsKey[]) {
-        if (key2 === key) {
-          const entry = { ...apiServicesData[key2] };
-          entry.expires_at = new Date('2025-11-01T12:00:00Z'); // not yet expired
-          window.localStorage.setItem(`${key2}_services_source`, JSON.stringify(entry));
-          continue;
-        }
-        window.localStorage.setItem(
-          `${key2}_services_source`,
-          JSON.stringify(apiServicesData[key2])
-        );
-      }
+      const entry = { ...apiServicesData };
+      entry.expires_at = new Date('2025-11-01T12:00:00Z'); // not yet expired
+      window.localStorage.setItem('services_source', JSON.stringify(entry));
       window.localStorage.setItem('services_minisearch', 'some data');
 
       // When
@@ -418,7 +248,8 @@ describe('/api-services', () => {
 
       // Then
       expect(result).toEqual({
-        internal: apiServicesData.internal.items,
+        items: apiServicesData.items,
+        universes: apiServicesData.universes,
       });
       expect(window.localStorage.getItem('services_minisearch')).not.toBeNull();
     });
