@@ -11,8 +11,9 @@ from django.utils.timezone import now
 from ami.authentication.exception import FCError
 from ami.authentication.schemas import data_providers
 from ami.notification.models import ScheduledNotification
+from ami.settings import API_PARTICULIER_RECIPIENT_ID
 from ami.user.models import User
-from ami.user.serializers import ApiParticulierCafSerializer
+from ami.user.serializers import ApiParticulierCafSerializer, ApiParticulierVehiculeSerializer
 from ami.user.utils import build_fc_hash
 from ami.utils.httpx import AsyncClient, Response
 from ami.utils.jwks_client import get_jwks_client
@@ -21,7 +22,12 @@ logger = logging.getLogger(__name__)
 
 
 async def get_fc_userinfo(
-    *, token_type: str, access_token: str, httpx_async_client: AsyncClient, create_user: bool = True
+    *,
+    token_type: str,
+    access_token: str,
+    params: dict[str, str],
+    httpx_async_client: AsyncClient,
+    create_user: bool = True,
 ) -> tuple[dict[str, Any], uuid.UUID | None]:
     response = await httpx_async_client.get(
         f"{settings.PUBLIC_FC_BASE_URL}{settings.FC_USERINFO_ENDPOINT}",
@@ -123,7 +129,12 @@ async def get_data_from_api_particulier_quotient(
 
 
 async def get_address_from_api_particulier_quotient(
-    *, token_type: str, access_token: str, httpx_async_client: AsyncClient, **kwargs
+    *,
+    token_type: str,
+    access_token: str,
+    params: dict[str, str],
+    httpx_async_client: AsyncClient,
+    **kwargs,
 ) -> str | None:
     data = await get_data_from_api_particulier_quotient(
         token_type=token_type, access_token=access_token, httpx_async_client=httpx_async_client
@@ -137,7 +148,12 @@ async def get_address_from_api_particulier_quotient(
 
 
 async def get_infos_foyer_from_api_particulier_quotient(
-    *, token_type: str, access_token: str, httpx_async_client: AsyncClient, **kwargs
+    *,
+    token_type: str,
+    access_token: str,
+    params: dict[str, str],
+    httpx_async_client: AsyncClient,
+    **kwargs,
 ) -> str | None:
     raw_data = await get_data_from_api_particulier_quotient(
         token_type=token_type, access_token=access_token, httpx_async_client=httpx_async_client
@@ -156,6 +172,138 @@ async def get_infos_foyer_from_api_particulier_quotient(
     if data["quotient_familial"]["fournisseur"] == "CNAF":
         data["quotient_familial"]["fournisseur"] = "CAF"
     return data
+
+
+async def call_data_provider_with_params(
+    *,
+    token_type: str,
+    access_token: str,
+    provider_id: str,
+    params: dict[str, str],
+    httpx_async_client: AsyncClient,
+) -> Response:
+    url_params = "&".join(f"{k}={v}" for k, v in params.items())
+    url = (
+        f"{data_providers[provider_id].url}?{url_params}"
+        if url_params
+        else data_providers[provider_id].url
+    )
+    response = await httpx_async_client.get(
+        url,
+        headers={"authorization": f"{token_type} {access_token}"},
+    )
+    return response
+
+
+async def call_api_particulier_vehicules(
+    *,
+    token_type: str,
+    access_token: str,
+    immatriculation: str,
+    httpx_async_client: AsyncClient,
+) -> Response:
+    params = {"recipient": API_PARTICULIER_RECIPIENT_ID, "immatriculation": immatriculation}
+    response = await call_data_provider_with_params(
+        token_type=token_type,
+        access_token=access_token,
+        provider_id="api_particulier_vehicules",
+        params=params,
+        httpx_async_client=httpx_async_client,
+    )
+    return response
+
+
+async def get_data_from_api_particulier_vehicules(
+    *,
+    token_type: str,
+    access_token: str,
+    immatriculation: str,
+    httpx_async_client: AsyncClient,
+    **kwargs,
+):
+    response = await call_api_particulier_vehicules(
+        token_type=token_type,
+        access_token=access_token,
+        immatriculation=immatriculation,
+        httpx_async_client=httpx_async_client,
+    )
+    if response.status_code != 200:
+        print(response.json())
+        # log_error_to_sentry(response)
+        return None
+    return response.json()
+
+
+async def get_infos_vehicles_from_api_particulier_vehicules(
+    *,
+    token_type: str,
+    access_token: str,
+    params: dict[str, str],
+    httpx_async_client: AsyncClient,
+    **kwargs,
+) -> list[Any] | None:
+    result = []
+    print('----------- get_infos_vehicles_from_api_particulier_vehicules params["vehicule_immatriculations"]', params["vehicule_immatriculations"])
+    for vehicules_immatriculation in params["vehicule_immatriculations"]:
+        print('----------- get_infos_vehicles_from_api_particulier_vehicules vehicules_immatriculation', vehicules_immatriculation)
+        raw_data = await get_data_from_api_particulier_vehicules(
+            token_type=token_type,
+            access_token=access_token,
+            immatriculation=vehicules_immatriculation,
+            httpx_async_client=httpx_async_client,
+        )
+        # print(raw_data)
+
+        # {'data': {'identite_particulier': {'nom': 'CESAR', 'prenom': 'CLEOPATRE', 'sexe_etat_civil': 'F',
+        #                                    'annee_date_naissance': 1992, 'mois_date_naissance': 5,
+        #                                    'jour_date_naissance': 25, 'code_departement_naissance': '49'},
+        #           'adresse_particulier': {'complement_information': None, 'num_voie': '12', 'type_voie': 'BOULEVARD',
+        #                                   'libelle_voie': 'SAINT GERMAIN', 'code_postal_ville': '75006',
+        #                                   'libelle_commune': 'PARIS', 'lieu_dit': None, 'etage_escalier_appartement': None,
+        #                                   'extension': None, 'pays': 'FRANCE'},
+        #           'statut_rattachement': 'titulaire',
+        #           'donnees_immatriculation_vehicule': {'numero_immatriculation': 'TM-001-YB',
+        #                                                'date_premiere_immatriculation': '2017-01-19',
+        #                                                'statut_location': {'code': None, 'label': None}},
+        #           'caracteristiques_techniques_vehicule': {'marque': 'PORSCHE', 'type_variante_version': '9PAED2202',
+        #                                                    'denomination_commerciale': 'CAYENNE',
+        #                                                    'masse_charge_maximale': 3080,
+        #                                                    'categorie_vehicule': {'code': 'M1',
+        #                                                                           'label': 'Véhicule de transport de personnes comportant au maximum 8 places assises outre le siège du conducteur'},
+        #                                                    'genre_national': {'code': 'VP',
+        #                                                                       'label': 'Véhicule Particulier'},
+        #                                                    'cylindree': 4511,
+        #                                                    'type_carburant': {'code': 'ES', 'label': 'Essence'},
+        #                                                    'taux_co2': 378, 'classe_environnementale': {'code': 'Euro 4',
+        #                                                                                                 'label': "Norme européenne d'émission Euro 4"}}},
+        #  'links': {},
+        #  'meta': {'identity_matching': {'family_name': 1.0, 'given_name': 1.0, 'birth_date': 1.0, 'overall_match': True}}}
+
+        if raw_data is None:
+            return None
+        data = raw_data["data"]
+        serializer = ApiParticulierVehiculeSerializer(data=data)
+        if not serializer.is_valid():
+            logger.error(
+                "Invalid data in API Particulier - Extrait d’immatriculation véhicule response",
+                extra={"errors": serializer.errors},
+            )
+            return None
+
+        # if data["identite_particulier"]["jour_date_naissance"] and data["identite_particulier"]["mois_date_naissance"] and data["identite_particulier"]["annee_date_naissance"]:
+        #     day: str = str(data["identite_particulier"]["jour_date_naissance"])
+        #     month: str = str(data["identite_particulier"]["mois_date_naissance"])
+        #     year: str = str(data["identite_particulier"]["annee_date_naissance"])
+        #     date_naissance_string: str = day + '-' + month + '-' + year
+        #     data["identite_particulier"]["date_naissance"] = datetime.strptime(date_naissance_string, '%d-%m-%Y').strftime('%d %B %Y')
+
+        # adjust data format
+        # data["timestamp"] = now().isoformat()
+        # if data["quotient_familial"]["fournisseur"] == "CNAF":
+        #     data["quotient_familial"]["fournisseur"] = "CAF"
+        # return data
+        result.append(data)
+    return result  # return list[Any] ?
 
 
 def log_error_to_sentry(response):

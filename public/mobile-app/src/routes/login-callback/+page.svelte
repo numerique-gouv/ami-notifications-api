@@ -65,6 +65,10 @@
         if (Object.hasOwn(responseData, 'foyer')) {
           userStore.connected.setFoyer(responseData.foyer);
         }
+        if (Object.hasOwn(responseData, 'vehicles')) {
+          console.log(responseData);
+          userStore.connected.setVehicles(responseData.vehicles);
+        }
         redirectLoggedInUser(false);
         return;
       }

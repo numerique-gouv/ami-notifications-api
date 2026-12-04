@@ -15,7 +15,10 @@ import { franceConnectLogout, parseJwt } from '$lib/france-connect';
 import { disableNotificationsAtLogout } from '$lib/notifications';
 import { Preferences, type ZoneInfo } from '$lib/state/preferences';
 import * as telemetry from '$lib/telemetry';
-import type { FoyerData as FoyerDataType } from '$lib/user-data';
+import type {
+  FoyerData as FoyerDataType,
+  VehiclesData as VehiclesDataType,
+} from '$lib/user-data';
 import { formatShortDate } from '$lib/utils';
 
 export type DataOrigin = 'user' | 'france-connect' | 'api-particulier' | 'cleared';
@@ -391,6 +394,21 @@ export class User {
       return null;
     }
     return <FoyerDataType>JSON.parse(storedFoyer);
+  }
+
+  setVehicles(data: VehiclesDataType | null) {
+    localStorage.setItem('user_data_vehicles', JSON.stringify(data));
+  }
+
+  getVehicles(): VehiclesDataType | null | undefined {
+    const storedVehicles = localStorage.getItem('user_data_vehicles') || '';
+    if (storedVehicles === '') {
+      return undefined;
+    }
+    if (storedVehicles === 'null') {
+      return null;
+    }
+    return <VehiclesDataType>JSON.parse(storedVehicles);
   }
 }
 
