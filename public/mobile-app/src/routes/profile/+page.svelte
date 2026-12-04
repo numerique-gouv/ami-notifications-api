@@ -43,6 +43,12 @@
       iconClass: 'fr-icon-school-line',
       id: 'city',
     },
+    {
+      url: '/#/profile/vehicles/',
+      title: 'Mes véhicules',
+      iconClass: 'fr-icon-inbox-unarchive-line',
+      id: 'vehicles',
+    },
   ]);
 
   onMount(async () => {
