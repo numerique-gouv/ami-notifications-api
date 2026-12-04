@@ -317,6 +317,7 @@ describe('/services.ts', () => {
           description: 'Vous partez en vacances ? **Securisez votre logement.**',
           url: 'http://external-url',
           icon: 'icon',
+          universes: [],
           with_silent_login: true,
         };
         const servicesItem2 = {
@@ -328,6 +329,7 @@ describe('/services.ts', () => {
           description: 'Vous déménagez ? **Indiquez votre nouvelle adresse.**',
           url: 'http://external-url',
           icon: 'icon',
+          universes: [],
           with_silent_login: false,
         };
         const servicesItem3 = {
@@ -339,6 +341,7 @@ describe('/services.ts', () => {
           description: 'Vous partez en vacances ? **Securisez votre logement.**',
           url: 'http://external-url',
           icon: 'icon',
+          universes: [],
           with_silent_login: true,
         };
         const servicesItem4 = {
@@ -350,6 +353,7 @@ describe('/services.ts', () => {
           description: 'Vous déménagez ? **Indiquez votre nouvelle adresse.**',
           url: 'http://external-url',
           icon: 'icon',
+          universes: [],
           with_silent_login: false,
         };
         const servicesItem5 = {
@@ -361,6 +365,7 @@ describe('/services.ts', () => {
           description: 'Vous partez en vacances ? **Securisez votre logement.**',
           url: 'http://external-url',
           icon: 'icon',
+          universes: [],
           with_silent_login: true,
         };
         const servicesItem6 = {
@@ -372,12 +377,13 @@ describe('/services.ts', () => {
           description: 'Vous déménagez ? **Indiquez votre nouvelle adresse.**',
           url: 'http://external-url',
           icon: 'icon',
+          universes: [],
           with_silent_login: false,
         };
 
         // When
         const services = new Services({
-          internal: [
+          items: [
             servicesItem1,
             servicesItem2,
             servicesItem3,
@@ -385,6 +391,7 @@ describe('/services.ts', () => {
             servicesItem5,
             servicesItem6,
           ],
+          universes: [],
         });
 
         // Then
@@ -495,13 +502,15 @@ describe('/services.ts', () => {
           description: 'Vous partez en vacances ? **Securisez votre logement.**',
           url: 'http://external-url',
           icon: 'icon',
+          universes: [],
           with_silent_login: true,
         };
         const addAll = vi.spyOn(MiniSearch.prototype, 'addAll');
 
         // When
         const services = new Services({
-          internal: [servicesItem],
+          items: [servicesItem],
+          universes: [],
         });
         const result = services.search('Opération');
 
@@ -540,12 +549,14 @@ describe('/services.ts', () => {
           description: 'Vous partez en vacances ? **Securisez votre logement.**',
           url: 'http://external-url',
           icon: 'icon',
+          universes: [],
           with_silent_login: true,
         };
 
         // When
         new Services({
-          internal: [servicesItem],
+          items: [servicesItem],
+          universes: [],
         }); // no error
         spy.mockRestore();
       });
@@ -560,16 +571,19 @@ describe('/services.ts', () => {
           description: 'Vous partez en vacances ? **Securisez votre logement.**',
           url: 'http://external-url',
           icon: 'icon',
+          universes: [],
           with_silent_login: true,
         };
         new Services({
-          internal: [servicesItem],
+          items: [servicesItem],
+          universes: [],
         }); // populate cache
         const addAll = vi.spyOn(MiniSearch.prototype, 'addAll');
 
         // When
         const services = new Services({
-          internal: [servicesItem],
+          items: [servicesItem],
+          universes: [],
         });
         const result = services.search('Opération');
 
@@ -606,13 +620,15 @@ describe('/services.ts', () => {
           description: 'Vous partez en vacances ? **Securisez votre logement.**',
           url: 'http://external-url',
           icon: 'icon',
+          universes: [],
           with_silent_login: true,
         };
         const addAll = vi.spyOn(MiniSearch.prototype, 'addAll');
 
         // When
         const services = new Services({
-          internal: [servicesItem],
+          items: [servicesItem],
+          universes: [],
         });
         const result = services.search('Opération');
 
@@ -650,6 +666,7 @@ describe('/services.ts', () => {
           description: 'Vous partez en vacances ? **Securisez votre logement.**',
           url: 'http://external-url',
           icon: 'icon',
+          universes: [],
           with_silent_login: true,
         };
         const servicesItem2 = {
@@ -661,6 +678,7 @@ describe('/services.ts', () => {
           description: 'Vous déménagez ? **Indiquez votre nouvelle adresse.**',
           url: 'http://external-url',
           icon: 'icon',
+          universes: [],
           with_silent_login: false,
         };
         const servicesItem3 = {
@@ -672,6 +690,7 @@ describe('/services.ts', () => {
           description: 'Vous déménagez ? **Indiquez votre nouvelle adresse.**',
           url: 'http://external-url',
           icon: 'icon',
+          universes: [],
           with_silent_login: false,
         };
         const servicesItem4 = {
@@ -683,6 +702,7 @@ describe('/services.ts', () => {
           description: 'Vous partez en vacances ? **Securisez votre logement.**',
           url: 'http://external-url',
           icon: 'icon',
+          universes: [],
           with_silent_login: true,
         };
         const servicesItem5 = {
@@ -694,6 +714,7 @@ describe('/services.ts', () => {
           description: 'Vous partez en vacances ? **Securisez votre logement.**',
           url: 'http://external-url',
           icon: 'icon',
+          universes: [],
           with_silent_login: true,
         };
         const servicesItem6 = {
@@ -705,10 +726,11 @@ describe('/services.ts', () => {
           description: 'Vous partez en vacances ? **Securisez votre logement.**',
           url: 'http://external-url',
           icon: 'icon',
+          universes: [],
           with_silent_login: true,
         };
         const services = new Services({
-          internal: [
+          items: [
             servicesItem1,
             servicesItem2,
             servicesItem3,
@@ -716,6 +738,7 @@ describe('/services.ts', () => {
             servicesItem5,
             servicesItem6,
           ],
+          universes: [],
         });
 
         // When
@@ -778,6 +801,7 @@ describe('/services.ts', () => {
         description: 'Vous partez en vacances ? **Securisez votre logement.**',
         url: 'http://external-url',
         icon: 'icon',
+        universes: [],
         with_silent_login: true,
       };
       const servicesItem2 = {
@@ -789,6 +813,7 @@ describe('/services.ts', () => {
         description: 'Vous partez en vacances ? **Securisez votre logement.**',
         url: 'http://external-url',
         icon: 'icon',
+        universes: [],
         with_silent_login: true,
       };
       const servicesItem3 = {
@@ -800,10 +825,12 @@ describe('/services.ts', () => {
         description: 'Vous partez en vacances ? **Securisez votre logement.**',
         url: 'http://external-url',
         icon: 'icon',
+        universes: [],
         with_silent_login: true,
       };
       const spy = vi.spyOn(apiServicesMethods, 'retrieveServices').mockResolvedValue({
-        internal: [servicesItem1, servicesItem2, servicesItem3],
+        items: [servicesItem1, servicesItem2, servicesItem3],
+        universes: [],
       });
 
       // When
@@ -866,7 +893,6 @@ describe('/services.ts', () => {
     test('should init services with data from localStorage when localStorage has data', async () => {
       // Given
       const apiServicesData = {
-        status: 'success',
         items: [
           {
             partner_id: 'psl',
@@ -877,6 +903,7 @@ describe('/services.ts', () => {
             description: 'Vous partez en vacances ? **Securisez votre logement.**',
             url: 'http://external-url',
             icon: 'icon',
+            universes: [],
             with_silent_login: true,
             created_at: '2026-02-23T17:24:00Z',
             updated_at: '2026-02-24T17:24:00Z',
@@ -890,6 +917,7 @@ describe('/services.ts', () => {
             description: 'Vous partez en vacances ? **Securisez votre logement.**',
             url: 'http://external-url',
             icon: 'icon',
+            universes: [],
             with_silent_login: true,
             created_at: '2026-01-26T17:24:00Z',
             updated_at: '2026-01-27T17:24:00Z',
@@ -903,18 +931,16 @@ describe('/services.ts', () => {
             description: 'Vous partez en vacances ? **Securisez votre logement.**',
             url: 'http://external-url',
             icon: 'icon',
+            universes: [],
             with_silent_login: true,
             created_at: '2026-01-20T17:24:00Z',
             updated_at: '2026-01-21T17:24:00Z',
           },
         ],
-        expires_at: new Date(Date.now() + 60 * 60 * 24),
+        universes: [],
       };
 
-      window.localStorage.setItem(
-        'internal_services_source',
-        JSON.stringify(apiServicesData)
-      );
+      window.localStorage.setItem('services_source', JSON.stringify(apiServicesData));
 
       const spy = vi.spyOn(apiServicesMethods, 'retrieveServices');
 
@@ -987,6 +1013,7 @@ describe('/services.ts', () => {
         description: 'Vous partez en vacances ? **Securisez votre logement.**',
         url: 'http://external-url',
         icon: 'icon',
+        universes: [],
         with_silent_login: true,
       };
       const servicesItem2 = {
@@ -998,6 +1025,7 @@ describe('/services.ts', () => {
         description: 'Vous partez en vacances ? **Securisez votre logement.**',
         url: 'http://external-url',
         icon: 'icon',
+        universes: [],
         with_silent_login: true,
       };
       const servicesItem3 = {
@@ -1009,10 +1037,12 @@ describe('/services.ts', () => {
         description: 'Vous partez en vacances ? **Securisez votre logement.**',
         url: 'http://external-url',
         icon: 'icon',
+        universes: [],
         with_silent_login: true,
       };
       const spy = vi.spyOn(apiServicesMethods, 'retrieveServices').mockResolvedValue({
-        internal: [servicesItem1, servicesItem2, servicesItem3],
+        items: [servicesItem1, servicesItem2, servicesItem3],
+        universes: [],
       });
 
       // When
