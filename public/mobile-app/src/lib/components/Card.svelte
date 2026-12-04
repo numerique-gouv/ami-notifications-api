@@ -15,11 +15,13 @@
 <div {id} class="fr-card fr-p-3w fr-mb-2w fr-enlarge-link {className}">
   <div class="fr-card__body fr-p-0">
     <div class="fr-card__content fr-p-0 fr-m-0">
-      <h3 class="fr-card__title">
-        <Icon className={iconClassName} />
-        {title}
-      </h3>
-      <p class="fr-card__desc ">{@render children?.()}</p>
+      {#if title}
+        <h3 class="fr-card__title">
+          <Icon className={iconClassName} />
+          {title}
+        </h3>
+      {/if}
+      <div class="fr-card__desc">{@render children?.()}</div>
     </div>
   </div>
 </div>
