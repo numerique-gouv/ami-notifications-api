@@ -15,7 +15,10 @@ import { franceConnectLogout, parseJwt } from '$lib/france-connect';
 import { disableNotificationsAtLogout } from '$lib/notifications';
 import { Preferences, type ZoneInfo } from '$lib/state/preferences';
 import * as telemetry from '$lib/telemetry';
-import type { FoyerData as FoyerDataType } from '$lib/user-data';
+import type {
+  FoyerData as FoyerDataType, VehicleData, VehiclesData,
+  VehiclesData as VehiclesDataType,
+} from '$lib/user-data';
 import { formatShortDate } from '$lib/utils';
 
 export type DataOrigin = 'user' | 'france-connect' | 'api-particulier' | 'cleared';
@@ -391,6 +394,48 @@ export class User {
       return null;
     }
     return <FoyerDataType>JSON.parse(storedFoyer);
+  }
+
+  setVehicles(data: VehiclesDataType | null | undefined) {
+    let vehicles: Map<string, VehicleData> = new Map();
+    data?.map((item) => {
+      vehicles.set(item["donnees_immatriculation_vehicule"]["numero_immatriculation"], item);
+    });
+    console.log("setVehicles vehicles", vehicles);
+
+    const obj = Object.fromEntries(vehicles);
+    const serialized = JSON.stringify(obj);
+    // console.log("setVehicles serialized", serialized);
+
+    localStorage.setItem('user_data_vehicles', serialized);
+  }
+
+  updateVehicles(vehicles: Map<string, VehicleData> | null | undefined) {
+    console.log("updateVehicles vehicles", vehicles);
+
+    const obj = Object.fromEntries(vehicles);
+    const serialized = JSON.stringify(obj);
+    // console.log("updateVehicles serialized", serialized);
+
+    localStorage.setItem('user_data_vehicles', serialized);
+  }
+
+  getVehicles(): Map<string, VehicleData> | null | undefined {
+    console.log('getVehicles');
+
+    const storedVehicles = localStorage.getItem('user_data_vehicles') || '{}';
+
+    const vehiclesObject = JSON.parse(storedVehicles) as Record<string, VehicleData>;
+    const userVehicles: Map<string, VehicleData> = new Map(
+      Object.entries(vehiclesObject)
+    );
+    if (storedVehicles === '') {
+      return undefined;
+    }
+    if (storedVehicles === 'null') {
+      return null;
+    }
+    return userVehicles;
   }
 }
 

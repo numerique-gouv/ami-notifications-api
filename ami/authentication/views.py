@@ -19,6 +19,7 @@ from ami.user.data import (
     get_address_from_api_particulier_quotient,
     get_fc_userinfo,
     get_infos_foyer_from_api_particulier_quotient,
+    get_infos_vehicles_from_api_particulier_vehicules,
 )
 from ami.utils.httpx import httpxAsyncClient
 
@@ -74,7 +75,7 @@ def login(request, login_type):
         context = None
         if login_type == "silent-ami-fi":
             scope = get_fc_scope_string()
-            context = {"idp": login_type}
+            context = {"idp": login_type, "data-fc-endpoint": request.GET.get("data-fc-endpoint")}
             request.session["login_from_hash"] = request.GET.get("from_hash") or ""
             request.session["login_redirect_url"] = request.GET.get("redirect_url") or ""
             if request.session["login_redirect_url"] and not is_allowed_url(
@@ -108,6 +109,22 @@ def login(request, login_type):
                 except ScopeRequestDenied:
                     logger.error(
                         "foyer requested but cnaf_enfants/cnaf_quotient_familial are missing"
+                    )
+                    return redirect("/#/technical-error")
+            if data_mode == "vehicles":
+                try:
+                    scope = get_fc_scope_string(
+                        [
+                            "ants_extrait_immatriculation_vehicule_identite_particulier",
+                            "ants_extrait_immatriculation_vehicule_adresse_particulier",
+                            "ants_extrait_immatriculation_vehicule_statut_rattachement",
+                            "ants_extrait_immatriculation_vehicule_donnees_immatriculation_vehicule",
+                            "ants_extrait_immatriculation_vehicule_caracteristiques_techniques_vehicule",
+                        ]
+                    )
+                except ScopeRequestDenied:
+                    logger.error(
+                        "mes_vehicules requested but one or more scopes among (ants_extrait_immatriculation_vehicule_identite_particulier,ants_extrait_immatriculation_vehicule_adresse_particulier,ants_extrait_immatriculation_vehicule_statut_rattachement,ants_extrait_immatriculation_vehicule_donnees_immatriculation_vehicule,ants_extrait_immatriculation_vehicule_caracteristiques_techniques_vehicule) are missing"
                     )
                     return redirect("/#/technical-error")
 
@@ -216,8 +233,16 @@ async def login_callback(request):
             login_type = nonce_context.get("idp") or "fc"
 
             user_data_types = []
+            data_fc_endpoint = None
             if nonce_context.get("data-mode") == "foyer":
                 user_data_types.append("foyer")
+            if nonce_context.get("data-mode") == "vehicles":
+                user_data_types.append("vehicles")
+                data_fc_endpoint = (
+                    nonce_context.get("data-fc-endpoint").split(",")
+                    if nonce_context.get("data-fc-endpoint")
+                    else []
+                )
             if login_type in ("fc", "relogin"):
                 # required on relogin to check identity did not change
                 user_data_types.append("userinfo")
@@ -232,6 +257,7 @@ async def login_callback(request):
                     httpx_async_client=httpx_async_client,
                     create_user=bool(login_type == "fc"),
                     user_data_types=user_data_types,
+                    data_fc_endpoint=data_fc_endpoint,
                 )
             except* FCError as e:
                 raise e.exceptions[0]
@@ -258,6 +284,12 @@ async def login_callback(request):
                     user=request.ami_user,
                     context={"foyer": tasks["foyer"].result()},
                 )
+            if nonce_context.get("data-mode") == "vehicles":
+                data_nonce = await DataNonce.objects.acreate(
+                    nonce=generate_nonce(),
+                    user=request.ami_user,
+                    context={"vehicles": tasks["vehicles"].result()},
+                )
 
             request.session.pop("data-mode", "")
 
@@ -274,6 +306,8 @@ async def login_callback(request):
 
                 if nonce_context.get("data-mode") == "foyer":
                     params["redirect_to_hash"] = "/profile/foyer"
+                if nonce_context.get("data-mode") == "vehicles":
+                    params["redirect_to_hash"] = "/profile/vehicles"
 
                 redirect_url = f"{settings.PUBLIC_APP_URL}/?{urlencode(params)}#/login-callback"
 
@@ -385,10 +419,13 @@ async def get_user_data(
     httpx_async_client,
     create_user=True,
     user_data_types=None,
+    data_fc_endpoint=None,
 ):
     tasks = {}
 
     task_kwargs = {"create_user": create_user}
+
+    print("----------- get_user_data data_fc_endpoint", data_fc_endpoint)
 
     USER_DATA_TYPES = {
         "userinfo": {
@@ -401,6 +438,10 @@ async def get_user_data(
         "foyer": {
             "func": get_infos_foyer_from_api_particulier_quotient,
         },
+        "vehicles": {
+            "func": get_infos_vehicles_from_api_particulier_vehicules,
+            "params": {"vehicule_registration_numbers": data_fc_endpoint},
+        },
     }
 
     async with asyncio.TaskGroup() as task_group:
@@ -412,6 +453,7 @@ async def get_user_data(
                 user_data_type_info["func"](
                     token_type=token_type,
                     access_token=access_token,
+                    params=user_data_type_info.get("params"),
                     httpx_async_client=httpx_async_client,
                     **task_kwargs,
                 )

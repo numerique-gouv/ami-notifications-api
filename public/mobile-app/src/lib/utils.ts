@@ -13,6 +13,21 @@ export const formatShortDate = (data: string | Date) => {
   return date.toLocaleDateString('fr-FR', options);
 };
 
+export const formatDateFullMonth = (data: string | Date) => {
+  let date: Date;
+  if (typeof data === 'string') {
+    date = new Date(data);
+  } else {
+    date = data;
+  }
+  const options: Intl.DateTimeFormatOptions = {
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric',
+  };
+  return date.toLocaleDateString('fr-FR', options);
+};
+
 export const formatDate = (data: string | Date) => {
   let date: Date;
   if (typeof data === 'string') {
