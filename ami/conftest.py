@@ -18,6 +18,7 @@ from ami.agent.models import Agent
 from ami.asgi import application
 from ami.notification.models import Notification
 from ami.partner.models import Partner
+from ami.service.models import Service
 from ami.user.models import Consent, Registration, User
 from ami.user.utils import build_fc_hash
 
@@ -339,4 +340,17 @@ def admin_agent():
         role=Agent.Role.ADMIN,
         proconnect_sub="admin",
         proconnect_last_login=now(),
+    )
+
+
+@pytest.fixture
+def service(partner_dn: Partner) -> Service:
+    return Service.objects.create(
+        partner=partner_dn,
+        item_type="ContacterAMI",
+        title="Contacter l'équipe AMI",
+        service_name="Faites-nous votre retour",
+        description="Pour tout retour sur l'application AMI, vous pouvez nous contacter par le biais de ce formulaire",
+        url="https://localhost:8000/commencer/todo?id_hash_fc={fc_hash}&id_version={app_version_id}",
+        restricted_to="fake-fc-hash",
     )

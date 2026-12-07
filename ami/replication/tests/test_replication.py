@@ -2,19 +2,22 @@ import pytest
 from django.utils.timezone import now
 
 from ami.notification.models import Notification
-from ami.replication.app import (
-    replicate_anonymized_notifications,
-    replicate_anonymized_registrations,
-    replicate_anonymized_users,
+from ami.replication.app import replicate_anonymized_objects
+from ami.replication.models import (
+    AnonymizedNotification,
+    AnonymizedRegistration,
+    AnonymizedService,
+    AnonymizedUser,
 )
-from ami.replication.models import AnonymizedNotification, AnonymizedRegistration, AnonymizedUser
+from ami.service.models import Service
 from ami.user.models import Registration, User
 
 pytestmark = pytest.mark.django_db(databases=["default", "data_ware_house"])
+CHUNK_SIZE = 10
 
 
 def test_anonymized_user_does_not_have_fc_hash(user: User) -> None:
-    anonymized = AnonymizedUser.from_user(user)
+    anonymized = AnonymizedUser.from_source(user)
     assert not hasattr(anonymized, "fc_hash")
     assert hasattr(anonymized, "last_logged_in")
     assert hasattr(anonymized, "created_at")
@@ -22,7 +25,7 @@ def test_anonymized_user_does_not_have_fc_hash(user: User) -> None:
 
 
 def test_replicate_anonymized_users(two_users: list[User]) -> None:
-    replicate_anonymized_users()
+    replicate_anonymized_objects("user", "User", CHUNK_SIZE)
 
     assert AnonymizedUser.objects.count() == 2
     for user in two_users:
@@ -33,7 +36,8 @@ def test_replicate_anonymized_users(two_users: list[User]) -> None:
 
 
 def test_replicate_anonymized_users_processes_by_batch(two_users: list[User]) -> None:
-    replicate_anonymized_users(chunk_size=1)
+    chunk_size = 1
+    replicate_anonymized_objects("user", "User", chunk_size)
 
     assert AnonymizedUser.objects.count() == 2
     for user in two_users:
@@ -41,7 +45,7 @@ def test_replicate_anonymized_users_processes_by_batch(two_users: list[User]) ->
 
 
 def test_anonymized_notification_does_not_have_user(notification: Notification) -> None:
-    anonymized = AnonymizedNotification.from_notification(notification)
+    anonymized = AnonymizedNotification.from_source(notification)
     assert hasattr(anonymized, "user_id")
     assert hasattr(anonymized, "content_title")
     assert hasattr(anonymized, "content_body")
@@ -50,7 +54,7 @@ def test_anonymized_notification_does_not_have_user(notification: Notification) 
 
 
 def test_replicate_anonymized_notifications(notification: Notification) -> None:
-    replicate_anonymized_notifications()
+    replicate_anonymized_objects("notification", "Notification", CHUNK_SIZE)
 
     anonymized = AnonymizedNotification.objects.get(id=notification.id)
     assert anonymized.content_title == notification.content_title
@@ -66,7 +70,7 @@ def test_replicate_anonymized_notifications_processes_by_batch(notification: Not
         content_title="Second title",
         partner=notification.partner,
     )
-    replicate_anonymized_notifications(chunk_size=1)
+    replicate_anonymized_objects("notification", "Notification", CHUNK_SIZE)
 
     assert AnonymizedNotification.objects.count() == 2
 
@@ -74,14 +78,14 @@ def test_replicate_anonymized_notifications_processes_by_batch(notification: Not
 def test_anonymized_registration_does_not_have_user(
     mobile_registration: Registration,
 ) -> None:
-    anonymized = AnonymizedRegistration.from_registration(mobile_registration)
+    anonymized = AnonymizedRegistration.from_source(mobile_registration)
     assert hasattr(anonymized, "user_id")
     assert hasattr(anonymized, "created_at")
     assert hasattr(anonymized, "updated_at")
 
 
 def test_replicate_anonymized_registrations(mobile_registration: Registration) -> None:
-    replicate_anonymized_registrations()
+    replicate_anonymized_objects("user", "Registration", CHUNK_SIZE)
 
     anonymized = AnonymizedRegistration.objects.get(id=mobile_registration.id)
     assert anonymized.created_at == mobile_registration.created_at
@@ -96,13 +100,19 @@ def test_replicate_anonymized_registrations(mobile_registration: Registration) -
     assert anonymized.subscription["fcm_token"] != mobile_registration.subscription["fcm_token"]
 
 
-def test_replicate_anonymized_registrations_processes_by_batch(
+def test_replicate_anonymized_registrations_delete(
     user: User,
     mobile_registration: Registration,
     mobileAppSubscription: dict,  # noqa: ARG001
 ) -> None:
     Registration.objects.create(user=user, subscription=mobileAppSubscription, deleted_at=now())
-    replicate_anonymized_registrations(chunk_size=1)
+    chunk_size = 1
+    replicate_anonymized_objects("user", "Registration", chunk_size)
 
     assert AnonymizedRegistration.objects.count() == 2
     assert AnonymizedRegistration.objects.filter(deleted_at__isnull=True).count() == 1
+
+
+def test_replicated_service(service: Service) -> None:
+    replicate_anonymized_objects("service", "Service", CHUNK_SIZE)
+    assert AnonymizedService.objects.count() == 1

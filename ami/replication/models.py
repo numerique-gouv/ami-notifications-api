@@ -6,8 +6,7 @@ import uuid
 from django.db import models
 from django.utils import timezone
 
-from ami.notification.models import Notification
-from ami.user.models import Registration, User
+from ami.service.models import Service
 
 
 class AnonymizedModel(models.Model):
@@ -72,10 +71,6 @@ class AnonymizedNotification(AnonymizedModel):
     class Meta(AnonymizedModel.Meta):
         db_table = "ami_notification_anonymized"
 
-    @classmethod
-    def from_notification(cls, notification: Notification) -> AnonymizedNotification:
-        return cls.from_source(notification)
-
 
 class AnonymizedUser(AnonymizedModel):
     # Fields synchronized from original class
@@ -86,10 +81,6 @@ class AnonymizedUser(AnonymizedModel):
 
     class Meta(AnonymizedModel.Meta):
         db_table = "ami_user_anonymized"
-
-    @classmethod
-    def from_user(cls, user: User) -> AnonymizedUser:
-        return cls.from_source(user)
 
 
 class AnonymizedRegistration(AnonymizedModel):
@@ -126,6 +117,28 @@ class AnonymizedRegistration(AnonymizedModel):
         )
         return instance
 
-    @classmethod
-    def from_registration(cls, registration: Registration) -> AnonymizedRegistration:
-        return cls.from_source(registration)
+
+class AnonymizedService(AnonymizedModel):
+    # Fields synchronized from the original class
+    # (`partner` is flattened to a plain UUID and `restricted_to` holds fc_hash values,
+    # so it is intentionally not replicated)
+    id = models.UUIDField(editable=False)
+
+    partner_id = models.UUIDField(null=True)
+    item_type = models.CharField()
+    kind = models.CharField(
+        max_length=10, choices=Service.Kind.choices, default=Service.Kind.CATALOG
+    )
+    title = models.CharField()
+    service_name = models.CharField(db_column="short_description")
+    description = models.TextField()
+    url = models.CharField()
+    icon = models.CharField(blank=True)
+    with_silent_login = models.BooleanField(default=False)
+    with_followup_integration = models.BooleanField(default=False)
+
+    created_at = models.DateTimeField()
+    updated_at = models.DateTimeField()
+
+    class Meta(AnonymizedModel.Meta):
+        db_table = "ami_service_anonymized"
