@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import * as AMINavigationMethods from '$lib/ami-navigation';
+import * as NativeBridgeMethods from '$lib/bridges/nativeBridge';
 import * as followupMethods from '$lib/followup';
 import { Followup } from '$lib/followup';
 import * as servicesMethods from '$lib/services';
@@ -31,6 +32,21 @@ describe('/+page.svelte', () => {
     await waitFor(() => {
       expect(spy).toHaveBeenCalledTimes(1);
       expect(spy).toHaveBeenCalledWith('/#/login');
+    });
+  });
+  test('should emit event to open keyboard', async () => {
+    // Given
+    await userStore.login(mockUserInfo);
+    vi.spyOn(servicesMethods, 'buildServices').mockResolvedValue(new Services());
+    const spy = vi.spyOn(NativeBridgeMethods, 'emit').mockResolvedValue();
+    const expectedData = { inputId: 'search-input' };
+
+    // When
+    render(Page);
+
+    // Then
+    await waitFor(() => {
+      expect(spy).toHaveBeenCalledWith('open_keyboard', expectedData);
     });
   });
   test('Should search services', async () => {
