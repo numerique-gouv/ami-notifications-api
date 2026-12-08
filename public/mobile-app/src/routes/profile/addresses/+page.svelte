@@ -89,7 +89,7 @@
       {/if}
       <button
         type="button"
-        class="fr-btn fr-icon-edit-line fr-btn--icon-left fr-btn--tertiary"
+        class="fr-btn fr-icon-edit-line fr-btn--icon-left { address ? 'fr-btn--tertiary' : '' }"
         onclick={goToEditAddress}
         data-testid="address-button"
         aria-label={address ? "Modifier mon adresse" : "Définir une adresse"}

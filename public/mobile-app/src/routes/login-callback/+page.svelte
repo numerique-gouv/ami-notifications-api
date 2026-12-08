@@ -19,8 +19,7 @@
   import { toastStore } from '$lib/state/toast.svelte';
   import { userStore } from '$lib/state/User.svelte';
   import * as telemetry from '$lib/telemetry';
-
-  let wrapperEl: HTMLDivElement;
+  import { calcViewHeight } from '$lib/utils';
 
   const redirectLoggedInUser = (createdPasskey: boolean) => {
     initializeData();
@@ -68,8 +67,7 @@
       const passkeyStatus = await getPasskeyStatus();
       alreadyHasPasskey = passkeyStatus.has_passkey;
 
-      wrapperEl.style.height = `${window.innerHeight}px`;
-      console.log('innerHeight:', window.innerHeight);
+      calcViewHeight();
     } catch (error) {
       console.error(error);
       AMIGoto('/#/login');
@@ -144,7 +142,7 @@
   <title>Connexion</title>
 </svelte:head>
 
-<div class="fr-container passkeys-full-page" bind:this={wrapperEl}>
+<div class="fr-container passkeys-full-page">
   {#if silent_fc_enabled && !hasWorkingPassKey && !hasSuggestPasskeyCreationToday}
     <div class="fr-grid-row fr-grid-row--middle fr-grid-row--center">
       <div class="image-wrapper">
@@ -158,38 +156,38 @@
         sécurisée qu’avec un mot de passe.
       </p>
 
-      <div class="fr-grid-row fr-grid-row--middle fr-grid-row--center">
-        <ul class="fr-btns-group">
-          <li>
+      <div class="am-container-btns">
+        <ul class="fr-raw-list">
+          <li class="fr-mb-2w">
             <button
               onclick="{createPasskey}"
               data-testid="create-passkey-button"
               title="Ajouter une clé d’accès"
               type="button"
-              class="fr-btn"
+              class="fr-btn fr-btn--lg am-btn-w100"
             >
               Ajouter une clé d’accès
             </button>
           </li>
           {#if alreadyHasPasskey}
-            <li>
+            <li class="fr-mb-2w">
               <button
                 onclick="{usePasskey}"
                 data-testid="use-passkey-button"
                 title="Utiliser une clé d’accès existante"
                 type="button"
-                class="fr-btn fr-btn--secondary"
+                class="fr-btn fr-btn--secondary fr-btn--lg am-btn-w100"
               >
                 Utiliser une clé d’accès existante
               </button>
             </li>
           {/if}
-          <li>
+          <li class="fr-mb-2w">
             <button
               onclick="{bypassPasskey}"
               data-testid="bypass-passkey-button"
               type="button"
-              class="fr-btn fr-btn--tertiary"
+              class="fr-btn fr-btn--tertiary fr-btn--lg am-btn-w100"
             >
               Peut-être plus tard
             </button>
@@ -202,8 +200,12 @@
 
 <style>
   .passkeys-full-page {
-    height: 100vh;
+    min-height: var(--app-vheight);
     display: flex;
     align-items: center;
+  }
+
+  .am-container-btns {
+    width: 100%;
   }
 </style>

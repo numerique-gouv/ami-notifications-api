@@ -50,7 +50,7 @@
   {:else}
     <button
       type="button"
-      class="fr-btn fr-icon-edit-line fr-btn--icon-left fr-btn--tertiary am-btn-w100"
+      class="fr-btn fr-btn--lg fr-icon-edit-line fr-btn--icon-left am-btn-w100"
       onclick={goToEditAddress}
       data-testid="address-button"
       aria-label="Renseigner votre adresse"

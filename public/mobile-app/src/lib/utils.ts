@@ -102,3 +102,15 @@ export const scrollToTarget = (event: FocusEvent & { currentTarget: HTMLElement 
     }, 500);
   }
 };
+
+export const updateViewportHeight = () => {
+  document.documentElement.style.setProperty(
+    '--app-vheight',
+    `${window.innerHeight}px`
+  );
+};
+
+export const calcViewHeight = () => {
+  window.addEventListener('resize', updateViewportHeight);
+  updateViewportHeight();
+};
