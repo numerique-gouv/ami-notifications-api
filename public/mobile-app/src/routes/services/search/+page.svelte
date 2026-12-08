@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { AMIGoto } from '$lib/ami-navigation';
+  import { emit } from '$lib/bridges/nativeBridge';
   import ServicesItemModal from '$lib/components/modal/ServicesItemModal.svelte';
   import NavWithBackButton from '$lib/components/NavWithBackButton.svelte';
   import ServicesItem from '$lib/components/ServicesItem.svelte';
@@ -30,6 +31,7 @@
     followup = await buildFollowupFromLocalStorage();
     services = await buildServicesFromLocalStorage();
     document.getElementById('search-input')?.focus();
+    emit('open_keyboard', { inputId: 'search-input' });
   });
 
   const searchInputHandler = (event: Event) => {
