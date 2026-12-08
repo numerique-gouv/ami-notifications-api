@@ -54,19 +54,18 @@
 <div class="themes fr-px-2w">
   <NavWithBackButton className="small-header" title="Thèmes" {backUrl} />
   <div class="themes-container fr-pt-10w fr-pb-14w">
-    {#if selectedThemes.length}
-      <div class="themes-clear">
-        <button
-          type="button"
-          class="fr-btn fr-btn--tertiary"
-          onclick={clearThemes}
-          data-testid="clear-themes"
-          aria-label="Réinitialiser les thèmes"
-        >
-          Effacer tout
-        </button>
-      </div>
-    {/if}
+    <div class="themes-clear">
+      <button
+        type="button"
+        class="fr-btn fr-btn--tertiary"
+        onclick={clearThemes}
+        data-testid="clear-themes"
+        aria-label="Réinitialiser les thèmes"
+        disabled={selectedThemes.length === 0}
+      >
+        Effacer tout
+      </button>
+    </div>
     <p class="fr-sr-only">
       Dès la sélection/désélection d’un filtre, votre choix est enregistré.
     </p>
@@ -97,7 +96,7 @@
       <button
         class="fr-btn fr-btn--secondary cancel-button am-btn-w100"
         type="button"
-        onclick={() => AMIBack(backUrl)}
+        onclick={() => AMIGoto('/#/agenda')}
         data-testid="close-button"
       >
         Fermer

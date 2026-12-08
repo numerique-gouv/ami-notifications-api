@@ -795,8 +795,8 @@ describe('/agenda.ts', () => {
 
         // Then
         expect(badgeClassName1).equal('');
-        expect(badgeClassName2).equal('fr-badge--blue-ecume');
-        expect(badgeClassName3).equal('fr-badge--green-menthe');
+        expect(badgeClassName2).equal('am-badge--low--blue-ecume');
+        expect(badgeClassName3).equal('am-badge--alt--green-menthe');
         expect(badgeClassName4).equal('am-badge--user');
       });
     });
