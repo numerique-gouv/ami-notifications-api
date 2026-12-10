@@ -100,9 +100,16 @@ class Command(BaseCommand):
                     link["success"] = False
                     link["error"] = str(e)
                     if isinstance(e, httpx.HTTPStatusError):
-                        link["error"] = f"statut HTTP {e.response.status_code}"
+                        if e.response.status_code == 301:
+                            link["error"] = "Lien en redirection permanente"
+                        else:
+                            link["error"] = f"statut HTTP {e.response.status_code}"
                 else:
-                    link["success"] = True
+                    if "view=mobile" in link["url"]:
+                        link["success"] = False
+                        link["error"] = "Présence de view=mobile dans l’URL"
+                    else:
+                        link["success"] = True
             return link["url"]
 
         await asyncio.gather(*(check_link(link) for link in links))
