@@ -55,6 +55,7 @@ describe('/+page.svelte', () => {
         'Vous partez en vacances ? **Securisez votre logement.**',
         'http://external-url',
         'icon',
+        [],
         true
       ),
     ]);
@@ -68,6 +69,7 @@ describe('/+page.svelte', () => {
         'Vous partez en vacances ? **Securisez votre logement.**',
         'http://external-url',
         'icon',
+        [],
         true
       ),
     ]);
@@ -81,6 +83,7 @@ describe('/+page.svelte', () => {
         'Vous partez en vacances ? **Securisez votre logement.**',
         'http://external-url',
         'icon',
+        [],
         true
       ),
     ]);
@@ -125,6 +128,7 @@ describe('/+page.svelte', () => {
             'Vous partez en vacances ? **Securisez votre logement.**',
             'http://external-url',
             'icon',
+            [],
             false
           ),
         ]);
@@ -166,6 +170,7 @@ describe('/+page.svelte', () => {
             'Vous partez en vacances ? **Securisez votre logement.**',
             'http://external-url',
             'icon',
+            [],
             true
           ),
         ]);
@@ -209,6 +214,7 @@ describe('/+page.svelte', () => {
             'Vous partez en vacances ? **Securisez votre logement.**',
             'http://external-url',
             'icon',
+            [],
             true
           ),
         ]);
@@ -244,6 +250,7 @@ describe('/+page.svelte', () => {
                 'Vous partez en vacances ? **Securisez votre logement.**',
                 'http://external-url',
                 'icon',
+                [],
                 true
               ),
             ]);
@@ -286,6 +293,7 @@ describe('/+page.svelte', () => {
                 'Vous partez en vacances ? **Securisez votre logement.**',
                 'http://external-url',
                 'icon',
+                [],
                 false
               ),
             ]);
@@ -330,6 +338,7 @@ describe('/+page.svelte', () => {
                 'Vous partez en vacances ? **Securisez votre logement.**',
                 'http://external-url',
                 'icon',
+                [],
                 true
               ),
             ]);
@@ -379,6 +388,7 @@ describe('/+page.svelte', () => {
           'Vous partez en vacances ? **Securisez votre logement.**',
           'http://external-url',
           'icon',
+          [],
           false
         ),
       ]);
@@ -420,6 +430,7 @@ describe('/+page.svelte', () => {
           'Vous partez en vacances ? **Securisez votre logement.**',
           'http://external-url',
           'icon',
+          [],
           true
         ),
       ]);
@@ -463,6 +474,7 @@ describe('/+page.svelte', () => {
           'Vous partez en vacances ? **Securisez votre logement.**',
           'http://external-url',
           'icon',
+          [],
           false
         ),
       ]);
@@ -504,6 +516,7 @@ describe('/+page.svelte', () => {
           'Vous partez en vacances ? **Securisez votre logement.**',
           'http://external-url',
           'icon',
+          [],
           true
         ),
       ]);
