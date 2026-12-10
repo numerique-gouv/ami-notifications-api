@@ -13,14 +13,33 @@
   ],
   "items": [
     {
-      "text": "**Avant la fin du 3e mois** de grossesse : passer le **1<sup>er</sup> examen prénatal**, qui permet de faire la **déclaration de grossesse**",
-      "id": "e59ab105e3f3",
-      "section": "pendant-la-grossesse"
+      "text": "**Avant la fin du 3e mois** de grossesse : passer le 1er examen prénatal, qui permet de faire la déclaration de grossesse",
+      "id": "f95f53426953",
+      "section": "pendant-la-grossesse",
+      "links": [
+        {
+          "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F963",
+          "text": "Grossesse : examens médicaux",
+          "type": "Fiche d'information conditionnée"
+        },
+        {
+          "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F968",
+          "text": "Déclaration de grossesse",
+          "type": "Fiche d'information conditionnée"
+        }
+      ]
     },
     {
-      "text": "Mettre à jour votre **carte Vitale**",
-      "id": "f666f5f61c68",
-      "section": "pendant-la-grossesse"
+      "text": "Mettre à jour votre carte Vitale",
+      "id": "92472e12c6a8",
+      "section": "pendant-la-grossesse",
+      "links": [
+        {
+          "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F265",
+          "text": "Carte Vitale",
+          "type": "Fiche d'information conditionnée"
+        }
+      ]
     },
     {
       "text": "Signaler la grossesse à votre **complémentaire santé ou mutuelle**",
@@ -28,9 +47,16 @@
       "section": "pendant-la-grossesse"
     },
     {
-      "text": "Si vous n’en avez pas, choisir votre **médecin traitant**",
-      "id": "a8d3a2db7a1f",
-      "section": "pendant-la-grossesse"
+      "text": "Si vous n’en avez pas, choisir votre médecin traitant",
+      "id": "d961295d033c",
+      "section": "pendant-la-grossesse",
+      "links": [
+        {
+          "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F163",
+          "text": "Médecin traitant et parcours de soins coordonnés",
+          "type": "Fiche d'information conditionnée"
+        }
+      ]
     },
     {
       "text": "Choisir le **lieu** de votre **accouchement** et vous inscrire",
@@ -38,14 +64,28 @@
       "section": "pendant-la-grossesse"
     },
     {
-      "text": "Prendre connaissance des dates des **examens prénataux** et de l’**entretien prénatal précoce**",
-      "id": "6b36c5dab93b",
-      "section": "pendant-la-grossesse"
+      "text": "Prendre connaissance des dates des examens prénataux et de l’**entretien prénatal précoce**",
+      "id": "40477cb1b27c",
+      "section": "pendant-la-grossesse",
+      "links": [
+        {
+          "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F963",
+          "text": "Grossesse : examens médicaux",
+          "type": "Fiche d'information conditionnée"
+        }
+      ]
     },
     {
-      "text": "Connaître la **prise en charge** par l'Assurance maladie des **examens médicaux** et des **frais d’accouchement**",
-      "id": "89a14ce74fbf",
-      "section": "pendant-la-grossesse"
+      "text": "Connaître la prise en charge par l'Assurance maladie des **examens médicaux** et des **frais d’accouchement**",
+      "id": "a6e3f08dc194",
+      "section": "pendant-la-grossesse",
+      "links": [
+        {
+          "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F164",
+          "text": "Femme enceinte : prise en charge à 100 % (Assurance maladie)",
+          "type": "Fiche d'information conditionnée"
+        }
+      ]
     },
     {
       "text": "Si vous **travaillez**, Informer votre **employeur** et connaître vos droits",
@@ -58,9 +98,21 @@
       "section": "pendant-la-grossesse"
     },
     {
-      "text": "Vous renseigner sur les **modes de garde** de l'enfant et sur les **aides financières** existantes",
-      "id": "6afe8bc9f86f",
-      "section": "pendant-la-grossesse"
+      "text": "Vous renseigner sur les modes de garde de l'enfant et sur les aides financières existantes",
+      "id": "ca571008a368",
+      "section": "pendant-la-grossesse",
+      "links": [
+        {
+          "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F601",
+          "text": "J'ai besoin de faire garder mes enfants",
+          "type": "Fiche Comment faire si conditionné"
+        },
+        {
+          "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F38243",
+          "text": "Vous avez trouvé un mode de garde pour votre enfant : aides financières",
+          "type": "Fiche d'information conditionnée"
+        }
+      ]
     },
     {
       "text": "Vous renseigner sur vos droits concernant le **congé maternité**, le **congé de naissance**, le **congé de paternité et d'accueil** de l'enfant, le **congé supplémentaire de naissance** et sur les démarches à faire",
@@ -68,9 +120,16 @@
       "section": "pendant-la-grossesse"
     },
     {
-      "text": "**Avant la fin du 5e mois** de grossesse : si vous le souhaitez, déclarer à l’Assurance Maladie votre **sage-femme référente**",
-      "id": "f2ac56b6529a",
-      "section": "pendant-la-grossesse"
+      "text": "**Avant la fin du 5e mois** de grossesse : si vous le souhaitez, déclarer à l’Assurance Maladie votre sage-femme référente",
+      "id": "f76cea40b43a",
+      "section": "pendant-la-grossesse",
+      "links": [
+        {
+          "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/R74484",
+          "text": "Déclaration de choix d'une sage-femme référente",
+          "type": "Formulaire"
+        }
+      ]
     },
     {
       "text": "**Avant le 7e mois** de grossesse, programmer les **séances de préparation à l’accouchement**",
@@ -78,9 +137,16 @@
       "section": "pendant-la-grossesse"
     },
     {
-      "text": "Au **7e mois** de grossesse : vérifier si vous avez perçu la **prime à la naissance**",
-      "id": "848633696734",
-      "section": "pendant-la-grossesse"
+      "text": "Au **7e mois** de grossesse : vérifier si vous avez perçu la prime à la naissance",
+      "id": "e01ce0acd129",
+      "section": "pendant-la-grossesse",
+      "links": [
+        {
+          "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F2550",
+          "text": "Prestation d'accueil du jeune enfant (Paje) : prime à la naissance",
+          "type": "Fiche d'information conditionnée"
+        }
+      ]
     },
     {
       "text": "Au **8e mois** de grossesse : contacter la **sage-femme** qui viendra au domicile **après la sortie de la maternité**",
@@ -88,35 +154,75 @@
       "section": "pendant-la-grossesse"
     },
     {
-      "text": "Si vous n’êtes pas mariés, faire la démarche de **reconnaissance** de l’enfant",
-      "id": "cedd87b54655",
+      "text": "Si vous n’êtes pas mariés, faire la démarche de reconnaissance de l’enfant",
+      "id": "1026572db5b3",
       "section": "pendant-la-grossesse",
       "conditions": [
         {
           "type": "estVrai",
           "var": "T19468"
         }
+      ],
+      "links": [
+        {
+          "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F887",
+          "text": "Reconnaissance d'un enfant (couple non marié) : démarche",
+          "type": "Fiche d'information conditionnée"
+        }
       ]
     },
     {
-      "text": "Vous renseigner sur le **nom de famille** qu’aura l’enfant et choisir son **prénom**",
-      "id": "16eef64ca0c1",
-      "section": "pendant-la-grossesse"
+      "text": "Vous renseigner sur le nom de famille qu’aura l’enfant et choisir son prénom",
+      "id": "1981d09ddd45",
+      "section": "pendant-la-grossesse",
+      "links": [
+        {
+          "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/N151",
+          "text": "Nom et prénom",
+          "type": "Dossier"
+        },
+        {
+          "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F882",
+          "text": "Choix du prénom de l'enfant",
+          "type": "Fiche d'information conditionnée"
+        }
+      ]
     },
     {
-      "text": "**Dans les 5 jours** qui suivent l’accouchement, faire la **déclaration de naissance** à la mairie",
-      "id": "fbfd5f75a2c5",
-      "section": "apres-la-naissance"
+      "text": "**Dans les 5 jours** qui suivent l’accouchement, faire la déclaration de naissance à la mairie",
+      "id": "e003fe41d38d",
+      "section": "apres-la-naissance",
+      "links": [
+        {
+          "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F961",
+          "text": "Déclaration de naissance",
+          "type": "Fiche d'information conditionnée"
+        }
+      ]
     },
     {
-      "text": "**Avant la sortie de la maternité** (ou juste après), renseigner le **1<sup>er</sup> certificat de santé** et recevoir le **carnet de santé**",
-      "id": "3642c2111128",
-      "section": "apres-la-naissance"
+      "text": "**Avant la sortie de la maternité** (ou juste après), renseigner le **1<sup>er</sup> certificat de santé** et recevoir le carnet de santé",
+      "id": "93351533d36d",
+      "section": "apres-la-naissance",
+      "links": [
+        {
+          "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F810",
+          "text": "Carnet de santé de l'enfant",
+          "type": "Fiche d'information conditionnée"
+        }
+      ]
     },
     {
-      "text": "**Déclarer la naissance** à la **Sécurité sociale** et à la **mutuelle**",
-      "id": "8a96eab0f318",
-      "section": "apres-la-naissance"
+      "text": "Déclarer la naissance à la **Sécurité sociale** et à la **mutuelle**",
+      "id": "5c6f5d09b7df",
+      "section": "apres-la-naissance",
+      "links": [
+        {
+          "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F737",
+          "text": "Sécurité sociale : changement de situation personnelle",
+          "type": "Fiche d'information conditionnée"
+        }
+      ]
     },
     {
       "text": "**Rattacher** l'enfant sur les **cartes Vitale des 2 parents**",
@@ -150,9 +256,21 @@
       "section": "apres-la-naissance"
     },
     {
-      "text": "Respecter les dates des **examens médicaux** et des **vaccinations** de l'enfant",
-      "id": "665f3e8d502b",
-      "section": "apres-la-naissance"
+      "text": "Respecter les dates des examens médicaux et des vaccinations de l'enfant",
+      "id": "6997cce8a5aa",
+      "section": "apres-la-naissance",
+      "links": [
+        {
+          "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F967",
+          "text": "Visites médicales de l'enfant : examens obligatoires",
+          "type": "Fiche d'information conditionnée"
+        },
+        {
+          "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/N434",
+          "text": "Prévention - Vaccinations",
+          "type": "Dossier"
+        }
+      ]
     },
     {
       "text": "Connaître les **droits** et vos **obligations** pendant le **congé de maternité** après la naissance, le **congé de naissance**, le **congé de paternité et d'accueil** de l’enfant, le **congé supplémentaire de naissance**",
@@ -170,29 +288,74 @@
       "section": "apres-la-naissance"
     },
     {
-      "text": "Demander les **prestations familiales**, notamment l'allocation de base de la Paje",
-      "id": "55aa933d7c15",
-      "section": "apres-la-naissance"
+      "text": "Demander les prestations familiales, notamment l'allocation de base de la Paje",
+      "id": "8b13d57832ac",
+      "section": "apres-la-naissance",
+      "links": [
+        {
+          "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/N156",
+          "text": "Allocations destinées aux familles",
+          "type": "Dossier"
+        }
+      ]
     },
     {
       "text": "Si vous êtes **imposable sur le revenu**, signaler la naissance au **service des impôts** pour la **modification** de votre **taux de prélèvement à la source**",
-      "id": "7438e7d5a243",
-      "section": "apres-la-naissance"
+      "id": "d67c5b0fdc16",
+      "section": "apres-la-naissance",
+      "links": [
+        {
+          "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/R3120",
+          "text": "Impôts : accéder à votre espace Finances publiques",
+          "type": "selNG"
+        }
+      ]
     },
     {
-      "text": "Si vous le souhaitez, faire établir la **carte d'identité** et/ou le **passeport** de l'enfant",
-      "id": "0d88bf615e7e",
-      "section": "apres-la-naissance"
+      "text": "Si vous le souhaitez, faire établir la carte d'identité et/ou le passeport de l'enfant",
+      "id": "23d0e74f50ad",
+      "section": "apres-la-naissance",
+      "links": [
+        {
+          "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1342",
+          "text": "Carte d'identité d'un mineur : première demande",
+          "type": "Fiche d'information conditionnée"
+        },
+        {
+          "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F14930",
+          "text": "Passeport d'un mineur : première demande",
+          "type": "Fiche d'information conditionnée"
+        }
+      ]
     },
     {
       "text": "En cas de **changement de situation** (familiale, professionnelle, déménagement), **informer** l’**Assurance maladie** et la **caisse qui vous verse les prestations familiales**",
-      "id": "04a690c94dc0",
-      "section": "apres-la-naissance"
+      "id": "cf6eb6856d63",
+      "section": "apres-la-naissance",
+      "links": [
+        {
+          "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F737",
+          "text": "Sécurité sociale : changement de situation personnelle",
+          "type": "Fiche d'information conditionnée"
+        },
+        {
+          "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F674",
+          "text": "Sécurité sociale : changement de situation professionnelle",
+          "type": "Fiche d'information conditionnée"
+        }
+      ]
     },
     {
-      "text": "**L’année** où votre enfant atteint l’âge de **3 ans**, **l’inscrire à l'école** en vous y prenant **suffisamment tôt**",
-      "id": "26aeb9d45e8b",
-      "section": "apres-la-naissance"
+      "text": "**L’année** où votre enfant atteint l’âge de **3 ans**, l’inscrire à l'école en vous y prenant **suffisamment tôt**",
+      "id": "253682752608",
+      "section": "apres-la-naissance",
+      "links": [
+        {
+          "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F1864",
+          "text": "Inscription à l'école maternelle",
+          "type": "Fiche d'information conditionnée"
+        }
+      ]
     }
   ]
 }
