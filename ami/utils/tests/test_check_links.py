@@ -170,3 +170,40 @@ def test_management_command_check_links_errors_sentry(db, httpx_mock, caplog, pa
 
     call_command("check_links", stdout=out, sentry=True)
     assert caplog.messages == ["Erreur sur le lien http://www.example.org/not-found"]
+
+
+def test_management_command_check_links_permanent_redirect(db, httpx_mock, partner):
+    httpx_mock.add_response(
+        url=URL("http://www.example.org/301"),
+        status_code=301,
+        headers={"Location": "http://www.example.org"},
+        is_reusable=True,
+    )
+
+    Service.objects.create(
+        title="test1", item_type="a", url="http://www.example.org/301", partner=partner
+    )
+
+    out = StringIO()
+    call_command("check_links", stdout=out)
+    assert (
+        "* http://www.example.org/301 de Service « test1 » : Lien en redirection permanente"
+        in out.getvalue()
+    )
+
+
+def test_management_command_check_links_view_mobile_parameter(db, httpx_mock, partner):
+    httpx_mock.add_response(
+        url=URL("http://www.example.org/ok?view=mobile"), status_code=200, is_reusable=True
+    )
+
+    Service.objects.create(
+        title="test1", item_type="a", url="http://www.example.org/ok?view=mobile", partner=partner
+    )
+
+    out = StringIO()
+    call_command("check_links", stdout=out)
+    assert (
+        "* http://www.example.org/ok?view=mobile de Service « test1 » : Présence de view=mobile dans l’URL"
+        in out.getvalue()
+    )
