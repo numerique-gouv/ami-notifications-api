@@ -222,6 +222,37 @@ def test_checklist_with_floating_titles():
     )
 
 
+def test_checklist_with_floating_title_same_as_section_title():
+    doc = Document(
+        ET.fromstring("""<?xml version="1.0" encoding="UTF-8"?>
+<Publication xmlns:dc="http://purl.org/dc/elements/1.1/"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             ID="F2485">
+  <ListeSituations affichage="onglet">
+    <Situation>
+      <Titre>Pendant la grossesse</Titre>
+      <Conclusion type="important">
+        <Titre>
+          <Paragraphe>En conclusion : récapitulatif des démarches à faire</Paragraphe>
+        </Titre>
+        <TitreFlottant>
+          <Paragraphe>1- Pendant la grossesse</Paragraphe>
+        </TitreFlottant>
+        <Liste type="caseACocher">
+          <Item>
+            <Paragraphe>Avant la fin du 3e mois...</Paragraphe>
+          </Item>
+        </Liste>
+      </Conclusion>
+    </Situation>
+  </ListeSituations>
+</Publication>""")
+    )
+    assert len(doc.sections) == 1
+    assert doc.checklist.items[0]["section"] == "pendant-la-grossesse"
+    assert doc.checklist.items[0].get("intertitle") is None
+
+
 def test_item_with_inline_links():
     checklist = CheckList()
     checklist.add_item(
