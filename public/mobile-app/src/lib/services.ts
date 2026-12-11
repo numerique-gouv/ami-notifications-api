@@ -179,6 +179,10 @@ export class Universe {
   get organisms(): Organism[] {
     return this._organisms;
   }
+
+  get url(): string {
+    return `/#/services/universe/${this.id}`;
+  }
 }
 
 export class ServicesItem {
