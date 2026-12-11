@@ -1,6 +1,10 @@
 import { Item as AgendaItem } from '$lib/agenda';
 import type { APIFollowup, APIFollowupItem } from '$lib/api-followup';
-import { archiveFollowupItem, retrieveFollowup } from '$lib/api-followup';
+import {
+  archiveFollowupItem,
+  retrieveFollowup,
+  retrieveFollowupFromLocalStorage,
+} from '$lib/api-followup';
 import { uniqueId } from '$lib/utils';
 import * as self from './followup';
 
@@ -543,28 +547,10 @@ export const buildFollowup = async (): Promise<Followup> => {
   return new Followup(apiFollowup);
 };
 
-const isDateString = (value: Date | string) => {
-  if (typeof value !== 'string') {
-    return false;
-  }
-  const dateStringRegex = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}.\d{3}Z$/;
-  return dateStringRegex.test(value);
-};
-
-const reviver = (key: string, value: string) => {
-  if (isDateString(value)) {
-    return new Date(value);
-  }
-  return value;
-};
-
 export const buildFollowupFromLocalStorage = async (): Promise<Followup> => {
-  if (localStorage.getItem('api_followup') === null) {
-    return buildFollowup();
+  let apiFollowup: APIFollowup | null = await retrieveFollowupFromLocalStorage();
+  if (!apiFollowup) {
+    apiFollowup = await retrieveFollowup();
   }
-  const apiFollowup: APIFollowup = JSON.parse(
-    localStorage.getItem('api_followup') || '{}',
-    reviver
-  ) as APIFollowup;
   return new Followup(apiFollowup);
 };

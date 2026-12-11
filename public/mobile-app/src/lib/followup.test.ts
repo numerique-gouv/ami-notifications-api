@@ -2394,7 +2394,8 @@ describe('/followup.ts', () => {
     test('should init followup with data from localStorage when localstorage has data', async () => {
       // Given
       const followupItemsData = {
-        notifications: [
+        status: 'success',
+        items: [
           {
             partner_id: 'psl',
             item_type: 'OperationTranquilliteVacances',
@@ -2436,9 +2437,13 @@ describe('/followup.ts', () => {
             sub_items: [],
           },
         ],
+        expires_at: new Date(Date.now() + 60 * 60 * 24),
       };
 
-      window.localStorage.setItem('api_followup', JSON.stringify(followupItemsData));
+      window.localStorage.setItem(
+        'notifications_followup_source',
+        JSON.stringify(followupItemsData)
+      );
 
       const spy = vi.spyOn(apiFollowupMethods, 'retrieveFollowup');
 
@@ -2502,7 +2507,7 @@ describe('/followup.ts', () => {
 
     test('should retrieve inventories and init followup with them when localStorage is empty', async () => {
       // Given
-      window.localStorage.removeItem('api_followup');
+      window.localStorage.removeItem('notifications_followup_source');
 
       const followupItem1 = {
         partner_id: 'psl',

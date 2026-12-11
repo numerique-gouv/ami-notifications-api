@@ -5,6 +5,7 @@ import {
   getServicesItemParameters,
   isParameterKey,
   retrieveServices,
+  retrieveServicesFromLocalStorage,
 } from '$lib/api-services';
 
 const apiServicesData = {
@@ -433,9 +434,44 @@ describe('/api-services', () => {
       const result = await retrieveServices(new Date('2025-11-01T12:00:00Z'));
 
       // Then
-      expect(window.localStorage.getItem('api_services')).toEqual(
-        JSON.stringify(result)
+      expect(window.localStorage.getItem('internal_services_source')).toEqual(
+        '{"status":"success","items":' +
+          JSON.stringify(result.internal) +
+          ',"expires_at":"2025-11-02T12:00:00.000Z"}'
       );
+    });
+  });
+
+  describe('retrieveServicesFromLocalStorage', () => {
+    test('should get followup items from localstorage when localstorage has data', async () => {
+      // Given
+      window.localStorage.setItem(
+        'internal_services_source',
+        JSON.stringify(apiServicesData.internal)
+      );
+
+      // When
+      const result = await retrieveServicesFromLocalStorage(
+        new Date('2025-11-01T12:00:00Z')
+      );
+
+      // Then
+      expect(result).toEqual({
+        internal: apiServicesData.internal.items,
+      });
+    });
+
+    test('should return null when localstorage has no data', async () => {
+      // Given
+      window.localStorage.removeItem('internal_services_source');
+
+      // When
+      const result = await retrieveServicesFromLocalStorage(
+        new Date('2025-11-01T12:00:00Z')
+      );
+
+      // Then
+      expect(result).toBeNull();
     });
   });
 

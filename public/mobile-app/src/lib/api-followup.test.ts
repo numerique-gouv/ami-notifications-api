@@ -1,6 +1,10 @@
 import { describe, expect, test, vi } from 'vitest';
 import '@testing-library/jest-dom/vitest';
-import { archiveFollowupItem, retrieveFollowup } from '$lib/api-followup';
+import {
+  archiveFollowupItem,
+  retrieveFollowup,
+  retrieveFollowupFromLocalStorage,
+} from '$lib/api-followup';
 
 const followupItemsData = {
   notifications: {
@@ -472,9 +476,44 @@ describe('/api-followup', () => {
       const result = await retrieveFollowup(new Date('2025-11-01T12:00:00Z'));
 
       // Then
-      expect(window.localStorage.getItem('api_followup')).toEqual(
-        JSON.stringify(result)
+      expect(window.localStorage.getItem('notifications_followup_source')).toEqual(
+        '{"status":"success","items":' +
+          JSON.stringify(result.notifications) +
+          ',"expires_at":"2025-11-02T12:00:00.000Z"}'
       );
+    });
+  });
+
+  describe('retrieveFollowupFromLocalStorage', () => {
+    test('should get followup items from localstorage when localstorage has data', async () => {
+      // Given
+      window.localStorage.setItem(
+        'notifications_followup_source',
+        JSON.stringify(followupItemsData.notifications)
+      );
+
+      // When
+      const result = await retrieveFollowupFromLocalStorage(
+        new Date('2025-11-01T12:00:00Z')
+      );
+
+      // Then
+      expect(result).toEqual({
+        notifications: followupItemsData.notifications.items,
+      });
+    });
+
+    test('should return null when localstorage has no data', async () => {
+      // Given
+      window.localStorage.removeItem('notifications_followup_source');
+
+      // When
+      const result = await retrieveFollowupFromLocalStorage(
+        new Date('2025-11-01T12:00:00Z')
+      );
+
+      // Then
+      expect(result).toBeNull();
     });
   });
 

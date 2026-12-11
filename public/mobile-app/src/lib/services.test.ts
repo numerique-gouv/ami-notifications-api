@@ -863,10 +863,11 @@ describe('/services.ts', () => {
     });
   });
   describe('buildServicesFromLocalStorage', () => {
-    test('should init services with data from localStorage when localstorage has data', async () => {
+    test('should init services with data from localStorage when localStorage has data', async () => {
       // Given
       const apiServicesData = {
-        internal: [
+        status: 'success',
+        items: [
           {
             partner_id: 'psl',
             item_type: 'OperationTranquilliteVacances',
@@ -907,9 +908,13 @@ describe('/services.ts', () => {
             updated_at: '2026-01-21T17:24:00Z',
           },
         ],
+        expires_at: new Date(Date.now() + 60 * 60 * 24),
       };
 
-      window.localStorage.setItem('api_services', JSON.stringify(apiServicesData));
+      window.localStorage.setItem(
+        'internal_services_source',
+        JSON.stringify(apiServicesData)
+      );
 
       const spy = vi.spyOn(apiServicesMethods, 'retrieveServices');
 
@@ -920,7 +925,6 @@ describe('/services.ts', () => {
       expect(spy).not.toHaveBeenCalled();
       expect(services).toBeInstanceOf(Services);
       expect(services.catalog.length).equal(1);
-      console.log('services.catalog[0]', services.catalog[0]);
       expect(
         services.catalog[0].equals(
           new ServicesItem(
@@ -972,7 +976,7 @@ describe('/services.ts', () => {
 
     test('should retrieve sources and init services with them when localStorage is empty', async () => {
       // Given
-      window.localStorage.removeItem('api_services');
+      window.localStorage.removeItem('internal_services_source');
 
       const servicesItem1 = {
         partner_id: 'psl',

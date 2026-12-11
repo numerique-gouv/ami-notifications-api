@@ -16,6 +16,13 @@ export type APIServices = {
   internal: APIServicesItem[];
 };
 
+const buildApiServices = (apiServicesData: { internal: string }) => {
+  const apiServices = {
+    internal: JSON.parse(apiServicesData.internal).items || ([] as APIServicesItem[]),
+  } as APIServices;
+  return apiServices;
+};
+
 export const retrieveServices = async (
   date: Date | null = null
 ): Promise<APIServices> => {
@@ -65,13 +72,35 @@ export const retrieveServices = async (
       }
     }
   }
-  const apiServices = {
-    internal: JSON.parse(apiServicesData.internal).items || ([] as APIServicesItem[]),
-  } as APIServices;
+  return buildApiServices(apiServicesData);
+};
 
-  localStorage.setItem('api_services', JSON.stringify(apiServices));
-
-  return apiServices;
+export const retrieveServicesFromLocalStorage = (
+  date: Date | null = null
+): APIServices | null => {
+  const now = date || new Date();
+  const apiServicesData = {
+    internal: localStorage.getItem('internal_services_source') || '{}',
+  };
+  type APIServicesKey = keyof typeof apiServicesData;
+  for (const key of Object.keys(apiServicesData) as APIServicesKey[]) {
+    try {
+      const data = JSON.parse(apiServicesData[key]);
+      if (!data || data.status !== 'success') {
+        return null;
+      }
+      if (!data.expires_at) {
+        return null;
+      }
+      const expires_at = new Date(data.expires_at);
+      if (expires_at < now) {
+        return null;
+      }
+    } catch {
+      return null;
+    }
+  }
+  return buildApiServices(apiServicesData);
 };
 
 const PARAMETER_DEFINITIONS = {

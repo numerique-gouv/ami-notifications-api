@@ -68,6 +68,21 @@ export const getTimestamp = (date: Date | null) => {
   }
 };
 
+const isDatetimeString = (value: Date | string) => {
+  if (typeof value !== 'string') {
+    return false;
+  }
+  const dateStringRegex = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}.\d{3}Z$/;
+  return dateStringRegex.test(value);
+};
+
+export const reviver = (key: string, value: string) => {
+  if (isDatetimeString(value)) {
+    return new Date(value);
+  }
+  return value;
+};
+
 export const uniqueId = (): string => {
   return crypto.randomUUID();
 };

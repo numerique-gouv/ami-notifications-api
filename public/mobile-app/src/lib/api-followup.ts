@@ -36,6 +36,43 @@ export type APIFollowup = {
   notifications: APIFollowupItem[];
 };
 
+function buildApiFollowup(apiFollowupData: { notifications: string }) {
+  const apiFollowup = {
+    notifications:
+      JSON.parse(apiFollowupData.notifications).items || ([] as APIFollowupItem[]),
+  } as APIFollowup;
+  for (const items of Object.values(apiFollowup)) {
+    items.forEach((item) => {
+      // convert dates
+      item.created_at = new Date(item.created_at);
+      item.updated_at = new Date(item.updated_at);
+      item.milestone_start_date = item.milestone_start_date
+        ? new Date(item.milestone_start_date)
+        : null;
+      item.milestone_end_date = item.milestone_end_date
+        ? new Date(item.milestone_end_date)
+        : null;
+      item.events.forEach((event) => {
+        event.created_at = new Date(event.created_at);
+      });
+      item.sub_items.forEach((sub_item) => {
+        sub_item.created_at = new Date(sub_item.created_at);
+        sub_item.updated_at = new Date(sub_item.updated_at);
+        sub_item.milestone_start_date = sub_item.milestone_start_date
+          ? new Date(sub_item.milestone_start_date)
+          : null;
+        sub_item.milestone_end_date = sub_item.milestone_end_date
+          ? new Date(sub_item.milestone_end_date)
+          : null;
+        sub_item.events.forEach((event) => {
+          event.created_at = new Date(event.created_at);
+        });
+      });
+    });
+  }
+  return apiFollowup;
+}
+
 export const retrieveFollowup = async (
   date: Date | null = null
 ): Promise<APIFollowup> => {
@@ -82,43 +119,35 @@ export const retrieveFollowup = async (
       }
     }
   }
-  const apiFollowup = {
-    notifications:
-      JSON.parse(apiFollowupData.notifications).items || ([] as APIFollowupItem[]),
-  } as APIFollowup;
-  for (const items of Object.values(apiFollowup)) {
-    items.forEach((item) => {
-      // convert dates
-      item.created_at = new Date(item.created_at);
-      item.updated_at = new Date(item.updated_at);
-      item.milestone_start_date = item.milestone_start_date
-        ? new Date(item.milestone_start_date)
-        : null;
-      item.milestone_end_date = item.milestone_end_date
-        ? new Date(item.milestone_end_date)
-        : null;
-      item.events.forEach((event) => {
-        event.created_at = new Date(event.created_at);
-      });
-      item.sub_items.forEach((sub_item) => {
-        sub_item.created_at = new Date(sub_item.created_at);
-        sub_item.updated_at = new Date(sub_item.updated_at);
-        sub_item.milestone_start_date = sub_item.milestone_start_date
-          ? new Date(sub_item.milestone_start_date)
-          : null;
-        sub_item.milestone_end_date = sub_item.milestone_end_date
-          ? new Date(sub_item.milestone_end_date)
-          : null;
-        sub_item.events.forEach((event) => {
-          event.created_at = new Date(event.created_at);
-        });
-      });
-    });
+  return buildApiFollowup(apiFollowupData);
+};
+
+export const retrieveFollowupFromLocalStorage = (
+  date: Date | null = null
+): APIFollowup | null => {
+  const now = date || new Date();
+  const apiFollowupData = {
+    notifications: localStorage.getItem('notifications_followup_source') || '{}',
+  };
+  type APIFollowupKey = keyof typeof apiFollowupData;
+  for (const key of Object.keys(apiFollowupData) as APIFollowupKey[]) {
+    try {
+      const data = JSON.parse(apiFollowupData[key]);
+      if (!data || data.status !== 'success') {
+        return null;
+      }
+      if (!data.expires_at) {
+        return null;
+      }
+      const expires_at = new Date(data.expires_at);
+      if (expires_at < now) {
+        return null;
+      }
+    } catch {
+      return null;
+    }
   }
-
-  localStorage.setItem('api_followup', JSON.stringify(apiFollowup));
-
-  return apiFollowup;
+  return buildApiFollowup(apiFollowupData);
 };
 
 export const archiveFollowupItem = async (
