@@ -1,4 +1,4 @@
-<div class="skeleton">
+<div id="skeleton-services" class="skeleton">
   <div class="fr-tabs fr-tabs--viewport-width am-tabs">
     <ul
       class="fr-tabs__list"
