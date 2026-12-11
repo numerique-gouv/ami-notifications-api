@@ -76,8 +76,8 @@
     </div>
   </form>
 
+  <ServicesSkeleton />
   {#await waitForPageData()}
-    <ServicesSkeleton />
   {:then pageDataLoaded}
     <div class="fr-tabs fr-tabs--viewport-width am-tabs">
       <ul
@@ -228,6 +228,9 @@
         {/if}
       </div>
     </div>
+    <script>
+      document.getElementById('skeleton-services').classList.add('fr-hidden');
+    </script>
   {/await}
 </div>
 
