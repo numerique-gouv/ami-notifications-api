@@ -1,12 +1,13 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import * as AMINavigationMethods from '$lib/ami-navigation';
+import * as NativeBridgeMethods from '$lib/bridges/nativeBridge';
 import * as followupMethods from '$lib/followup';
 import { Followup } from '$lib/followup';
 import * as servicesMethods from '$lib/services';
 import { Services, ServicesItem } from '$lib/services';
 import { userStore } from '$lib/state/User.svelte';
-import { mockUserInfo, waitAfterSkeleton } from '$tests/utils';
+import { mockUserInfo } from '$tests/utils';
 import Page from './+page.svelte';
 
 describe('/+page.svelte', () => {
@@ -33,15 +34,20 @@ describe('/+page.svelte', () => {
       expect(spy).toHaveBeenCalledWith('/#/login');
     });
   });
-  test('should display skeleton', async () => {
+  test('should emit event to open keyboard', async () => {
     // Given
     await userStore.login(mockUserInfo);
+    vi.spyOn(servicesMethods, 'buildServices').mockResolvedValue(new Services());
+    const spy = vi.spyOn(NativeBridgeMethods, 'emit').mockResolvedValue();
+    const expectedData = { inputId: 'search-input' };
 
     // When
     render(Page);
 
     // Then
-    expect(document.querySelector('.skeleton')).not.toBeNull();
+    await waitFor(() => {
+      expect(spy).toHaveBeenCalledWith('open_keyboard', expectedData);
+    });
   });
   test('Should search services', async () => {
     // Given
@@ -87,7 +93,6 @@ describe('/+page.svelte', () => {
     });
     vi.spyOn(servicesMethods, 'buildServices').mockResolvedValue(services);
     render(Page);
-    await waitAfterSkeleton();
 
     // When
     const searchInput = screen.getByTestId('search-input');
@@ -112,7 +117,6 @@ describe('/+page.svelte', () => {
     vi.spyOn(services, 'search').mockReturnValue({ terms: 'Opération', services: [] });
     vi.spyOn(servicesMethods, 'buildServices').mockResolvedValue(services);
     render(Page);
-    await waitAfterSkeleton();
 
     // When
     const searchInput = screen.getByTestId('search-input');
@@ -158,7 +162,6 @@ describe('/+page.svelte', () => {
         const spy = vi.spyOn(AMINavigationMethods, 'AMIGoto').mockResolvedValue();
 
         render(Page);
-        await waitAfterSkeleton();
 
         // When
         const searchInput = screen.getByTestId('search-input');
@@ -210,7 +213,6 @@ describe('/+page.svelte', () => {
         const spy = vi.spyOn(AMINavigationMethods, 'AMIGoto').mockResolvedValue();
 
         render(Page);
-        await waitAfterSkeleton();
 
         // When
         const searchInput = screen.getByTestId('search-input');
@@ -259,7 +261,6 @@ describe('/+page.svelte', () => {
         vi.spyOn(Followup.prototype, 'hasNonArchivedItems').mockReturnValue(true);
 
         render(Page);
-        await waitAfterSkeleton();
 
         // When
         const searchInput = screen.getByTestId('search-input');
@@ -305,7 +306,6 @@ describe('/+page.svelte', () => {
             const spy = vi.spyOn(AMINavigationMethods, 'AMIGoto').mockResolvedValue();
 
             render(Page);
-            await waitAfterSkeleton();
 
             const searchInput = screen.getByTestId('search-input');
             await fireEvent.focus(searchInput);
@@ -360,7 +360,6 @@ describe('/+page.svelte', () => {
             const spy = vi.spyOn(AMINavigationMethods, 'AMIGoto').mockResolvedValue();
 
             render(Page);
-            await waitAfterSkeleton();
 
             const searchInput = screen.getByTestId('search-input');
             await fireEvent.focus(searchInput);
@@ -414,7 +413,6 @@ describe('/+page.svelte', () => {
             const spy = vi.spyOn(AMINavigationMethods, 'AMIGoto').mockResolvedValue();
 
             render(Page);
-            await waitAfterSkeleton();
 
             const searchInput = screen.getByTestId('search-input');
             await fireEvent.focus(searchInput);
@@ -473,7 +471,6 @@ describe('/+page.svelte', () => {
       const spy = vi.spyOn(AMINavigationMethods, 'AMIGoto').mockResolvedValue();
 
       render(Page);
-      await waitAfterSkeleton();
 
       // When
       const searchInput = screen.getByTestId('search-input');
@@ -524,7 +521,6 @@ describe('/+page.svelte', () => {
       const spy = vi.spyOn(AMINavigationMethods, 'AMIGoto').mockResolvedValue();
 
       render(Page);
-      await waitAfterSkeleton();
 
       // When
       const searchInput = screen.getByTestId('search-input');
@@ -577,7 +573,6 @@ describe('/+page.svelte', () => {
       const spy = vi.spyOn(AMINavigationMethods, 'AMIGoto').mockResolvedValue();
 
       render(Page);
-      await waitAfterSkeleton();
 
       // When
       const searchInput = screen.getByTestId('search-input');
@@ -628,7 +623,6 @@ describe('/+page.svelte', () => {
       const spy = vi.spyOn(AMINavigationMethods, 'AMIGoto').mockResolvedValue();
 
       render(Page);
-      await waitAfterSkeleton();
 
       // When
       const searchInput = screen.getByTestId('search-input');
