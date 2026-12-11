@@ -2,6 +2,7 @@
   import applicationSvg from '@gouvfr/dsfr/dist/artwork/pictograms/digital/application.svg';
   import { onMount } from 'svelte';
   import { page } from '$app/state';
+  import { PUBLIC_CGU_URL } from '$env/static/public';
   import { AMIGoto } from '$lib/ami-navigation';
   import { toastStore } from '$lib/state/toast.svelte';
   import { userStore } from '$lib/state/User.svelte';
@@ -98,10 +99,17 @@
 
       <div class="france-connect-text">
         <h1 class="fr-h4 fr-mb-1w france-connect-title">Me connecter à AMI</h1>
-        <p class="fr-text--sm">
+        <p class="fr-text--sm fr-mb-2v">
           <strong>FranceConnect</strong> est la solution proposée par l’État pour
           <strong>sécuriser</strong> et <strong>simplifier</strong> la connexion à vos
           services en ligne.
+        </p>
+        <p class="fr-text--sm fr-mb-6v">
+          Nous vous invitons par ailleurs à prendre connaissance des
+          <a class="fr-text--bold" href="{PUBLIC_CGU_URL}" data-testid="cgu"
+            >conditions générales d’utilisation</a
+          >
+          de l’application.
         </p>
       </div>
 
