@@ -4,6 +4,7 @@
 
   interface Props {
     backUrl: string;
+    allowHistoryBack?: boolean;
     logo?: string;
     logoAlt?: string;
     title?: string;
@@ -11,7 +12,16 @@
     className?: string;
     onBack?: (() => void) | null;
   }
-  let { backUrl, logo, logoAlt, children, title, className, onBack }: Props = $props();
+  let {
+    backUrl,
+    allowHistoryBack,
+    logo,
+    logoAlt,
+    children,
+    title,
+    className,
+    onBack,
+  }: Props = $props();
   let scrolled = $state(false);
 
   window.onscroll = () => {
@@ -22,7 +32,7 @@
     if (onBack) {
       onBack();
     }
-    AMIBack(backUrl);
+    AMIBack(backUrl, allowHistoryBack);
   };
 </script>
 

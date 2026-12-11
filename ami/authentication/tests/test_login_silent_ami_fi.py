@@ -176,3 +176,91 @@ def test_login_ami_fi_flag_disabled(
 ) -> None:
     settings.FI_SILENT_LOGIN_ENABLED = False
     app.get("/silent-login-ami-fi", status=404)
+
+
+@pytest.mark.django_db
+def test_silent_login_ami_fi_data_mode_foyer(
+    settings,
+    app,
+    monkeypatch: pytest.MonkeyPatch,
+    caplog,
+) -> None:
+    settings.PUBLIC_FC_PROXY_BASE_URL = "https://fake-fc-proxy"
+    FAKE_NONCE = "some-random-nonce"
+    monkeypatch.setattr("ami.authentication.views.generate_nonce", lambda: FAKE_NONCE)
+    response = app.get("/silent-login-ami-fi?data-mode=foyer")
+    assert response.location == "/#/technical-error"
+    assert (
+        caplog.messages[-1] == "foyer requested but cnaf_enfants/cnaf_quotient_familial are missing"
+    )
+    assert Nonce.objects.count() == 0
+
+    settings.FC_DATAPASS_EXTRA_SCOPES = ["cnaf_enfants"]
+
+    response = app.get("/silent-login-ami-fi?data-mode=foyer")
+    nonce = Nonce.objects.get()
+    assert nonce.nonce == FAKE_NONCE
+    assert nonce.context == {"idp": "silent-ami-fi", "data-mode": "foyer"}
+    assert app.session["login_redirect_url"] == ""
+    assert app.session["login_from_hash"] == ""
+    assert response.status_code == 302
+    redirected_url = response.headers["location"]
+    assert redirected_url.startswith(
+        f"{settings.PUBLIC_FC_PROXY_BASE_URL}/ami-fi-authorize-request/"
+    )
+    assert url_contains_param(
+        "from_url",
+        "https://localhost:5173/",
+        redirected_url,
+    )
+    parsed = urlparse(redirected_url)
+    redirected_url_query = parse_qs(parsed.query)
+    fc_url = redirected_url_query["fc_url"][0]
+    assert url_contains_param(
+        "scope",
+        "openid identite_pivot preferred_username email",
+        fc_url,
+    )
+    assert url_contains_param(
+        "redirect_uri",
+        f"{settings.PUBLIC_FC_PROXY_BASE_URL}/",
+        fc_url,
+    )
+    assert parse_qs(urlparse(fc_url).query)["scope"] == [
+        "openid identite_pivot preferred_username email cnaf_enfants"
+    ]
+
+    Nonce.objects.all().delete()
+    settings.FC_DATAPASS_EXTRA_SCOPES = ["cnaf_enfants", "cnaf_quotient_familial"]
+    response = app.get("/silent-login-ami-fi?data-mode=foyer")
+    nonce = Nonce.objects.get()
+    assert nonce.nonce == FAKE_NONCE
+    assert nonce.context == {"idp": "silent-ami-fi", "data-mode": "foyer"}
+    assert app.session["login_redirect_url"] == ""
+    assert app.session["login_from_hash"] == ""
+    assert response.status_code == 302
+    redirected_url = response.headers["location"]
+    assert redirected_url.startswith(
+        f"{settings.PUBLIC_FC_PROXY_BASE_URL}/ami-fi-authorize-request/"
+    )
+    assert url_contains_param(
+        "from_url",
+        "https://localhost:5173/",
+        redirected_url,
+    )
+    parsed = urlparse(redirected_url)
+    redirected_url_query = parse_qs(parsed.query)
+    fc_url = redirected_url_query["fc_url"][0]
+    assert url_contains_param(
+        "scope",
+        "openid identite_pivot preferred_username email",
+        fc_url,
+    )
+    assert url_contains_param(
+        "redirect_uri",
+        f"{settings.PUBLIC_FC_PROXY_BASE_URL}/",
+        fc_url,
+    )
+    assert parse_qs(urlparse(fc_url).query)["scope"] == [
+        "openid identite_pivot preferred_username email cnaf_enfants cnaf_quotient_familial"
+    ]
