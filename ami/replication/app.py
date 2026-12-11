@@ -7,10 +7,15 @@ logger = logging.getLogger(__name__)
 
 
 def replicate_anonymized_data(chunk_size=1000):
+    replicate_anonymized_objects(
+        "partner", "Partner", chunk_size
+    )  # Partner should be replicated before Services (FK)
     replicate_anonymized_objects("notification", "Notification", chunk_size)
     replicate_anonymized_objects("user", "Registration", chunk_size)
     replicate_anonymized_objects("user", "User", chunk_size)
     replicate_anonymized_objects("service", "Service", chunk_size)
+    replicate_anonymized_objects("user", "Consent", chunk_size)
+    replicate_anonymized_objects("user", "PersonalDataConsent", chunk_size)
 
     logger.info("Replication complete !")
 

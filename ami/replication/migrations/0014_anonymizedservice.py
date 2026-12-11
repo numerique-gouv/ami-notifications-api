@@ -13,6 +13,33 @@ class Migration(migrations.Migration):
 
     operations = [
         migrations.CreateModel(
+            name="AnonymizedPartner",
+            fields=[
+                (
+                    "replication_id",
+                    models.UUIDField(
+                        default=uuid.uuid4,
+                        editable=False,
+                        primary_key=True,
+                        serialize=False,
+                    ),
+                ),
+                ("id", models.UUIDField(editable=False, unique=True)),
+                ("slug", models.SlugField(unique=True)),
+                ("name", models.CharField()),
+                ("icon", models.CharField(blank=True)),
+                ("link", models.CharField(blank=True, null=True)),
+                ("consent_is_enabled", models.BooleanField()),
+                ("displayed_on_front", models.BooleanField(default=True)),
+                ("created_at", models.DateTimeField()),
+                ("updated_at", models.DateTimeField()),
+            ],
+            options={
+                "db_table": "ami_partner_anonymized",
+            },
+            bases=(ami.replication.models.AnonymizedModel,),
+        ),
+        migrations.CreateModel(
             name="AnonymizedService",
             fields=[
                 (
@@ -25,7 +52,16 @@ class Migration(migrations.Migration):
                     ),
                 ),
                 ("id", models.UUIDField(editable=False)),
-                ("partner_id", models.UUIDField(null=True)),
+                (
+                    "partner",
+                    models.ForeignKey(
+                        db_column="partner_uuid",
+                        on_delete=models.PROTECT,
+                        related_name="services",
+                        to="replication.anonymizedpartner",
+                        to_field="id",
+                    ),
+                ),
                 ("item_type", models.CharField()),
                 (
                     "kind",

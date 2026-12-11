@@ -13,7 +13,8 @@ class AnonymizedModel(models.Model):
     # The anonymized classes are like the original ones, to the exception of :
     # * We have not included fields that could identify individuals
     # * The auto-added options of certains date fields have been removed to replicate the value from the original object
-    # * An id has been added
+    # * An id has been added as a PK.
+    # * --> All PK from models are converted to simple id with no constraints
 
     replication_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
 
@@ -23,7 +24,7 @@ class AnonymizedModel(models.Model):
     @classmethod
     def from_source(cls, source):
         defaults = {
-            field.name: getattr(source, field.name)
+            (key := field.attname if field.is_relation else field.name): getattr(source, key)
             for field in cls._meta.concrete_fields
             if not field.primary_key and field.name != "id"
         }
@@ -35,10 +36,9 @@ class AnonymizedModel(models.Model):
 
 
 class AnonymizedNotification(AnonymizedModel):
+    # Fields synchronized from the original class
     id = models.UUIDField(editable=False)
-
     user_id = models.UUIDField(null=True, db_index=True)
-
     content_title = models.CharField()
     content_body = models.CharField()
     # No `content_private_body` here.
@@ -74,7 +74,8 @@ class AnonymizedNotification(AnonymizedModel):
 
 class AnonymizedUser(AnonymizedModel):
     # Fields synchronized from original class
-    id = models.UUIDField(editable=False)
+    # `id` is unique so that AnonymizedConsent.user can reference it
+    id = models.UUIDField(unique=True, editable=False)
     last_logged_in = models.DateTimeField(blank=True, null=True)
     created_at = models.DateTimeField()
     updated_at = models.DateTimeField()
@@ -84,14 +85,11 @@ class AnonymizedUser(AnonymizedModel):
 
 
 class AnonymizedRegistration(AnonymizedModel):
+    # Fields synchronized from the original class
     id = models.UUIDField(editable=False)
-
     user_id = models.UUIDField(null=True, db_index=True)
-
     subscription = models.JSONField(blank=True, null=True)
-
     deleted_at = models.DateTimeField(null=True)
-
     created_at = models.DateTimeField()
     updated_at = models.DateTimeField()
 
@@ -118,17 +116,42 @@ class AnonymizedRegistration(AnonymizedModel):
         return instance
 
 
+class AnonymizedPartner(AnonymizedModel):
+    # Fields synchronized from the original class
+    # `id` is unique so that AnonymizedService.partner can reference it
+    id = models.UUIDField(unique=True, editable=False)
+
+    slug = models.SlugField(unique=True)
+    name = models.CharField()
+    icon = models.CharField(blank=True)
+    link = models.CharField(blank=True, null=True)
+    consent_is_enabled = models.BooleanField()
+    displayed_on_front = models.BooleanField(default=True)
+    # No authentication_identifier, ip_allow_list, trusted_base_uris
+    created_at = models.DateTimeField()
+    updated_at = models.DateTimeField()
+
+    class Meta(AnonymizedModel.Meta):
+        db_table = "ami_partner_anonymized"
+
+
 class AnonymizedService(AnonymizedModel):
     # Fields synchronized from the original class
-    # (`partner` is flattened to a plain UUID and `restricted_to` holds fc_hash values,
-    # so it is intentionally not replicated)
     id = models.UUIDField(editable=False)
 
-    partner_id = models.UUIDField(null=True)
+    partner_id: uuid.UUID  # For typing purposes: this is only a type annotation
+    partner = models.ForeignKey(
+        AnonymizedPartner,
+        models.PROTECT,
+        db_column="partner_uuid",
+        to_field="id",
+        related_name="services",
+    )
     item_type = models.CharField()
     kind = models.CharField(
         max_length=10, choices=Service.Kind.choices, default=Service.Kind.CATALOG
     )
+    # No restricted_to
     title = models.CharField()
     service_name = models.CharField(db_column="short_description")
     description = models.TextField()
@@ -142,3 +165,37 @@ class AnonymizedService(AnonymizedModel):
 
     class Meta(AnonymizedModel.Meta):
         db_table = "ami_service_anonymized"
+
+
+class AnonymizedConsent(AnonymizedModel):
+    id = models.UUIDField(unique=True, editable=False)
+
+    user = models.ForeignKey(AnonymizedUser, on_delete=models.PROTECT, to_field="id")
+    partner = models.ForeignKey(
+        AnonymizedPartner,
+        models.PROTECT,
+        db_column="partner_uuid",
+        to_field="id",
+        related_name="consents",
+    )
+    consent_datetime = models.DateTimeField(blank=True, null=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta(AnonymizedModel.Meta):
+        db_table = "ami_consent_anonymized"
+        unique_together = [("user", "partner")]
+
+
+class AnonymizedPersonalDataConsent(AnonymizedModel):
+    id = models.UUIDField(unique=True, editable=False)
+
+    user = models.OneToOneField(AnonymizedUser, on_delete=models.PROTECT, to_field="id")
+    consent_datetime = models.DateTimeField(blank=True, null=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta(AnonymizedModel.Meta):
+        db_table = "ami_anonymized_personal_data_consent"

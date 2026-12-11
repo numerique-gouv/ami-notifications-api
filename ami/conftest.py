@@ -19,7 +19,7 @@ from ami.asgi import application
 from ami.notification.models import Notification
 from ami.partner.models import Partner
 from ami.service.models import Service
-from ami.user.models import Consent, Registration, User
+from ami.user.models import Consent, PersonalDataConsent, Registration, User
 from ami.user.utils import build_fc_hash
 
 
@@ -266,6 +266,11 @@ def mobile_registration(user: User, mobileAppSubscription: dict[str, Any]) -> Re
 @pytest.fixture
 def consent(user: User, partner: Partner) -> Consent:
     return Consent.objects.create(user=user, partner=partner, consent_datetime=now())
+
+
+@pytest.fixture
+def personal_data_consent(user: User) -> PersonalDataConsent:
+    return PersonalDataConsent.objects.create(user=user, consent_datetime=now())
 
 
 @pytest.fixture
