@@ -10,20 +10,33 @@
   import ServicesItemModal from '$lib/components/modal/ServicesItemModal.svelte';
   import Navigation from '$lib/components/Navigation.svelte';
   import ServicesItem from '$lib/components/ServicesItem.svelte';
+  import SideMenu from '$lib/components/SideMenu.svelte';
   import ServicesSkeleton from '$lib/components/skeletons/ServicesSkeleton.svelte';
   import type { Followup } from '$lib/followup';
   import { buildFollowup } from '$lib/followup';
   import type { ServicesItem as Item, Services } from '$lib/services';
   import { buildServices } from '$lib/services';
+  import type { SideMenuItem } from '$lib/side-menu';
   import { skeletonDebugDelay } from '$lib/skeleton';
   import { userStore } from '$lib/state/User.svelte';
 
   let services: Services | null = $state(null);
   let followup: Followup | null = $state(null);
+  let universesEntries: SideMenuItem[] = $state([]);
 
   const waitForPageData = async () => {
     await skeletonDebugDelay();
     [followup, services] = await Promise.all([buildFollowup(), buildServices()]);
+    services.universes.forEach((universe) => {
+      if (userStore.connected?.identity.preferences.universes.includes(universe.id)) {
+        universesEntries.push({
+          url: universe.url,
+          title: universe.title,
+          pictogram: universe.pictogram,
+          id: universe.id,
+        });
+      }
+    });
   };
 
   onMount(async () => {
@@ -40,6 +53,10 @@
 
   const goToSearch = async () => {
     AMIGoto('/#/services/search');
+  };
+
+  const goToUniversesPreferences = async () => {
+    AMIGoto('/#/preferences/universes');
   };
 </script>
 
@@ -120,39 +137,70 @@
         tabindex="0"
       >
         <div class="services--container" data-testid="services">
-          <div class="preferences-content-container">
-            <nav
-              class="fr-sidemenu services-sidemenu"
-              aria-labelledby="fr-sidemenu-title"
-            >
-              <div class="fr-sidemenu__inner">
-                <div id="fr-sidemenu-wrapper">
-                  <ul class="fr-sidemenu__list">
-                    {#if services && services.catalog.length}
-                      {#each services.catalog as item, i}
-                        <ServicesItem
-                          item={item}
-                          hasNonArchivedItems={followup?.hasNonArchivedItems(item.partner_id, item.item_type) || false}
-                          goToService={(item) => goToService(item)}
-                          index="services-items-{i}"
-                        />
-                        <ServicesItemModal item={item} index="services-items-{i}" />
-                      {/each}
-                    {/if}
-                  </ul>
-                </div>
-              </div>
-            </nav>
-            {#if PUBLIC_SP_SEARCH_URL}
+          {#if services && services.hasAnyUniverses()}
+            <h5>Pour moi</h5>
+            <div class="universes-set">
               <button
                 type="button"
-                class="fr-btn fr-btn--secondary am-btn-w100"
-                onclick={()=> AMIGoto(PUBLIC_SP_SEARCH_URL)}
+                class="fr-btn fr-btn--tertiary"
+                onclick={goToUniversesPreferences}
+                data-testid="set-universes"
+                aria-label="Choisir mes univers"
+                disabled={!universesEntries.length}
               >
-                Voir toutes les démarches
+                Gérer
               </button>
+            </div>
+            {#if universesEntries.length}
+              <div data-testid="universes">
+                <SideMenu sideMenus={universesEntries} />
+              </div>
+            {:else}
+              <div class="universes-init">
+                <button
+                  type="button"
+                  class="fr-btn fr-btn--tertiary"
+                  onclick={goToUniversesPreferences}
+                  data-testid="init-universes"
+                  aria-label="Choisir mes univers"
+                >
+                  Préciser ma situation
+                </button>
+              </div>
             {/if}
-          </div>
+            <h5>Pour tout le monde</h5>
+          {/if}
+          <nav
+            class="fr-sidemenu services-sidemenu"
+            aria-labelledby="fr-sidemenu-title"
+          >
+            <div class="fr-sidemenu__inner">
+              <div id="fr-sidemenu-wrapper">
+                <ul class="fr-sidemenu__list">
+                  {#if services && services.catalog.length}
+                    {#each services.catalog as item, i}
+                      <ServicesItem
+                        item={item}
+                        hasNonArchivedItems={followup?.hasNonArchivedItems(item.partner_id, item.item_type) || false}
+                        goToService={(item) => goToService(item)}
+                        index="services-items-{i}"
+                      />
+                      <ServicesItemModal item={item} index="services-items-{i}" />
+                    {/each}
+                  {/if}
+                </ul>
+              </div>
+            </div>
+          </nav>
+          {#if PUBLIC_SP_SEARCH_URL}
+            <button
+              type="button"
+              class="fr-btn fr-btn--secondary am-btn-w100"
+              onclick={()=> AMIGoto(PUBLIC_SP_SEARCH_URL)}
+            >
+              Voir toutes les démarches
+            </button>
+          {/if}
         </div>
       </div>
       <div
