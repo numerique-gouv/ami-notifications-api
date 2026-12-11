@@ -1,4 +1,4 @@
-import { describe, expect, test, vi } from 'vitest';
+import { beforeEach, describe, expect, test, vi } from 'vitest';
 import '@testing-library/jest-dom/vitest';
 import { render, screen, waitFor } from '@testing-library/svelte';
 import * as AMINavigationMethods from '$lib/ami-navigation';
@@ -8,6 +8,16 @@ import { mockUserInfo } from '$tests/utils';
 import Page from './+page.svelte';
 
 describe('/+page.svelte', () => {
+  beforeEach(() => {
+    vi.mock('$env/static/public', async (importOriginal) => {
+      const original = (await importOriginal()) as Record<string, unknown>;
+      return Promise.resolve({
+        ...original,
+        PUBLIC_CGU_URL: 'https://www.example.org/cgu/',
+      });
+    });
+  });
+
   test('should navigate to homepage when user has already logged in', async () => {
     await userStore.login(mockUserInfo);
 
@@ -34,6 +44,24 @@ describe('/+page.svelte', () => {
         name: 'S’identifier avec FranceConnect',
       });
       expect(franceConnectButton).toHaveTextContent('S’identifier avec FranceConnect');
+    });
+  });
+
+  test('should render CGU link', async () => {
+    // Given
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify(mockUserInfo), { status: 200 })
+    );
+
+    // When
+    render(Page);
+
+    // Then
+    await waitFor(() => {
+      expect(screen.queryByTestId('cgu')).toHaveAttribute(
+        'href',
+        'https://www.example.org/cgu/'
+      );
     });
   });
 
