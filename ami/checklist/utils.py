@@ -213,6 +213,9 @@ class Document:
                         pass
                     else:
                         intertitle = self.get_clean_title(last_floating_title)
+                if intertitle == self.sections[-1]["title"]:
+                    # do not include intertitle if it's the same as section
+                    intertitle = None
                 self.checklist.add_item(
                     child,
                     section=self.current_section_id,
