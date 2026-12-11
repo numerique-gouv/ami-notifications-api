@@ -461,6 +461,21 @@ describe('/api-followup', () => {
         });
       }
     });
+
+    test('should store API followup items in localStorage', async () => {
+      // Given
+      vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+        new Response(JSON.stringify(followupItemsData), { status: 200 })
+      );
+
+      // When
+      const result = await retrieveFollowup(new Date('2025-11-01T12:00:00Z'));
+
+      // Then
+      expect(window.localStorage.getItem('api_followup')).toEqual(
+        JSON.stringify(result)
+      );
+    });
   });
 
   describe('archiveFollowupItem', () => {
