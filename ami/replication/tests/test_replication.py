@@ -2,9 +2,11 @@ import pytest
 from django.utils.timezone import now
 
 from ami.notification.models import Notification
+from ami.partner.models import Partner
 from ami.replication.app import replicate_anonymized_objects
 from ami.replication.models import (
     AnonymizedNotification,
+    AnonymizedPartner,
     AnonymizedRegistration,
     AnonymizedService,
     AnonymizedUser,
@@ -113,6 +115,20 @@ def test_replicate_anonymized_registrations_delete(
     assert AnonymizedRegistration.objects.filter(deleted_at__isnull=True).count() == 1
 
 
+def test_replicated_partner(partner_dn: Partner) -> None:
+    replicate_anonymized_objects("partner", "Partner", CHUNK_SIZE)
+
+    anonymized = AnonymizedPartner.objects.get(id=partner_dn.id)
+    assert anonymized.slug == partner_dn.slug
+    assert anonymized.name == partner_dn.name
+    assert anonymized.created_at == partner_dn.created_at
+    assert anonymized.updated_at == partner_dn.updated_at
+
+
 def test_replicated_service(service: Service) -> None:
+    # Partners are replicated first: services hold a foreign key to anonymized partners
+    replicate_anonymized_objects("partner", "Partner", CHUNK_SIZE)
     replicate_anonymized_objects("service", "Service", CHUNK_SIZE)
     assert AnonymizedService.objects.count() == 1
+    anonymized = AnonymizedService.objects.get(id=service.id)
+    assert anonymized.partner_id == service.partner_id
