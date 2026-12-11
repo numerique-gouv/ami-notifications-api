@@ -87,7 +87,7 @@
 
   {#snippet content()}
     {#if service}
-      <div class="service">
+      <div class="service fr-pt-6w">
         <div class="service-content">
           {@html renderMarkdown(service.formatDescription(date))}
         </div>
