@@ -1,5 +1,6 @@
 <script lang="ts">
   import { AMIGoto } from '$lib/ami-navigation';
+  import Pictogram from '$lib/components/Pictogram.svelte';
   import type { SideMenuItem as Item } from '$lib/side-menu';
 
   interface Props {
@@ -32,6 +33,9 @@
                       class="am-sidemenu-date fr-text--xs fr-text--regular fr-text-mention--grey"
                       >{item.date}
                     </span>
+                  {/if}
+                  {#if item.pictogram}
+                    <Pictogram id={item.pictogram} />
                   {/if}
                   <span class="am-sidemenu-label">{item.title}</span>
                   {#if item.desc}

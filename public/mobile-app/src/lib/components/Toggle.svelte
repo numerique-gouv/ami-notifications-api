@@ -1,5 +1,6 @@
 <script lang="ts">
   import DOMPurify from 'dompurify';
+  import Pictogram from '$lib/components/Pictogram.svelte';
   import { ariaHideDecorativeEmoji } from '$lib/emoji';
   import { type ToggleTag } from '$lib/types/components/toggletag';
 
@@ -10,6 +11,7 @@
     onChangeAction: (id: string, checked: boolean) => void;
     onRemoveAction?: (id: string) => void;
     tags?: ToggleTag[];
+    pictogram?: string;
   }
   let {
     id,
@@ -18,6 +20,7 @@
     onChangeAction,
     onRemoveAction,
     tags = [],
+    pictogram = '',
   }: Props = $props();
 </script>
 
@@ -32,6 +35,9 @@
     data-testid="{id}"
   >
   <label class="fr-toggle__label fr-pr-4w" for={id}>
+    {#if pictogram}
+      <Pictogram id={pictogram} />
+    {/if}
     {@html DOMPurify.sanitize(label)}
   </label>
   <div class="tags-container">

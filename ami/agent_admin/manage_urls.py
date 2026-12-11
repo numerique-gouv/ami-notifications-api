@@ -7,6 +7,7 @@ from ami.agent_admin.views.manage import (
     page_views,
     partner_views,
     service_views,
+    universe_views,
     user_views,
 )
 
@@ -21,6 +22,34 @@ urlpatterns = [
     path("service/add/<str:kind>/", service_views.add_service, name="add-service"),
     path("service/<uuid:service_id>/", service_views.edit_service, name="edit-service"),
     path("service/<uuid:service_id>/delete/", service_views.delete_service, name="delete-service"),
+    path("universe/", universe_views.list_universes, name="list-universes"),
+    path("universe/add/", universe_views.add_universe, name="add-universe"),
+    path("universe/<uuid:universe_id>/", universe_views.edit_universe, name="edit-universe"),
+    path(
+        "universe/<uuid:universe_id>/detail/",
+        universe_views.detail_universe,
+        name="detail-universe",
+    ),
+    path(
+        "universe/<uuid:universe_id>/delete/",
+        universe_views.delete_universe,
+        name="delete-universe",
+    ),
+    path(
+        "universe/<uuid:universe_id>/organism/add/",
+        universe_views.add_organism,
+        name="add-organism",
+    ),
+    path(
+        "universe/<uuid:universe_id>/organism/<uuid:organism_id>/",
+        universe_views.edit_organism,
+        name="edit-organism",
+    ),
+    path(
+        "universe/<uuid:universe_id>/organism/<uuid:organism_id>/delete/",
+        universe_views.delete_organism,
+        name="delete-organism",
+    ),
     path("checklist/", checklist_views.list_checklists, name="list-checklists"),
     path("checklist/add/", checklist_views.add_checklist, name="add-checklist"),
     path("checklist/<uuid:checklist_id>/", checklist_views.edit_checklist, name="edit-checklist"),

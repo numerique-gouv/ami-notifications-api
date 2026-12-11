@@ -3,8 +3,54 @@ import uuid
 from django.db import models
 
 from ami.partner.models import Partner
-from ami.service.schemas import ServicesItem
+from ami.service.schemas import OrganismItem, ServicesItem, UniverseItem
 from ami.user.models import User
+
+
+class Universe(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+
+    slug = models.SlugField(unique=True)
+    title = models.CharField()
+    pictogram = models.CharField()
+    enabled = models.BooleanField()
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return self.title
+
+    def to_universe_item(self):
+        return UniverseItem(
+            id=self.slug,
+            title=self.title,
+            pictogram=self.pictogram,
+            organisms=[o.to_organism_item() for o in self.prefetched_organisms],  # type: ignore[reportAttributeAccessIssue]
+            created_at=self.created_at,
+            updated_at=self.updated_at,
+        )
+
+
+class Organism(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+
+    universe_id: uuid.UUID  # For typing purposes: this is only a type annotation
+    universe = models.ForeignKey(Universe, on_delete=models.deletion.CASCADE)
+
+    title = models.CharField()
+    url = models.CharField()
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def to_organism_item(self):
+        return OrganismItem(
+            title=self.title,
+            url=self.url,
+            created_at=self.created_at,
+            updated_at=self.updated_at,
+        )
 
 
 class Service(models.Model):
@@ -27,6 +73,7 @@ class Service(models.Model):
     service_name = models.CharField("Service", db_column="short_description")
     description = models.TextField()
     url = models.CharField()
+    universes = models.ManyToManyField(Universe, related_name="services", blank=True)
 
     icon = models.CharField(blank=True)
 
@@ -61,6 +108,7 @@ class Service(models.Model):
             description=self.description,
             url=self.url,
             icon=self.icon,
+            universes=[u.slug for u in self.universes.filter(enabled=True).order_by("title")],
             with_silent_login=self.with_silent_login,
             created_at=self.created_at,
             updated_at=self.updated_at,
