@@ -192,7 +192,6 @@ describe('/+page.svelte', () => {
         });
 
         // Then
-        screen.debug();
         expect(screen.queryByTestId('service-button')).not.toBeVisible();
         expect(screen.queryByTestId('followup-button')).not.toBeVisible();
         expect(spyUrl).toHaveBeenCalledTimes(1);
