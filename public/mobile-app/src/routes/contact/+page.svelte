@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { PUBLIC_CURRENT_COMMIT_ID } from '$env/static/public';
+  import { PUBLIC_CURRENT_COMMIT_ID, PUBLIC_FAQ_URL } from '$env/static/public';
   import { AMIGoto } from '$lib/ami-navigation';
   import { getPlatform, getVersion } from '$lib/bridges/nativeInfos';
   import BottomModal from '$lib/components/modal/BottomModal.svelte';
@@ -45,19 +45,34 @@
 
     <p>
       Une <b>question</b>, une <b>suggestion</b> ou un <b>problème technique</b>&nbsp;?
-      Nous sommes là pour vous écouter et pour vous aider.
+      Nous sommes là pour vous aider.
     </p>
 
     <div class="contact-us-wrapper">
-      <button
-        id="contact-us-button"
-        class="fr-btn fr-btn--lg am-btn-w100"
-        type="button"
-        data-testid="contact-us-button"
-        onclick={() => window.location.href = getContactMailToUri(userFcHash)}
-      >
-        Contacter notre équipe
-      </button>
+      <ul class="fr-btns-group">
+        <li>
+          <button
+            id="go-to-faq-button"
+            class="fr-btn fr-btn--lg am-btn-w100"
+            type="button"
+            data-testid="go-to-faq-button"
+            onclick={() => AMIGoto(PUBLIC_FAQ_URL)}
+          >
+            Lire les questions fréquentes
+          </button>
+        </li>
+        <li>
+          <button
+            id="contact-us-button"
+            class="fr-btn fr-btn--lg fr-btn--secondary am-btn-w100"
+            type="button"
+            data-testid="contact-us-button"
+            onclick={() => window.location.href = getContactMailToUri(userFcHash)}
+          >
+            Envoyer un message à l’équipe
+          </button>
+        </li>
+      </ul>
     </div>
   </div>
 
