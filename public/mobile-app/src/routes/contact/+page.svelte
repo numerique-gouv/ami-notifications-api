@@ -10,7 +10,7 @@
   import { userStore } from '$lib/state/User.svelte';
   import { calcViewHeight } from '$lib/utils';
 
-  let backUrl: string = '/#/help-center';
+  let backUrl: string = '';
   let userFcHash: string = '';
   let userDebugFcHash: string = '';
   let platform = getPlatform();
@@ -20,9 +20,11 @@
     if (!userStore.connected) {
       userFcHash = '<non connecté>';
       userDebugFcHash = userFcHash;
+      backUrl = '/#/login';
     } else {
       userFcHash = localStorage.getItem('user_fc_hash') || '<error>';
       userDebugFcHash = userFcHash.substring(0, 9);
+      backUrl = '/#/help-center';
     }
 
     calcViewHeight();
