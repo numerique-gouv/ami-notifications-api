@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from 'vitest';
 import '@testing-library/jest-dom/vitest';
-import { render, screen, waitFor } from '@testing-library/svelte';
+import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import * as AMINavigationMethods from '$lib/ami-navigation';
 import { userStore } from '$lib/state/User.svelte';
 import { mockUserInfo } from '$tests/utils';
@@ -115,24 +115,20 @@ describe('/+page.svelte', () => {
     expect(errorDescription).toBeNull();
   });
 
-  test('should display connection help links', async () => {
+  test('should go to contact page on help link', async () => {
     // Given
-    await userStore.login(mockUserInfo);
-
-    HTMLDialogElement.prototype.showModal = vi.fn();
-    HTMLDialogElement.prototype.close = vi.fn();
-    HTMLDialogElement.prototype.show = vi.fn();
+    const spy = vi
+      .spyOn(AMINavigationMethods, 'AMIGoto')
+      .mockImplementation(() => Promise.resolve());
 
     // When
     render(Page);
+    const connectionHelpButton = screen.getByTestId('connection-help-button');
+    await fireEvent.click(connectionHelpButton);
 
     // Then
-    const connectionHelpButton = screen.getByTestId('connection-help-button');
-    expect(screen.queryByTestId('connection-help-link-email')).not.toBeVisible();
     await waitFor(() => {
-      connectionHelpButton.click();
-      // now the popup is open
-      expect(screen.queryByTestId('connection-help-link-email')).toBeInTheDocument();
+      expect(spy).toHaveBeenCalledWith('/#/contact');
     });
   });
 });
