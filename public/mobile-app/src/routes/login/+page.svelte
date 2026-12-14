@@ -3,8 +3,6 @@
   import { onMount } from 'svelte';
   import { page } from '$app/state';
   import { AMIGoto } from '$lib/ami-navigation';
-  import BottomModal from '$lib/components/modal/BottomModal.svelte';
-  import { getContactMailToUri, getContactUrl } from '$lib/contact';
   import { toastStore } from '$lib/state/toast.svelte';
   import { userStore } from '$lib/state/User.svelte';
 
@@ -131,35 +129,14 @@
 
     <div class="connection-help-wrapper">
       <button
-        data-fr-opened="false"
-        aria-controls="connection-help-modal"
         id="connection-help-button"
         class="fr-link fr-px-4w fr-py-3v"
         data-testid="connection-help-button"
+        onclick={() => AMIGoto('/#/contact')}
       >
         Je n’arrive pas à me connecter
       </button>
     </div>
-
-    <BottomModal modalId="connection-help-modal">
-      {#snippet modalContent()}
-        <h2 id="connection-help-modal-title" class="fr-sr-only">Aide</h2>
-        <div class="fr-sidemenu">
-          <ul class="fr-sidemenu__list connection-help-links">
-            <li>
-              <button
-                type="button"
-                class="fr-sidemenu__link fr-text--regular fr-icon-mail-fill"
-                onclick={() => window.location.href = getContactMailToUri()}
-                data-testid="connection-help-link-email"
-              >
-                Envoyer un mail
-              </button>
-            </li>
-          </ul>
-        </div>
-      {/snippet}
-    </BottomModal>
   </div>
 </div>
 
