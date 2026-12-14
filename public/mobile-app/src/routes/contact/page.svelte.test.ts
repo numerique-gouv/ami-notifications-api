@@ -46,6 +46,22 @@ describe('/+page.svelte', () => {
     expectBackButtonPresent(screen);
   });
 
+  test('should display FAQ link', async () => {
+    // Given
+    const spy = vi.spyOn(AMINavigationMethods, 'AMIGoto').mockResolvedValue();
+    vi.mocked(envModule).PUBLIC_FAQ_URL = 'https://www.example.org/faq';
+
+    // When
+    render(Page);
+
+    // Then
+    const faqButton = screen.getByTestId('go-to-faq-button');
+    await fireEvent.click(faqButton);
+    await waitFor(() => {
+      expect(spy).toHaveBeenCalledWith('https://www.example.org/faq');
+    });
+  });
+
   test('back button should go to login page if user is not connected (and there is no history)', async () => {
     // Given
     const spy = vi.spyOn(AMINavigationMethods, 'AMIBack').mockResolvedValue();
