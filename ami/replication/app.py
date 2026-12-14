@@ -5,17 +5,22 @@ from django.db import utils
 
 logger = logging.getLogger(__name__)
 
+# The order matters: partners are replicated before services, and users before
+# consents, because the anonymized services and consents hold foreign keys to them.
+REPLICATION_MODELS: list[tuple[str, str]] = [
+    ("partner", "Partner"),
+    ("notification", "Notification"),
+    ("user", "Registration"),
+    ("user", "User"),
+    ("service", "Service"),
+    ("user", "Consent"),
+    ("user", "PersonalDataConsent"),
+]
+
 
 def replicate_anonymized_data(chunk_size=1000):
-    replicate_anonymized_objects(
-        "partner", "Partner", chunk_size
-    )  # Partner should be replicated before Services (FK)
-    replicate_anonymized_objects("notification", "Notification", chunk_size)
-    replicate_anonymized_objects("user", "Registration", chunk_size)
-    replicate_anonymized_objects("user", "User", chunk_size)
-    replicate_anonymized_objects("service", "Service", chunk_size)
-    replicate_anonymized_objects("user", "Consent", chunk_size)
-    replicate_anonymized_objects("user", "PersonalDataConsent", chunk_size)
+    for app_name, model_name in REPLICATION_MODELS:
+        replicate_anonymized_objects(app_name, model_name, chunk_size)
 
     logger.info("Replication complete !")
 
@@ -33,6 +38,6 @@ def replicate_anonymized_objects(app_name: str, model_name: str, chunk_size=1000
             anonymized_model.from_source(model_object)
         except utils.DatabaseError as db_error:
             logger.error(f"Replication anonymized {model_name} error: {db_error}")
-        count += chunk_size
+        count += 1
     logger.info(f"Replicated {count} {model_name}s")
     return count

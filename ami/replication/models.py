@@ -13,8 +13,8 @@ class AnonymizedModel(models.Model):
     # The anonymized classes are like the original ones, to the exception of :
     # * We have not included fields that could identify individuals
     # * The auto-added options of certains date fields have been removed to replicate the value from the original object
-    # * An id has been added as a PK.
-    # * --> All PK from models are converted to simple id with no constraints
+    # * The source PK is kept as a plain `id` field, unique when referenced by another anonymized model (FK)
+    # * A generated `replication_id` UUID is the primary key of the anonymized table
 
     replication_id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
 
@@ -23,16 +23,21 @@ class AnonymizedModel(models.Model):
 
     @classmethod
     def from_source(cls, source):
-        defaults = {
+        instance, _ = cls.objects.update_or_create(
+            id=source.id,
+            defaults=cls.defaults_from_source(source),
+        )
+        return instance
+
+    @classmethod
+    def defaults_from_source(cls, source):
+        # Relations are copied by raw id: the related anonymized model is a different class
+        # than the related source model, so only the id column value can be carried over.
+        return {
             (key := field.attname if field.is_relation else field.name): getattr(source, key)
             for field in cls._meta.concrete_fields
             if not field.primary_key and field.name != "id"
         }
-        instance, _ = cls.objects.update_or_create(
-            id=source.id,
-            defaults=defaults,
-        )
-        return instance
 
 
 class AnonymizedNotification(AnonymizedModel):
@@ -97,23 +102,15 @@ class AnonymizedRegistration(AnonymizedModel):
         db_table = "ami_registration_anonymized"
 
     @classmethod
-    def from_source(cls, source):
-        defaults = {
-            field.name: getattr(source, field.name)
-            for field in cls._meta.concrete_fields
-            if not field.primary_key and field.name != "id"
-        }
+    def defaults_from_source(cls, source):
+        defaults = super().defaults_from_source(source)
         if defaults.get("subscription"):
             sub = dict(defaults["subscription"])
             for field in ("device_id", "fcm_token"):
                 if field in sub:
                     sub[field] = hashlib.sha256(sub[field].encode()).hexdigest()
             defaults["subscription"] = sub
-        instance, _ = cls.objects.update_or_create(
-            id=source.id,
-            defaults=defaults,
-        )
-        return instance
+        return defaults
 
 
 class AnonymizedPartner(AnonymizedModel):

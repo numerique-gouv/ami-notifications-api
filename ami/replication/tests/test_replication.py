@@ -48,6 +48,12 @@ def test_replicate_anonymized_users_processes_by_batch(two_users: list[User]) ->
         assert AnonymizedUser.objects.filter(id=user.id).exists()
 
 
+def test_replicate_anonymized_objects_returns_object_count(two_users: list[User]) -> None:
+    count = replicate_anonymized_objects("user", "User", CHUNK_SIZE)
+
+    assert count == 2
+
+
 def test_anonymized_notification_does_not_have_user(notification: Notification) -> None:
     anonymized = AnonymizedNotification.from_source(notification)
     assert hasattr(anonymized, "user_id")
@@ -144,8 +150,6 @@ def test_replicated_consent(consent: Consent) -> None:
 
     assert AnonymizedConsent.objects.count() == 1
     anonymized = AnonymizedConsent.objects.get(id=consent.id)
-    assert anonymized.user.id == consent.user.id
-    assert anonymized.partner.id == consent.partner.id
     assert anonymized.consent_datetime == consent.consent_datetime
     # The foreign keys point to the replicated anonymized rows
     assert anonymized.user.id == consent.user.id
