@@ -1,6 +1,12 @@
 import { describe, expect, test } from 'vitest';
 import '@testing-library/jest-dom/vitest';
-import { dateToISO, formatDate, formatShortDate, parseISODate } from '$lib/utils';
+import {
+  dateToISO,
+  formatDate,
+  formatShortDate,
+  parseISODate,
+  reviver,
+} from '$lib/utils';
 
 describe('/lib/utils.ts', () => {
   describe('formatShortDate', () => {
@@ -108,6 +114,42 @@ describe('/lib/utils.ts', () => {
 
       // Then
       expect(result).toEqual(new Date(2026, 8, 3, 14, 0));
+    });
+  });
+
+  describe('reviver', () => {
+    test('should be able to convert date time string to date time object', async () => {
+      // Given
+      const value = '2026-09-03T12:00:00Z';
+      const expectedValue = new Date(2026, 8, 3, 14, 0);
+
+      // When
+      const result = reviver('created_at', value);
+
+      // Then
+      expect(result).toEqual(expectedValue);
+    });
+    test('should be able to convert date time string to date time object with milliseconds', async () => {
+      // Given
+      const value = '2026-09-03T12:00:00.000Z';
+      const expectedValue = new Date(2026, 8, 3, 14, 0);
+
+      // When
+      const result = reviver('created_at', value);
+
+      // Then
+      expect(result).toEqual(expectedValue);
+    });
+    test('should be able to convert date time string to date time object with offset', async () => {
+      // Given
+      const value = '2026-10-09T13:27:00+02:00';
+      const expectedValue = new Date(2026, 9, 9, 13, 27);
+
+      // When
+      const result = reviver('created_at', value);
+
+      // Then
+      expect(result).toEqual(expectedValue);
     });
   });
 });
