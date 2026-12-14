@@ -244,6 +244,10 @@ export class ServicesItem {
     return this._icon;
   }
 
+  get universes(): string[] {
+    return this._universes;
+  }
+
   get with_silent_login(): boolean {
     return this._with_silent_login;
   }
@@ -468,6 +472,27 @@ export class Services {
 
   hasAnyUniverses(): boolean {
     return this.universes.length > 0;
+  }
+
+  findUniverse(id: string): Universe | null {
+    const found = this.universes.filter((universe) => universe.id === id);
+    if (found.length === 0) {
+      console.log(`Can not find Universe ${id}: no result`);
+      return null;
+    }
+    if (found.length > 1) {
+      console.log(`Can not find Universe ${id}: many results`);
+      return null;
+    }
+    return found[0];
+  }
+
+  getCatalogForUniverse(universe_id: string): ServicesItem[] {
+    return this.catalog.filter((item) => item.universes.includes(universe_id));
+  }
+
+  getStepsForUniverse(universe_id: string): ServicesItem[] {
+    return this.steps.filter((item) => item.universes.includes(universe_id));
   }
 }
 

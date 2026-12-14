@@ -865,6 +865,380 @@ describe('/services.ts', () => {
         ).toBe(true);
       });
     });
+    describe('findUniverse', () => {
+      test('should return only one matching universe', async () => {
+        // Given
+        const universe1 = {
+          id: 'id1',
+          title: 'Univers 1',
+          pictogram: 'picto-1',
+          organisms: [],
+        };
+        const universe2 = {
+          id: 'id2',
+          title: 'Univers 2',
+          pictogram: 'picto-2',
+          organisms: [],
+        };
+        const universe3 = {
+          id: 'id2',
+          title: 'Univers 3',
+          pictogram: 'picto-3',
+          organisms: [],
+        };
+        const services = new Services({
+          items: [],
+          universes: [universe1, universe2, universe3],
+        });
+
+        // When
+        const find1 = services.findUniverse('id1');
+        const find2 = services.findUniverse('id2');
+        const find3 = services.findUniverse('unknown');
+
+        // Then
+        expect(find1).not.toBeNull();
+        expect(find1?.equals(new Universe('id1', 'Univers 1', 'picto-1', []))).toBe(
+          true
+        );
+        expect(find2).toBeNull();
+        expect(find3).toBeNull();
+      });
+    });
+    describe('getCatalogForUniverse', () => {
+      test('should get catalog of the universe', async () => {
+        // Given
+        const universe1 = {
+          id: 'universe-1',
+          title: 'Univers 1',
+          pictogram: 'picto-1',
+          organisms: [],
+        };
+        const universe2 = {
+          id: 'universe-2',
+          title: 'Univers 2',
+          pictogram: 'picto-2',
+          organisms: [],
+        };
+        const universe3 = {
+          id: 'universe-3',
+          title: 'Univers 3',
+          pictogram: 'picto-3',
+          organisms: [],
+        };
+        const universe4 = {
+          id: 'universe-4',
+          title: 'Univers 4',
+          pictogram: 'picto-4',
+          organisms: [],
+        };
+        const servicesItem1 = {
+          partner_id: 'psl',
+          item_type: 'Service1',
+          kind: 'catalog',
+          title: 'title',
+          service_name: 'service name',
+          description: 'description',
+          url: 'http://external-url',
+          icon: 'icon',
+          universes: ['universe-1', 'universe-2'],
+          with_silent_login: true,
+        };
+        const servicesItem2 = {
+          partner_id: 'dinum-dn',
+          item_type: 'Service2',
+          kind: 'catalog',
+          title: 'title',
+          service_name: 'service name',
+          description: 'description',
+          url: 'http://external-url',
+          icon: 'icon',
+          universes: ['universe-1', 'universe-3'],
+          with_silent_login: false,
+        };
+        const servicesItem3 = {
+          partner_id: 'dinum-dn',
+          item_type: 'Service3',
+          kind: 'catalog',
+          title: 'title',
+          service_name: 'service name',
+          description: 'description',
+          url: 'http://external-url',
+          icon: 'icon',
+          universes: [],
+          with_silent_login: false,
+        };
+        const servicesItem4 = {
+          partner_id: 'psl',
+          item_type: 'Service4',
+          kind: 'sos',
+          title: 'title',
+          service_name: 'service name',
+          description: 'description',
+          url: 'http://external-url',
+          icon: 'icon',
+          universes: ['universe-1', 'universe-2'],
+          with_silent_login: true,
+        };
+        const servicesItem5 = {
+          partner_id: 'dinum-dn',
+          item_type: 'Service5',
+          kind: 'sos',
+          title: 'title',
+          service_name: 'service name',
+          description: 'description',
+          url: 'http://external-url',
+          icon: 'icon',
+          universes: ['universe-1', 'universe-3'],
+          with_silent_login: false,
+        };
+        const servicesItem6 = {
+          partner_id: 'dinum-dn',
+          item_type: 'Service6',
+          kind: 'sos',
+          title: 'title',
+          service_name: 'service name',
+          description: 'description',
+          url: 'http://external-url',
+          icon: 'icon',
+          universes: [],
+          with_silent_login: false,
+        };
+        const servicesItem7 = {
+          partner_id: 'psl',
+          item_type: 'Service7',
+          kind: 'steps',
+          title: 'title',
+          service_name: 'service name',
+          description: 'description',
+          url: 'http://external-url',
+          icon: 'icon',
+          universes: ['universe-1', 'universe-2'],
+          with_silent_login: true,
+        };
+        const servicesItem8 = {
+          partner_id: 'dinum-dn',
+          item_type: 'Service8',
+          kind: 'steps',
+          title: 'title',
+          service_name: 'service name',
+          description: 'description',
+          url: 'http://external-url',
+          icon: 'icon',
+          universes: ['universe-1', 'universe-3'],
+          with_silent_login: false,
+        };
+        const servicesItem9 = {
+          partner_id: 'dinum-dn',
+          item_type: 'Service9',
+          kind: 'steps',
+          title: 'title',
+          service_name: 'service name',
+          description: 'description',
+          url: 'http://external-url',
+          icon: 'icon',
+          universes: [],
+          with_silent_login: false,
+        };
+        const services = new Services({
+          items: [
+            servicesItem1,
+            servicesItem2,
+            servicesItem3,
+            servicesItem4,
+            servicesItem5,
+            servicesItem6,
+            servicesItem7,
+            servicesItem8,
+            servicesItem9,
+          ],
+          universes: [universe1, universe2, universe3, universe4],
+        });
+
+        // When
+        const catalog1 = services.getCatalogForUniverse('universe-1');
+        const catalog2 = services.getCatalogForUniverse('universe-2');
+        const catalog3 = services.getCatalogForUniverse('universe-3');
+        const catalog4 = services.getCatalogForUniverse('universe-4');
+
+        // Then
+        expect(catalog1.length).toEqual(2);
+        expect(catalog1[0].id).toEqual('catalog:psl:Service1');
+        expect(catalog1[1].id).toEqual('catalog:dinum-dn:Service2');
+        expect(catalog2.length).toEqual(1);
+        expect(catalog2[0].id).toEqual('catalog:psl:Service1');
+        expect(catalog3.length).toEqual(1);
+        expect(catalog3[0].id).toEqual('catalog:dinum-dn:Service2');
+        expect(catalog4.length).toEqual(0);
+      });
+    });
+    describe('getStepsForUniverse', () => {
+      test('should get steps of the universe', async () => {
+        // Given
+        const universe1 = {
+          id: 'universe-1',
+          title: 'Univers 1',
+          pictogram: 'picto-1',
+          organisms: [],
+        };
+        const universe2 = {
+          id: 'universe-2',
+          title: 'Univers 2',
+          pictogram: 'picto-2',
+          organisms: [],
+        };
+        const universe3 = {
+          id: 'universe-3',
+          title: 'Univers 3',
+          pictogram: 'picto-3',
+          organisms: [],
+        };
+        const universe4 = {
+          id: 'universe-4',
+          title: 'Univers 4',
+          pictogram: 'picto-4',
+          organisms: [],
+        };
+        const servicesItem1 = {
+          partner_id: 'psl',
+          item_type: 'Service1',
+          kind: 'catalog',
+          title: 'title',
+          service_name: 'service name',
+          description: 'description',
+          url: 'http://external-url',
+          icon: 'icon',
+          universes: ['universe-1', 'universe-2'],
+          with_silent_login: true,
+        };
+        const servicesItem2 = {
+          partner_id: 'dinum-dn',
+          item_type: 'Service2',
+          kind: 'catalog',
+          title: 'title',
+          service_name: 'service name',
+          description: 'description',
+          url: 'http://external-url',
+          icon: 'icon',
+          universes: ['universe-1', 'universe-3'],
+          with_silent_login: false,
+        };
+        const servicesItem3 = {
+          partner_id: 'dinum-dn',
+          item_type: 'Service3',
+          kind: 'catalog',
+          title: 'title',
+          service_name: 'service name',
+          description: 'description',
+          url: 'http://external-url',
+          icon: 'icon',
+          universes: [],
+          with_silent_login: false,
+        };
+        const servicesItem4 = {
+          partner_id: 'psl',
+          item_type: 'Service4',
+          kind: 'sos',
+          title: 'title',
+          service_name: 'service name',
+          description: 'description',
+          url: 'http://external-url',
+          icon: 'icon',
+          universes: ['universe-1', 'universe-2'],
+          with_silent_login: true,
+        };
+        const servicesItem5 = {
+          partner_id: 'dinum-dn',
+          item_type: 'Service5',
+          kind: 'sos',
+          title: 'title',
+          service_name: 'service name',
+          description: 'description',
+          url: 'http://external-url',
+          icon: 'icon',
+          universes: ['universe-1', 'universe-3'],
+          with_silent_login: false,
+        };
+        const servicesItem6 = {
+          partner_id: 'dinum-dn',
+          item_type: 'Service6',
+          kind: 'sos',
+          title: 'title',
+          service_name: 'service name',
+          description: 'description',
+          url: 'http://external-url',
+          icon: 'icon',
+          universes: [],
+          with_silent_login: false,
+        };
+        const servicesItem7 = {
+          partner_id: 'psl',
+          item_type: 'Service7',
+          kind: 'steps',
+          title: 'title',
+          service_name: 'service name',
+          description: 'description',
+          url: 'http://external-url',
+          icon: 'icon',
+          universes: ['universe-1', 'universe-2'],
+          with_silent_login: true,
+        };
+        const servicesItem8 = {
+          partner_id: 'dinum-dn',
+          item_type: 'Service8',
+          kind: 'steps',
+          title: 'title',
+          service_name: 'service name',
+          description: 'description',
+          url: 'http://external-url',
+          icon: 'icon',
+          universes: ['universe-1', 'universe-3'],
+          with_silent_login: false,
+        };
+        const servicesItem9 = {
+          partner_id: 'dinum-dn',
+          item_type: 'Service9',
+          kind: 'steps',
+          title: 'title',
+          service_name: 'service name',
+          description: 'description',
+          url: 'http://external-url',
+          icon: 'icon',
+          universes: [],
+          with_silent_login: false,
+        };
+        const services = new Services({
+          items: [
+            servicesItem1,
+            servicesItem2,
+            servicesItem3,
+            servicesItem4,
+            servicesItem5,
+            servicesItem6,
+            servicesItem7,
+            servicesItem8,
+            servicesItem9,
+          ],
+          universes: [universe1, universe2, universe3, universe4],
+        });
+
+        // When
+        const steps1 = services.getStepsForUniverse('universe-1');
+        const steps2 = services.getStepsForUniverse('universe-2');
+        const steps3 = services.getStepsForUniverse('universe-3');
+        const steps4 = services.getStepsForUniverse('universe-4');
+
+        // Then
+        expect(steps1.length).toEqual(2);
+        expect(steps1[0].id).toEqual('steps:psl:Service7');
+        expect(steps1[1].id).toEqual('steps:dinum-dn:Service8');
+        expect(steps2.length).toEqual(1);
+        expect(steps2[0].id).toEqual('steps:psl:Service7');
+        expect(steps3.length).toEqual(1);
+        expect(steps3[0].id).toEqual('steps:dinum-dn:Service8');
+        expect(steps4.length).toEqual(0);
+      });
+    });
   });
   describe('buildServices', () => {
     test('should retrieve sources and init services with them', async () => {
