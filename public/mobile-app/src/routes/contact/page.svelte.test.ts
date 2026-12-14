@@ -46,6 +46,37 @@ describe('/+page.svelte', () => {
     expectBackButtonPresent(screen);
   });
 
+  test('back button should go to login page if user is not connected (and there is no history)', async () => {
+    // Given
+    const spy = vi.spyOn(AMINavigationMethods, 'AMIBack').mockResolvedValue();
+
+    // When
+    render(Page);
+
+    // Then
+    const backButton = screen.getByTestId('back-button');
+    await fireEvent.click(backButton);
+    await waitFor(() => {
+      expect(spy).toHaveBeenCalledWith('/#/login');
+    });
+  });
+
+  test('back button should go to help center if user is connected (and there is no history)', async () => {
+    // Given
+    const spy = vi.spyOn(AMINavigationMethods, 'AMIBack').mockResolvedValue();
+    await userStore.login(mockUserInfo);
+
+    // When
+    render(Page);
+
+    // Then
+    const backButton = screen.getByTestId('back-button');
+    await fireEvent.click(backButton);
+    await waitFor(() => {
+      expect(spy).toHaveBeenCalledWith('/#/help-center');
+    });
+  });
+
   test('should display contact links', async () => {
     // Given
     vi.stubGlobal('location', {
@@ -68,6 +99,7 @@ describe('/+page.svelte', () => {
   });
 
   test('should display debug infos', async () => {
+    userStore.connected = null;
     vi.spyOn(nativeInfosMethods, 'getPlatform').mockReturnValue('android');
     vi.spyOn(nativeInfosMethods, 'getVersion').mockReturnValue('0.5');
 
