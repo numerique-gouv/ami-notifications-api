@@ -37,10 +37,10 @@
   <title>Mon profil - Mes coordonnées</title>
 </svelte:head>
 
-<NavWithBackButton className="small-header" title="Mes coordonnées" {backUrl} />
+<NavWithBackButton title="Mes coordonnées" {backUrl} />
 
 {#if identity}
-  <div class="fr-container profile-content-container fr-pt-10w" data-testid="profile">
+  <div class="fr-container profile-content-container fr-pt-14w" data-testid="profile">
     <Card
       id="profile-email"
       iconClassName="fr-icon-mail-line fr-mr-1w am-icon-20"
@@ -89,7 +89,7 @@
       {/if}
       <button
         type="button"
-        class="fr-btn fr-icon-edit-line fr-btn--icon-left fr-btn--tertiary"
+        class="fr-btn fr-icon-edit-line fr-btn--icon-left { address ? 'fr-btn--tertiary' : '' }"
         onclick={goToEditAddress}
         data-testid="address-button"
         aria-label={address ? "Modifier mon adresse" : "Définir une adresse"}

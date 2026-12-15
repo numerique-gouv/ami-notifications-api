@@ -124,8 +124,8 @@
             <FollowupItem item={item} hasModal={true} index="followup-items-{i}" />
             <FollowupItemModal
               item={item}
-              followup={followup}
-              isFollowupEmpty={isFollowupEmpty}
+              bind:followup={followup}
+              bind:isFollowupEmpty={isFollowupEmpty}
               index="followup-items-{i}"
             />
           {/each}

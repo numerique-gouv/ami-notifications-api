@@ -76,7 +76,7 @@ describe('/+page.svelte', () => {
 
     // Then
     expect(screen.queryByTestId('debug-infos')).toHaveTextContent(
-      'version : android 0.5 · ##hash## <non connecté>'
+      'version : android 0.5 · ##hash## - <non connecté>'
     );
   });
 
@@ -91,7 +91,7 @@ describe('/+page.svelte', () => {
 
     // Then
     expect(screen.queryByTestId('debug-infos')).toHaveTextContent(
-      'version : android 0.5 · ##hash## fake-use'
+      'version : android 0.5 · ##hash## - fake-use'
     );
   });
 });

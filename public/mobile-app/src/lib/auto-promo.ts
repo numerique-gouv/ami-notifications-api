@@ -83,7 +83,7 @@ export class AutoPromo {
       'Gagnez du temps',
       'En utilisant vos données administratives',
       '',
-      'system.svg',
+      'contract.svg',
       'PersonalDataConsentModal'
     );
   }
@@ -117,7 +117,7 @@ export class AutoPromo {
       'Opération Tranquillité Vacances',
       'Protégez votre domicile pendant votre absence',
       `/#/procedure?date=${dateToISO(startDate)}`,
-      'house.svg',
+      'luggage.svg',
       null
     );
   }

@@ -38,7 +38,7 @@ describe('/auto-promo.ts', () => {
             'Gagnez du temps',
             'En utilisant vos données administratives',
             '',
-            'system.svg',
+            'contract.svg',
             'PersonalDataConsentModal'
           )
         )
@@ -126,7 +126,7 @@ describe('/auto-promo.ts', () => {
             'Opération Tranquillité Vacances',
             'Protégez votre domicile pendant votre absence',
             '/#/procedure?date=2026-01-17',
-            'house.svg',
+            'luggage.svg',
             null
           )
         )
@@ -191,7 +191,7 @@ describe('/auto-promo.ts', () => {
             'Opération Tranquillité Vacances',
             'Protégez votre domicile pendant votre absence',
             '/#/procedure?date=2026-01-17',
-            'house.svg',
+            'luggage.svg',
             null
           )
         )

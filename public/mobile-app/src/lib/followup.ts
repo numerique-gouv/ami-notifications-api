@@ -1,6 +1,10 @@
 import { Item as AgendaItem } from '$lib/agenda';
 import type { APIFollowup, APIFollowupItem } from '$lib/api-followup';
-import { archiveFollowupItem, retrieveFollowup } from '$lib/api-followup';
+import {
+  archiveFollowupItem,
+  retrieveFollowup,
+  retrieveFollowupFromLocalStorage,
+} from '$lib/api-followup';
 import { uniqueId } from '$lib/utils';
 import * as self from './followup';
 
@@ -540,5 +544,13 @@ export class Followup {
 
 export const buildFollowup = async (): Promise<Followup> => {
   const apiFollowup: APIFollowup = await retrieveFollowup();
+  return new Followup(apiFollowup);
+};
+
+export const buildFollowupFromLocalStorage = async (): Promise<Followup> => {
+  let apiFollowup: APIFollowup | null = retrieveFollowupFromLocalStorage();
+  if (!apiFollowup) {
+    apiFollowup = await retrieveFollowup();
+  }
   return new Followup(apiFollowup);
 };

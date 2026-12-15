@@ -14,6 +14,7 @@ import {
   isParameterKey,
   PARAMETER_KEYS,
   retrieveServices,
+  retrieveServicesFromLocalStorage,
 } from '$lib/api-services';
 import { getVersion } from '$lib/bridges/nativeInfos';
 import { userStore } from '$lib/state/User.svelte';
@@ -390,5 +391,13 @@ export class Services {
 
 export const buildServices = async (): Promise<Services> => {
   const apiServices: APIServices = await retrieveServices();
+  return new Services(apiServices);
+};
+
+export const buildServicesFromLocalStorage = async (): Promise<Services> => {
+  let apiServices: APIServices | null = retrieveServicesFromLocalStorage();
+  if (!apiServices) {
+    apiServices = await retrieveServices();
+  }
   return new Services(apiServices);
 };

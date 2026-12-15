@@ -104,7 +104,17 @@
 
     {#if agenda && agenda.now.length===0 && agenda.next.length===0}
       <div class="fr-py-3w">
-        <p>Aucun résultat ne correspond à votre filtre</p>
+        <p class="fr-text--lg am-text--smbold">
+          Aucune échéance ne correspond à votre sélection.
+        </p>
+
+        <button
+          type="button"
+          class="fr-btn fr-btn--lg"
+          onclick={()=>AMIGoto("/#/agenda/filters/themes")}
+        >
+          Modifier les thèmes
+        </button>
       </div>
     {/if}
   {/await}

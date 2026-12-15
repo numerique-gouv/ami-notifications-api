@@ -8,6 +8,7 @@
   import { getContactMailToUri, getContactUrl } from '$lib/contact';
   import { toastStore } from '$lib/state/toast.svelte';
   import { userStore } from '$lib/state/User.svelte';
+  import { calcViewHeight } from '$lib/utils';
 
   let backUrl: string = '/#/help-center';
   let userFcHash: string = '';
@@ -24,14 +25,7 @@
       userDebugFcHash = userFcHash.substring(0, 9);
     }
 
-    function updateViewportHeight() {
-      document.documentElement.style.setProperty(
-        '--app-vheight',
-        `${window.innerHeight}px`
-      );
-    }
-    window.addEventListener('resize', updateViewportHeight);
-    updateViewportHeight();
+    calcViewHeight();
   });
 </script>
 
@@ -55,7 +49,7 @@
     <div class="contact-us-wrapper">
       <button
         id="contact-us-button"
-        class="fr-btn fr-icon-mail-line fr-btn--icon-left am-btn-w100"
+        class="fr-btn fr-btn--lg am-btn-w100"
         type="button"
         data-testid="contact-us-button"
         onclick={() => window.location.href = getContactMailToUri(userFcHash)}
@@ -73,9 +67,7 @@
     {#if platform && version}
       {platform} {version} ·
     {/if}
-    {PUBLIC_CURRENT_COMMIT_ID}
-    <br>
-    {userDebugFcHash}
+    {PUBLIC_CURRENT_COMMIT_ID} - {userDebugFcHash}
   </p>
 </div>
 

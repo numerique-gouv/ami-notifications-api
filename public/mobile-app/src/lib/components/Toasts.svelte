@@ -1,21 +1,20 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { flip } from 'svelte/animate';
+  import { afterNavigate } from '$app/navigation';
   import Toast from '$lib/components/Toast.svelte';
   import { toastStore } from '$lib/state/toast.svelte';
 
-  let aboveMenu = false;
-  let aboveWelcomePageFooter = false;
+  let aboveMenu = $state(false);
+  let aboveWelcomePageFooter = $state(false);
 
   onMount(async () => {
-    if (document.getElementById('menu-footer')) {
-      aboveMenu = true;
-    } else if (document.querySelector('.zones-welcome-page-footer')) {
-      aboveWelcomePageFooter = true;
-    }
-
     const div = document.getElementById('toasts-container-a11y');
     div?.addEventListener('focusout', clearVocalMessages);
+  });
+
+  afterNavigate(() => {
+    aboveMenu = document.getElementById('menu-footer') ? true : false;
   });
 
   const clearVocalMessages = async () => {

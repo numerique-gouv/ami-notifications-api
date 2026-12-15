@@ -68,38 +68,20 @@ export const getTimestamp = (date: Date | null) => {
   }
 };
 
-const getScrollableParent = (node: HTMLElement): HTMLElement | null => {
-  let parent = node.parentElement;
-  while (parent) {
-    const { overflow, overflowY } = getComputedStyle(parent);
-    const isScrollable =
-      overflow === 'auto' ||
-      overflow === 'scroll' ||
-      overflowY === 'auto' ||
-      overflowY === 'scroll';
-    const hasOverflow = parent.scrollHeight > parent.clientHeight;
-    if (isScrollable && hasOverflow) {
-      return parent;
-    }
-    parent = parent.parentElement;
+const isDatetimeString = (value: Date | string) => {
+  if (typeof value !== 'string') {
+    return false;
   }
-  return null;
+  const dateStringRegex =
+    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
+  return dateStringRegex.test(value);
 };
 
-export const scrollToNode = (node: HTMLElement) => {
-  const scrollableParent = getScrollableParent(node);
-  if (!scrollableParent) {
-    return;
+export const reviver = (key: string, value: string) => {
+  if (isDatetimeString(value)) {
+    return new Date(value);
   }
-  const nodeTop = node.getBoundingClientRect().top;
-  const parentTop = scrollableParent.getBoundingClientRect().top;
-  const scrollTop = scrollableParent.scrollTop + nodeTop - parentTop - 5;
-  scrollableParent.scrollTo({ top: scrollTop, behavior: 'smooth' });
-};
-
-export const scrollToInput = (event: FocusEvent & { currentTarget: HTMLElement }) => {
-  const input = event.currentTarget || event.target;
-  scrollToNode(input);
+  return value;
 };
 
 export const uniqueId = (): string => {
@@ -115,4 +97,36 @@ export const slugify = (str: string): string => {
     .replace(/[\u0300-\u036f]/g, '') // remove all the accents, which happen to be all in the \u03xx UNICODE block.
     .toLowerCase() // convert to lowercase
     .replace(/[^a-z0-9 -]/g, ''); // remove non-alphanumeric characters
+};
+
+export const scrollToTarget = (event: FocusEvent & { currentTarget: HTMLElement }) => {
+  const input = event.currentTarget || event.target;
+  if (input) {
+    setTimeout(() => {
+      const fixedHeaderHeightInPixels = 64;
+      const focusOutlineThicknessInPixels = 6;
+      const inputTop = input.getBoundingClientRect().top;
+      const top =
+        inputTop +
+        window.scrollY -
+        fixedHeaderHeightInPixels -
+        focusOutlineThicknessInPixels;
+      window.scrollTo({
+        top,
+        behavior: 'smooth',
+      });
+    }, 500);
+  }
+};
+
+export const updateViewportHeight = () => {
+  document.documentElement.style.setProperty(
+    '--app-vheight',
+    `${window.innerHeight}px`
+  );
+};
+
+export const calcViewHeight = () => {
+  window.addEventListener('resize', updateViewportHeight);
+  updateViewportHeight();
 };
