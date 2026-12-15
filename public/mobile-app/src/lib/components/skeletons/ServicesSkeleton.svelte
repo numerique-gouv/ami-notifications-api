@@ -9,9 +9,8 @@
         <button
           type="button"
           id="skeleton-tab-6497"
-          class="skeleton-tabs__tab fr-m-0 fr-text--sm fr-text--regular"
+          class="skeleton-tabs__tab fr-m-0 fr-text--sm fr-text--regular selected-tab"
           tabindex="0"
-          aria-selected="true"
         >
           Démarches et outils
         </button>
@@ -22,7 +21,6 @@
           id="skeleton-tab-6496"
           class="skeleton-tabs__tab fr-m-0 fr-text--sm fr-text--regular"
           tabindex="-1"
-          aria-selected="false"
         >
           Trouver de l’aide
         </button>
@@ -67,7 +65,8 @@
       padding: 1rem 0.5rem;
       justify-content: center;
 
-      &[aria-selected="true"]:not(:disabled) {
+      background: var(--background-default-grey);
+      &.selected-tab:not(:disabled) {
         background-image: linear-gradient(
           0deg,
           var(--border-active-blue-france),
@@ -82,13 +81,10 @@
           0 0,
           0 0;
       }
-
-      &:not([aria-selected="true"]) {
-        background: var(--background-default-grey);
-      }
     }
 
     .service-line {
+      margin: 0 1rem;
       padding: 1.5rem 0;
       border-bottom: 1px solid #dddddd;
     }
