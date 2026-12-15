@@ -26,7 +26,6 @@
         url: section.url,
         title: section.title,
         tag: `${checkedItems.length}/${items.length}`,
-        iconClass: 'fr-icon-calendar-check-line',
         id: `checklist-section-${section.id}`,
       });
     });
@@ -39,9 +38,10 @@
 
 <div class="fr-container checklist-page">
   {#if checklist}
-    <NavWithBackButton title={checklist.title} {backUrl} />
+    <NavWithBackButton title="" {backUrl} />
 
-    <div class="fr-pt-14w">
+    <div class="fr-pt-8w">
+      <h1 class="fr-h3">{checklist.title}</h1>
       <p>{checklist.description}</p>
       <SideMenu sideMenus={tabSections} />
     </div>

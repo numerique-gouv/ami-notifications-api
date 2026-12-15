@@ -165,16 +165,18 @@
       >
         <h2 class="fr-h5 fr-mb-2w fr-pt-1w">SOS, j’ai un problème !</h2>
         {#if services && services.sos.length}
-          {#each services.sos as sos}
-            <button
-              type="button"
-              class="fr-tag fr-mb-2w fr-mr-1w {sos.icon} {sos.icon ? 'fr-tag--icon-left': ''}"
-              data-testid="service-{sos.id}"
-              onclick={()=> goToService(sos)}
-            >
-              {sos.title}
-            </button>
-          {/each}
+          <div class="am-container-sos">
+            {#each services.sos as sos}
+              <button
+                type="button"
+                class="fr-tag fr-mb-2w fr-mr-1w {sos.icon} {sos.icon ? 'fr-tag--icon-left': ''}"
+                data-testid="service-{sos.id}"
+                onclick={()=> goToService(sos)}
+              >
+                {sos.title}
+              </button>
+            {/each}
+          </div>
         {/if}
         {#if PUBLIC_SP_ORIENTEUR_URL}
           <p class="fr-mb-4w">
@@ -277,6 +279,12 @@
       }
       .fr-tabs__panel {
         transition: none;
+      }
+    }
+
+    .am-container-sos {
+      .fr-tag {
+        text-align: left;
       }
     }
 

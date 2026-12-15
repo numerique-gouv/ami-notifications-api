@@ -36,9 +36,10 @@
   <title>Préférences - Consentement données personnelles</title>
 </svelte:head>
 
-<NavWithBackButton title="Consentement données personnelles" {backUrl} />
+<NavWithBackButton title="" {backUrl} />
 
-<div class="fr-container consents-content-container fr-pt-14w">
+<div class="fr-container consents-content-container fr-pt-8w">
+  <h1 class="fr-h3">Consentement données personnelles</h1>
   <Toggle
     id="personal-data-consent-toggle"
     label="J’accepte que AMI <strong>utilise mes données administratives</strong> pour préremplir mes demandes et personnaliser mon profil"

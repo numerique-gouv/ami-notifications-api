@@ -35,7 +35,9 @@ describe('/+page.svelte', () => {
 
     // Then
     await waitFor(() => {
-      expect(document.querySelector('.title')).toHaveTextContent('section title');
+      expect(document.querySelector('.checklist-title')).toHaveTextContent(
+        'section title'
+      );
     });
 
     expect(document.querySelectorAll('li').length).toEqual(3);
@@ -62,7 +64,9 @@ describe('/+page.svelte', () => {
     // When
     render(Page, { props: { params: params } });
     await waitFor(() => {
-      expect(document.querySelector('.title')).toHaveTextContent('section title');
+      expect(document.querySelector('.checklist-title')).toHaveTextContent(
+        'section title'
+      );
     });
 
     const checkbox = screen.getByTestId(`checkbox-${item.id}`);
@@ -104,7 +108,9 @@ describe('/+page.svelte', () => {
     // When
     render(Page, { props: { params: params } });
     await waitFor(() => {
-      expect(document.querySelector('.title')).toHaveTextContent('section title');
+      expect(document.querySelector('.checklist-title')).toHaveTextContent(
+        'section title'
+      );
     });
 
     const linkButton = screen.getByTestId(`item-button-page-link-${item.id}`);
@@ -144,7 +150,9 @@ describe('/+page.svelte', () => {
     // When
     render(Page, { props: { params: params } });
     await waitFor(() => {
-      expect(document.querySelector('.title')).toHaveTextContent('section title');
+      expect(document.querySelector('.checklist-title')).toHaveTextContent(
+        'section title'
+      );
     });
 
     const linkButton = screen.getByTestId(`item-button-direct-link-${item.id}`);
@@ -184,7 +192,9 @@ describe('/+page.svelte', () => {
 
     // Then
     await waitFor(() => {
-      expect(document.querySelector('.title')).toHaveTextContent('section title');
+      expect(document.querySelector('.checklist-title')).toHaveTextContent(
+        'section title'
+      );
     });
 
     expect(document.querySelectorAll('li').length).toEqual(5);

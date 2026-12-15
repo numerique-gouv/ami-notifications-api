@@ -81,13 +81,14 @@
 <PageWrapper>
   {#snippet header()}
     {#if service}
-      <NavWithBackButton title={service.title} {backUrl} />
+      <NavWithBackButton title="" {backUrl} />
     {/if}
   {/snippet}
 
   {#snippet content()}
     {#if service}
-      <div class="service fr-pt-6w">
+      <h1 class="fr-h3">{service.title}</h1>
+      <div class="service">
         <div class="service-content">
           {@html renderMarkdown(service.formatDescription(date))}
         </div>
