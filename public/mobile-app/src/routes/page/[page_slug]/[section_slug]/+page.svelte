@@ -31,8 +31,11 @@
 
 <div class="fr-container content-page">
   {#if section}
-    <NavWithBackButton title={section.title} {backUrl} />
+    <NavWithBackButton title="" {backUrl} />
 
-    <div class="fr-pt-14w">{@html renderPageMarkdown(section.text)}</div>
+    <div class="fr-pt-8w">
+      <h1 class="fr-h3">{section.title}</h1>
+      {@html renderPageMarkdown(section.text)}
+    </div>
   {/if}
 </div>

@@ -47,18 +47,21 @@
 
 <div class="fr-container checklist-section-page">
   {#if checklist && section}
-    <NavWithBackButton title={section.title} {backUrl} />
+    <NavWithBackButton title="" {backUrl} />
 
-    <div class="checklist-page-wrapper fr-pt-14w">
+    <div class="checklist-page-wrapper fr-pt-8w">
+      <h1 class="fr-h3 checklist-title">{section.title}</h1>
       <fieldset
         class="fr-fieldset fr"
         id="checkboxes-small"
         aria-labelledby="checkboxes-small-legend checkboxes-small-messages"
       >
         <legend
-          class="fr-fieldset__legend--regular fr-fieldset__legend"
+          class="fr-fieldset__legend--regular fr-fieldset__legend fr-sr-only"
           id="checkboxes-small-legend"
-        ></legend>
+        >
+          La liste sur {section.title}
+        </legend>
         <ul class="fr-raw-list fr-px-1w">
           {#each checklist.getItemsForSection(section.id) as item, index}
             {#if changedIntertitle(item)}

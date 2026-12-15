@@ -35,9 +35,10 @@
 
 <div class="fr-container content-page">
   {#if page}
-    <NavWithBackButton title={page.title} {backUrl} />
+    <NavWithBackButton title="" {backUrl} />
 
-    <div class="fr-pt-14w">
+    <div class="fr-pt-8w">
+      <h1 class="fr-h3">{page.title}</h1>
       <SideMenu sideMenus={tabSections} />
     </div>
   {/if}

@@ -43,11 +43,11 @@
                     {/if}
                   </span>
                   {#if item.tag}
-                    <p
+                    <span
                       class="fr-tag fr-tag--sm fr-background-action-low--blue-france am-text--smbold"
                     >
                       {item.tag}
-                    </p>
+                    </span>
                   {/if}
                   <span
                     aria-hidden="true"
