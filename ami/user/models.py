@@ -32,9 +32,6 @@ class Consent(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
-    # to delete from DB in a future release
-    # partner_slug = models.CharField(max_length=100, db_column="partner_id", null=True)
-
     class Meta:
         db_table = "consent"
         unique_together = [("user", "partner")]
