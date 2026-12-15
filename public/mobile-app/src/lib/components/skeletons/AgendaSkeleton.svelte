@@ -101,9 +101,6 @@
         background: #f5f5fe;
         margin-bottom: 0.5rem;
         height: 1.2rem;
-        &.short {
-          width: 70%;
-        }
       }
     }
   }
