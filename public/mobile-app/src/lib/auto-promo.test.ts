@@ -125,7 +125,7 @@ describe('/auto-promo.ts', () => {
             'otv',
             'Opération Tranquillité Vacances',
             'Protégez votre domicile pendant votre absence',
-            '/#/procedure?date=2026-01-17',
+            '/#/services/service/psl/OperationTranquilliteVacances?date=2026-01-17',
             'luggage.svg',
             null
           )
@@ -190,7 +190,7 @@ describe('/auto-promo.ts', () => {
             'otv',
             'Opération Tranquillité Vacances',
             'Protégez votre domicile pendant votre absence',
-            '/#/procedure?date=2026-01-17',
+            '/#/services/service/psl/OperationTranquilliteVacances?date=2026-01-17',
             'luggage.svg',
             null
           )

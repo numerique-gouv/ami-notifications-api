@@ -116,7 +116,7 @@ export class AutoPromo {
       'otv',
       'Opération Tranquillité Vacances',
       'Protégez votre domicile pendant votre absence',
-      `/#/procedure?date=${dateToISO(startDate)}`,
+      `/#/services/service/psl/OperationTranquilliteVacances?date=${dateToISO(startDate)}`,
       'luggage.svg',
       null
     );

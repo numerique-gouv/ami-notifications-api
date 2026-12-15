@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { PUBLIC_FEATURE_FLAG_SERVICES_ENABLED } from '$env/static/public';
   import { AMIGoto } from '$lib/ami-navigation';
   import Icon from '$lib/components/Icon.svelte';
   import BottomModal from '$lib/components/modal/BottomModal.svelte';
@@ -14,7 +13,6 @@
     followup: currentItem === 'followup',
     more: currentItem === 'more',
   });
-  const services_enabled = PUBLIC_FEATURE_FLAG_SERVICES_ENABLED === 'true';
 
   const menuItems = $derived([
     {
@@ -40,7 +38,7 @@
         ? 'fr-icon-layout-grid-fill'
         : 'fr-icon-layout-grid-line',
       isSelected: current.services,
-      isEnabled: services_enabled,
+      isEnabled: true,
     },
     {
       url: '/#/followup',
