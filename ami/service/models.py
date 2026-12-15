@@ -43,11 +43,6 @@ class Service(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
-    # to delete from DB in a future release
-    # partner_slug = models.CharField(
-    #     choices=[(p.id, p.name) for p in partners.values()], db_column="partner_id", null=True
-    # )
-
     class Meta:
         unique_together = [("kind", "partner", "item_type")]
 

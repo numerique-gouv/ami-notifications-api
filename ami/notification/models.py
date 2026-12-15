@@ -65,10 +65,6 @@ class Notification(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
-    # to delete from DB in a future release
-    # partner_slug = models.CharField(db_column="partner_id", null=True)
-    # item_parent_partner_slug = models.CharField(blank=True, null=True, db_column="item_parent_partner_id")
-
     class Meta:
         db_table = "notification"
 
