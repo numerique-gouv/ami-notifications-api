@@ -76,6 +76,15 @@
 <style>
   .skeleton {
     --border-default-grey: #e5e5e5;
+    .agenda--events--month,
+    .agenda--events--header {
+      position: sticky;
+      top: 0;
+      padding: 0.25rem 1rem;
+      margin: 0.25rem -1rem 0;
+      background-color: var(--background-default-grey);
+      z-index: 10;
+    }
     .agenda--item {
       display: flex;
       position: relative;
