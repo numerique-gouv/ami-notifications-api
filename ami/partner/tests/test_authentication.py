@@ -1,4 +1,6 @@
 import pytest
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from rest_framework.test import APIRequestFactory
 
 from ami.partner.auth import AuthenticationFailed, PartnerBasicAuthentication
@@ -6,7 +8,7 @@ from ami.partner.models import Partner
 
 
 @pytest.mark.django_db
-def test_partner_authentication_success(settings, caplog):
+def test_partner_authentication_success(settings, caplog, nocache):
     caplog.set_level("ERROR")
 
     partner = Partner.objects.create(
@@ -20,7 +22,7 @@ def test_partner_authentication_success(settings, caplog):
 
 
 @pytest.mark.django_db
-def test_partner_authentication_unknown_partner(settings, caplog):
+def test_partner_authentication_unknown_partner(settings, caplog, nocache):
     caplog.set_level("ERROR")
 
     request = APIRequestFactory().get("/")
@@ -30,7 +32,7 @@ def test_partner_authentication_unknown_partner(settings, caplog):
 
 
 @pytest.mark.django_db
-def test_partner_authentication_no_identifier(settings, caplog):
+def test_partner_authentication_no_identifier(settings, caplog, nocache):
     caplog.set_level("ERROR")
 
     Partner.objects.create(
@@ -43,7 +45,7 @@ def test_partner_authentication_no_identifier(settings, caplog):
 
 
 @pytest.mark.django_db
-def test_partner_authentication_unconfigured_password(settings, caplog):
+def test_partner_authentication_unconfigured_password(settings, caplog, nocache):
     caplog.set_level("ERROR")
 
     Partner.objects.create(
@@ -56,7 +58,7 @@ def test_partner_authentication_unconfigured_password(settings, caplog):
 
 
 @pytest.mark.django_db
-def test_partner_authentication_wrong_password(settings, caplog):
+def test_partner_authentication_wrong_password(settings, caplog, nocache):
     caplog.set_level("ERROR")
 
     Partner.objects.create(
@@ -70,7 +72,7 @@ def test_partner_authentication_wrong_password(settings, caplog):
 
 
 @pytest.mark.django_db
-def test_partner_authentication_ip_allow_list(settings, caplog):
+def test_partner_authentication_ip_allow_list(settings, caplog, nocache):
     caplog.set_level("ERROR")
 
     partner = Partner.objects.create(
@@ -94,7 +96,7 @@ def test_partner_authentication_ip_allow_list(settings, caplog):
 
 
 @pytest.mark.django_db
-def test_partner_authentication_ip_allow_list_custom_header(settings, caplog):
+def test_partner_authentication_ip_allow_list_custom_header(settings, caplog, nocache):
     caplog.set_level("ERROR")
 
     partner = Partner.objects.create(
@@ -132,3 +134,35 @@ def test_partner_authentication_with_slug(settings):
     settings.FEATURE_FLAG_PARTNER_SLUG_AUTH = True
     PartnerBasicAuthentication().authenticate_credentials("test", "test", request)
     assert getattr(request, "ami_partner") == partner
+
+
+@pytest.mark.django_db
+def test_partner_authentication_cache(settings, caplog):
+    caplog.set_level("ERROR")
+
+    partner = Partner.objects.create(
+        slug="test", authentication_identifier="test", name="Partner", consent_is_enabled=True
+    )
+    settings.PARTNERS_SECRETS = {"test": "test"}
+    with CaptureQueriesContext(connection) as ctx:
+        request = APIRequestFactory().get("/")
+        PartnerBasicAuthentication().authenticate_credentials("test", "test", request)
+        assert getattr(request, "ami_partner") == partner
+        query_count = len(ctx.captured_queries)
+
+        request = APIRequestFactory().get("/")
+        PartnerBasicAuthentication().authenticate_credentials("test", "test", request)
+        assert len(ctx.captured_queries) == query_count * 2
+
+    settings.FEATURE_FLAG_PARTNER_CACHE_AUTH = True
+    with CaptureQueriesContext(connection) as ctx:
+        request = APIRequestFactory().get("/")
+        PartnerBasicAuthentication().authenticate_credentials("test", "test", request)
+        assert len(ctx.captured_queries) == query_count
+
+        request = APIRequestFactory().get("/")
+        PartnerBasicAuthentication().authenticate_credentials("test", "test", request)
+        assert len(ctx.captured_queries) == query_count  # no additional request
+        assert str(getattr(request, "ami_partner").id) == str(partner.id)
+        for attr in ("slug", "consent_is_enabled"):
+            assert getattr(getattr(request, "ami_partner"), attr) == getattr(partner, attr)
