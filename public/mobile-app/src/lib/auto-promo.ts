@@ -1,3 +1,4 @@
+import { PUBLIC_FEATURE_FLAG_OTV_AUTOPROMO_ENABLED } from '$env/static/public';
 import type { Agenda } from '$lib/agenda';
 import type { PersonalDataConsent } from '$lib/personal-data-consent';
 import { type User, userStore } from '$lib/state/User.svelte';
@@ -103,6 +104,9 @@ export class AutoPromo {
   }
 
   private buildOTVItem(agenda: Agenda): AutoPromoItem | null {
+    if (PUBLIC_FEATURE_FLAG_OTV_AUTOPROMO_ENABLED !== 'true') {
+      return null;
+    }
     const holiday = agenda.holidayForOTV;
     if (!holiday) {
       return null;

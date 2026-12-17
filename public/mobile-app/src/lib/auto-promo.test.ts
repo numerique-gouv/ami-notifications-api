@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import '@testing-library/jest-dom/vitest';
+import * as envModule from '$env/static/public';
 import { Agenda } from '$lib/agenda';
 import type { APIAgendaItem } from '$lib/api-agenda';
 import { AutoPromo, AutoPromoItem } from '$lib/auto-promo';
@@ -10,6 +11,14 @@ import { mockAddress, mockUserInfo } from '$tests/utils';
 
 describe('/auto-promo.ts', () => {
   beforeEach(async () => {
+    vi.mock('$env/static/public', async (importOriginal) => {
+      const original = (await importOriginal()) as Record<string, unknown>;
+      return Promise.resolve({
+        ...original,
+        PUBLIC_FEATURE_FLAG_OTV_AUTOPROMO_ENABLED: 'true',
+      });
+    });
+    vi.mocked(envModule).PUBLIC_FEATURE_FLAG_OTV_AUTOPROMO_ENABLED = 'true';
     await userStore.login(mockUserInfo);
   });
 
@@ -133,6 +142,49 @@ describe('/auto-promo.ts', () => {
       ).toBe(true);
     });
 
+    test('user has no address (empty) and a school holiday eligible for an otv - otv disabled', async () => {
+      // Given
+      vi.mocked(envModule).PUBLIC_FEATURE_FLAG_OTV_AUTOPROMO_ENABLED = 'false';
+      const agenda = new Agenda();
+      vi.spyOn(agenda, 'holidayForOTV', 'get').mockReturnValue({
+        kinds: ['school-holiday'],
+        title: 'Holiday',
+        description: '',
+        date: null,
+        start_date: new Date('2026-02-06T23:00:00Z'),
+        end_date: new Date('2026-02-22T23:00:00Z'),
+        zones: ['Zone A'],
+        emoji: 'foo',
+      } as APIAgendaItem);
+
+      const apiPersonalDataConsent = {
+        consent_datetime: new Date('2026-02-21T15:50:00Z'),
+      };
+      const personalDataConsent = new PersonalDataConsent(apiPersonalDataConsent);
+      vi.spyOn(
+        personalDataConsentMethods,
+        'buildPersonalDataConsent'
+      ).mockResolvedValue(personalDataConsent);
+
+      // When
+      const autoPromo = new AutoPromo(agenda, personalDataConsent);
+
+      // Then
+      expect(autoPromo.items.length).equal(1);
+      expect(
+        autoPromo.items[0].equals(
+          new AutoPromoItem(
+            'address',
+            'Renseignez votre adresse',
+            'Gagnez du temps en la renseignant une seule fois',
+            '/#/profile/addresses/edit-address',
+            'house.svg',
+            null
+          )
+        )
+      ).toBe(true);
+    });
+
     test('user has address and no school holiday eligible for an otv', async () => {
       // Given
       userStore.connected?.setAddress(mockAddress);
@@ -196,6 +248,38 @@ describe('/auto-promo.ts', () => {
           )
         )
       ).toBe(true);
+    });
+
+    test('user has address and a school holiday eligible for an otv - otv disabled', async () => {
+      // Given
+      vi.mocked(envModule).PUBLIC_FEATURE_FLAG_OTV_AUTOPROMO_ENABLED = 'false';
+      userStore.connected?.setAddress(mockAddress);
+      const agenda = new Agenda();
+      vi.spyOn(agenda, 'holidayForOTV', 'get').mockReturnValue({
+        kinds: ['school-holiday'],
+        title: 'Holiday',
+        description: '',
+        date: null,
+        start_date: new Date('2026-02-06T23:00:00Z'),
+        end_date: new Date('2026-02-22T23:00:00Z'),
+        zones: ['Zone A'],
+        emoji: 'foo',
+      } as APIAgendaItem);
+
+      const apiPersonalDataConsent = {
+        consent_datetime: new Date('2026-02-21T15:50:00Z'),
+      };
+      const personalDataConsent = new PersonalDataConsent(apiPersonalDataConsent);
+      vi.spyOn(
+        personalDataConsentMethods,
+        'buildPersonalDataConsent'
+      ).mockResolvedValue(personalDataConsent);
+
+      // When
+      const autoPromo = new AutoPromo(agenda, personalDataConsent);
+
+      // Then
+      expect(autoPromo.items.length).equal(0);
     });
   });
 });
