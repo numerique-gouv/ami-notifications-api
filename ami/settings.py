@@ -265,14 +265,15 @@ def before_send(event, hint):
     return event
 
 
-sentry_sdk.init(
-    dsn=CONFIG.get("SENTRY_DSN", ""),
-    environment=CONFIG.get("SENTRY_ENV", ""),
-    event_scrubber=ami.utils.sentry.CustomEventScrubber(),
-    integrations=[DjangoIntegration()],
-    traces_sample_rate=float(CONFIG.get("SENTRY_TRACES_SAMPLE_RATE") or 1.0),
-    before_send=before_send,  # Filter the exceptions being reported to Sentry.
-)
+if CONFIG.get("SENTRY_DSN"):
+    sentry_sdk.init(
+        dsn=CONFIG.get("SENTRY_DSN", ""),
+        environment=CONFIG.get("SENTRY_ENV", ""),
+        event_scrubber=ami.utils.sentry.CustomEventScrubber(),
+        integrations=[DjangoIntegration()],
+        traces_sample_rate=float(CONFIG.get("SENTRY_TRACES_SAMPLE_RATE") or 1.0),
+        before_send=before_send,  # Filter the exceptions being reported to Sentry.
+    )
 
 WEB_APP_ACCESS_KEYS = set(
     CONFIG["WEB_APP_ACCESS_KEYS"].split(",") if CONFIG.get("WEB_APP_ACCESS_KEYS") else []
