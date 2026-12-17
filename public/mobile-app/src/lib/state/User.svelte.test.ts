@@ -173,6 +173,7 @@ describe('/lib/state/User.svelte.ts', () => {
           _zones: ['Zone A', 'Zone B', 'Zone C', 'Corse'],
           _addresses: [],
           _themes: [],
+          _universes: [],
         });
         expect(userStore.connected?.identity?.preferences instanceof Preferences).toBe(
           true
@@ -201,6 +202,7 @@ describe('/lib/state/User.svelte.ts', () => {
           _zones: ['Zone A', 'Zone B', 'Zone C', 'Corse'],
           _addresses: [],
           _themes: [],
+          _universes: [],
         });
         expect(userStore.connected?.identity?.preferences instanceof Preferences).toBe(
           true
@@ -229,6 +231,7 @@ describe('/lib/state/User.svelte.ts', () => {
           _zones: ['Réunion'],
           _addresses: [],
           _themes: [],
+          _universes: [],
         });
         expect(userStore.connected?.identity?.preferences instanceof Preferences).toBe(
           true
@@ -248,7 +251,8 @@ describe('/lib/state/User.svelte.ts', () => {
         const preferences = new Preferences(
           ['Zone C', 'Réunion'],
           [address],
-          ['school-holidays', 'other']
+          ['school-holidays', 'other'],
+          ['foobar', 'other']
         );
         const newMockUserIdentity = JSON.parse(JSON.stringify(mockUserIdentity));
         newMockUserIdentity.preferences = preferences;
@@ -712,7 +716,8 @@ describe('/lib/state/User.svelte.ts', () => {
         const preferences = new Preferences(
           ['Zone C', 'Réunion'],
           [address],
-          ['school-holidays', 'other']
+          ['school-holidays', 'other'],
+          ['foobar', 'other']
         );
 
         // When

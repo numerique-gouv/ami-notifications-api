@@ -69,6 +69,7 @@ describe('/+page.svelte', () => {
           'Vous partez en vacances ? **Securisez votre logement.**',
           'http://external-url',
           'icon',
+          [],
           true
         ),
         new ServicesItem(
@@ -80,6 +81,7 @@ describe('/+page.svelte', () => {
           'Vous partez en vacances ? **Securisez votre logement.**',
           'http://external-url',
           'icon',
+          [],
           true
         ),
         new ServicesItem(
@@ -91,6 +93,7 @@ describe('/+page.svelte', () => {
           'Vous partez en vacances ? **Securisez votre logement.**',
           'http://external-url',
           'icon',
+          [],
           true
         ),
       ],
@@ -158,6 +161,7 @@ describe('/+page.svelte', () => {
               'Vous partez en vacances ? **Securisez votre logement.**',
               'http://external-url',
               'icon',
+              [],
               false
             ),
           ],
@@ -188,7 +192,6 @@ describe('/+page.svelte', () => {
         });
 
         // Then
-        screen.debug();
         expect(screen.queryByTestId('service-button')).not.toBeVisible();
         expect(screen.queryByTestId('followup-button')).not.toBeVisible();
         expect(spyUrl).toHaveBeenCalledTimes(1);
@@ -211,6 +214,7 @@ describe('/+page.svelte', () => {
               'Vous partez en vacances ? **Securisez votre logement.**',
               'http://external-url',
               'icon',
+              [],
               true
             ),
           ],
@@ -265,6 +269,7 @@ describe('/+page.svelte', () => {
               'Vous partez en vacances ? **Securisez votre logement.**',
               'http://external-url',
               'icon',
+              [],
               true
             ),
           ],
@@ -311,6 +316,7 @@ describe('/+page.svelte', () => {
                   'Vous partez en vacances ? **Securisez votre logement.**',
                   'http://external-url',
                   'icon',
+                  [],
                   true
                 ),
               ],
@@ -365,6 +371,7 @@ describe('/+page.svelte', () => {
                   'Vous partez en vacances ? **Securisez votre logement.**',
                   'http://external-url',
                   'icon',
+                  [],
                   false
                 ),
               ],
@@ -421,6 +428,7 @@ describe('/+page.svelte', () => {
                   'Vous partez en vacances ? **Securisez votre logement.**',
                   'http://external-url',
                   'icon',
+                  [],
                   true
                 ),
               ],
@@ -482,6 +490,7 @@ describe('/+page.svelte', () => {
             'Vous partez en vacances ? **Securisez votre logement.**',
             'http://external-url',
             'icon',
+            [],
             false
           ),
         ],
@@ -534,6 +543,7 @@ describe('/+page.svelte', () => {
             'Vous partez en vacances ? **Securisez votre logement.**',
             'http://external-url',
             'icon',
+            [],
             true
           ),
         ],
@@ -588,6 +598,7 @@ describe('/+page.svelte', () => {
             'Vous partez en vacances ? **Securisez votre logement.**',
             'http://external-url',
             'icon',
+            [],
             false
           ),
         ],
@@ -640,6 +651,7 @@ describe('/+page.svelte', () => {
             'Vous partez en vacances ? **Securisez votre logement.**',
             'http://external-url',
             'icon',
+            [],
             true
           ),
         ],
