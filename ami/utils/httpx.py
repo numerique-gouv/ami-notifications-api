@@ -60,12 +60,6 @@ def httpxClient() -> Generator[AMIClient]:
         yield client
 
 
-@contextmanager
-def httpxLaxClient() -> Generator[AMIClient]:
-    with AMIClient(timeout=settings.HTTPX_TIMEOUT, verify=False) as client:
-        yield client
-
-
 @asynccontextmanager
 async def httpxAsyncClient() -> AsyncGenerator[AsyncClient]:
     async with AsyncClient(timeout=settings.HTTPX_TIMEOUT) as client:
