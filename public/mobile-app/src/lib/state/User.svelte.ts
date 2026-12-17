@@ -325,6 +325,21 @@ export class User {
   }
 
   async updateIdentity() {
+    if (!this._identity.dataDetails.address.origin) {
+      await this.setAddressFromAPIParticulier();
+    }
+    if (!this._identity.dataDetails.preferred_username.origin) {
+      this._identity.dataDetails.preferred_username.origin = 'france-connect';
+    }
+    if (!this._identity.dataDetails.email.origin) {
+      this._identity.dataDetails.email.origin = 'france-connect';
+    }
+    if (!this._identity.preferences) {
+      this.setPreferences(Preferences.getDefault(this._identity.address), true);
+    }
+  }
+
+  async updateBirthFields() {
     if (!this._identity.birthplace && this._pivot.birthplace) {
       try {
         const birthplaceResponse = await fetch(
@@ -344,18 +359,6 @@ export class User {
         const birthcountry = birthcountryJson?.data[0]?.LIBCOG;
         this._identity.birthcountry = birthcountry;
       } catch {}
-    }
-    if (!this._identity.dataDetails.address.origin) {
-      await this.setAddressFromAPIParticulier();
-    }
-    if (!this._identity.dataDetails.preferred_username.origin) {
-      this._identity.dataDetails.preferred_username.origin = 'france-connect';
-    }
-    if (!this._identity.dataDetails.email.origin) {
-      this._identity.dataDetails.email.origin = 'france-connect';
-    }
-    if (!this._identity.preferences) {
-      this.setPreferences(Preferences.getDefault(this._identity.address), true);
     }
   }
 
