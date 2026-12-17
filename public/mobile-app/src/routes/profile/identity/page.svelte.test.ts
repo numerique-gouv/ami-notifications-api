@@ -1,12 +1,13 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/svelte';
 import { describe, expect, test, vi } from 'vitest';
 import * as AMINavigationMethods from '$lib/ami-navigation';
-import { userStore } from '$lib/state/User.svelte';
+import { User, userStore } from '$lib/state/User.svelte';
 import {
   mockUserIdentity,
   mockUserIdentityWithPreferredUsername,
   mockUserInfo,
   mockUserInfoWithPreferredUsername,
+  waitAfterSkeleton,
 } from '$tests/utils';
 import Page from './+page.svelte';
 
@@ -25,6 +26,30 @@ describe('/+page.svelte', () => {
     });
   });
 
+  test('should display skeleton', async () => {
+    // Given
+    await userStore.login(mockUserInfo);
+
+    // When
+    render(Page);
+
+    // Then
+    expect(document.querySelector('.skeleton')).not.toBeNull();
+  });
+
+  test('should call updateBirthFields method', async () => {
+    // Given
+    await userStore.login(mockUserInfo);
+    const spy = vi.spyOn(User.prototype, 'updateBirthFields').mockResolvedValue();
+
+    // When
+    render(Page);
+    await waitAfterSkeleton();
+
+    // Then
+    expect(spy).toHaveBeenCalled();
+  });
+
   test('profile page displays the proper user info', async () => {
     // Given
     const newMockUserIdentity = JSON.parse(JSON.stringify(mockUserIdentity));
@@ -34,6 +59,7 @@ describe('/+page.svelte', () => {
 
     // When
     render(Page);
+    await waitAfterSkeleton();
 
     // Then
     await waitFor(() => {
@@ -57,6 +83,7 @@ describe('/+page.svelte', () => {
 
     // When
     render(Page);
+    await waitAfterSkeleton();
 
     // Then
     await waitFor(() => {
@@ -77,6 +104,7 @@ describe('/+page.svelte', () => {
       .spyOn(AMINavigationMethods, 'AMIGoto')
       .mockImplementation(() => Promise.resolve());
     render(Page);
+    await waitAfterSkeleton();
 
     // When
     const button = screen.getByTestId('preferred-username-button');
