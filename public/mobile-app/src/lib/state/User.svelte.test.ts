@@ -127,38 +127,6 @@ describe('/lib/state/User.svelte.ts', () => {
         // Cleanup
         spySetAddressFromAPIParticulier.mockRestore();
       });
-      test('should not query the geo API to update the identity if it was loaded from localStorage', async () => {
-        // Given
-        localStorage.setItem('user_identity', JSON.stringify(mockUserIdentity));
-
-        // When
-        await userStore.login(mockUserInfo);
-
-        // Then
-        // @ts-expect-error
-        expect(globalThis.fetchSpy).not.toHaveBeenCalled();
-      });
-      test("should query the geo API to update the identity if it didn't have the birthplace and birthcountry", async () => {
-        // Given
-        localStorage.removeItem('user_identity');
-
-        // When
-        await userStore.login(mockUserInfo);
-
-        // Then
-        // @ts-expect-error
-        expect(globalThis.fetchSpy).toHaveBeenCalledTimes(2);
-        // @ts-expect-error
-        expect(globalThis.fetchSpy).toHaveBeenNthCalledWith(
-          1,
-          'https://geo.api.gouv.fr/communes/75100?fields=nom&format=json'
-        );
-        // @ts-expect-error
-        expect(globalThis.fetchSpy).toHaveBeenNthCalledWith(
-          2,
-          'https://tabular-api.data.gouv.fr/api/resources/3580bf65-1d11-4574-a2ca-903d64ad41bd/data/?page=1&page_size=20&COG__exact=99100'
-        );
-      });
       test('should reconstruct a user identity from localstorage - without preferences and without address', async () => {
         // Given
         const newMockUserIdentity = JSON.parse(JSON.stringify(mockUserIdentity));
@@ -739,6 +707,43 @@ describe('/lib/state/User.svelte.ts', () => {
 
         // Then
         expect(formattedBirthdate).toEqual('24/08/1962');
+      });
+    });
+
+    describe('updateBirthFields', () => {
+      test('should not query the geo API to update the identity if it was loaded from localStorage', async () => {
+        // Given
+        localStorage.setItem('user_identity', JSON.stringify(mockUserIdentity));
+        await userStore.login(mockUserInfo);
+
+        // When
+        await userStore.connected?.updateBirthFields();
+
+        // Then
+        // @ts-expect-error
+        expect(globalThis.fetchSpy).not.toHaveBeenCalled();
+      });
+      test("should query the geo API to update the identity if it didn't have the birthplace and birthcountry", async () => {
+        // Given
+        localStorage.removeItem('user_identity');
+        await userStore.login(mockUserInfo);
+
+        // When
+        await userStore.connected?.updateBirthFields();
+
+        // Then
+        // @ts-expect-error
+        expect(globalThis.fetchSpy).toHaveBeenCalledTimes(2);
+        // @ts-expect-error
+        expect(globalThis.fetchSpy).toHaveBeenNthCalledWith(
+          1,
+          'https://geo.api.gouv.fr/communes/75100?fields=nom&format=json'
+        );
+        // @ts-expect-error
+        expect(globalThis.fetchSpy).toHaveBeenNthCalledWith(
+          2,
+          'https://tabular-api.data.gouv.fr/api/resources/3580bf65-1d11-4574-a2ca-903d64ad41bd/data/?page=1&page_size=20&COG__exact=99100'
+        );
       });
     });
 
