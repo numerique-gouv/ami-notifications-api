@@ -26,6 +26,7 @@ def test_login_callback_address(
 
     monkeypatch.setattr("jwt.decode", fake_jwt_decode)
     settings.FC_AMI_CLIENT_SECRET = "fake-client-secret"
+    settings.FEATURE_FLAG_REQUEST_ADDRESS_ON_LOGIN = True
 
     NONCE = decoded_id_token["nonce"]
     nonce = Nonce.objects.create(nonce=NONCE)
@@ -125,6 +126,7 @@ def test_login_callback_address_no_data(
 
     monkeypatch.setattr("jwt.decode", fake_jwt_decode)
     settings.FC_AMI_CLIENT_SECRET = "fake-client-secret"
+    settings.FEATURE_FLAG_REQUEST_ADDRESS_ON_LOGIN = True
 
     NONCE = decoded_id_token["nonce"]
     nonce = Nonce.objects.create(nonce=NONCE)
