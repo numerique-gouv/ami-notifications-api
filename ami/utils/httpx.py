@@ -2,6 +2,7 @@ import hashlib
 from collections.abc import AsyncGenerator, Generator
 from contextlib import asynccontextmanager, contextmanager
 
+from django.conf import settings
 from django.core.cache import cache
 from django.utils.encoding import smart_bytes
 from httpx import (  # noqa
@@ -55,17 +56,17 @@ class AMIClient(Client):
 
 @contextmanager
 def httpxClient() -> Generator[AMIClient]:
-    with AMIClient(timeout=60) as client:
+    with AMIClient(timeout=settings.HTTPX_TIMEOUT) as client:
         yield client
 
 
 @contextmanager
 def httpxLaxClient() -> Generator[AMIClient]:
-    with AMIClient(timeout=60, verify=False) as client:
+    with AMIClient(timeout=settings.HTTPX_TIMEOUT, verify=False) as client:
         yield client
 
 
 @asynccontextmanager
 async def httpxAsyncClient() -> AsyncGenerator[AsyncClient]:
-    async with AsyncClient(timeout=60) as client:
+    async with AsyncClient(timeout=settings.HTTPX_TIMEOUT) as client:
         yield client
