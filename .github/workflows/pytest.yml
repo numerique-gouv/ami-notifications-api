@@ -65,13 +65,13 @@ jobs:
 
       - name: Create .env file
         run: |
-          echo "AUTH_COOKIE_JWT_SECRET=\"secret\"" >> .env.local
           echo "PARTNERS_PSL_SECRET=\"secret\"" >> .env.local
           echo "PARTNERS_DINUM_DN_SECRET=\"secret\"" >> .env.local
           echo "PARTNERS_DINUM_AMI_SECRET=\"secret\"" >> .env.local
 
       - name: Run tests
         env:
+          AUTH_COOKIE_JWT_SECRET: secret
           DJANGO_SECRET_KEY: test-secret-key-ci
           FI_HASH_SALT: fi-insecure-salt
           FC_AMI_CLIENT_ID: fake-fc-ami-client-id
