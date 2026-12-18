@@ -64,10 +64,6 @@
     AMIGoto('/');
   };
 
-  const closeModal = () => {
-    back();
-  };
-
   const bypassPasskey = async () => {
     userStore.unsetHasWorkingPasskey();
     AMIGoto('/#/relogin');
@@ -75,7 +71,7 @@
 
   onMount(() => {
     const modal = document.getElementById('passkey-authentication-modal');
-    modal?.addEventListener('dsfr.conceal', closeModal);
+    modal?.addEventListener('dsfr.conceal', bypassPasskey);
   });
 
   afterNavigate(({ type }) => {
