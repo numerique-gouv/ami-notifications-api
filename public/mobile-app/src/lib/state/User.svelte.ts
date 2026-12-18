@@ -185,7 +185,10 @@ export class User {
       email: this._identity.dataDetails.email || {},
     };
     if (this._identity.preferences) {
-      this._identity.preferences = Preferences.fromJSON(this._identity.preferences);
+      this._identity.preferences = Preferences.fromJSON(
+        this._identity.preferences,
+        this._identity.address
+      );
     }
   }
 

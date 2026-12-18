@@ -5,6 +5,7 @@ import * as addressesFromBANMethods from '$lib/addressesFromBAN';
 import { AddressFromBAN } from '$lib/addressesFromBAN';
 import * as authHelpers from '$lib/auth';
 import * as franceConnectHelpers from '$lib/france-connect';
+import { Mairie } from '$lib/mairie';
 import * as notificationsMethods from '$lib/notifications';
 import { Preferences } from '$lib/state/preferences';
 import { User, userStore } from '$lib/state/User.svelte';
@@ -141,6 +142,7 @@ describe('/lib/state/User.svelte.ts', () => {
           _zones: ['Zone A', 'Zone B', 'Zone C', 'Corse'],
           _addresses: [],
           _themes: [],
+          _mairies: [],
         });
         expect(userStore.connected?.identity?.preferences instanceof Preferences).toBe(
           true
@@ -169,6 +171,7 @@ describe('/lib/state/User.svelte.ts', () => {
           _zones: ['Zone A', 'Zone B', 'Zone C', 'Corse'],
           _addresses: [],
           _themes: [],
+          _mairies: [new Mairie(address, 'user_address')],
         });
         expect(userStore.connected?.identity?.preferences instanceof Preferences).toBe(
           true
@@ -197,6 +200,7 @@ describe('/lib/state/User.svelte.ts', () => {
           _zones: ['Réunion'],
           _addresses: [],
           _themes: [],
+          _mairies: [new Mairie(address, 'user_address')],
         });
         expect(userStore.connected?.identity?.preferences instanceof Preferences).toBe(
           true
@@ -216,7 +220,8 @@ describe('/lib/state/User.svelte.ts', () => {
         const preferences = new Preferences(
           ['Zone C', 'Réunion'],
           [address],
-          ['school-holidays', 'other']
+          ['school-holidays', 'other'],
+          [new Mairie(address, 'user_address')]
         );
         const newMockUserIdentity = JSON.parse(JSON.stringify(mockUserIdentity));
         newMockUserIdentity.preferences = preferences;
@@ -232,6 +237,13 @@ describe('/lib/state/User.svelte.ts', () => {
         );
         expect(
           userStore.connected?.identity?.preferences.addresses[0] instanceof Address
+        ).toBe(true);
+        expect(
+          userStore.connected?.identity?.preferences.mairies[0] instanceof Mairie
+        ).toBe(true);
+        expect(
+          userStore.connected?.identity?.preferences.mairies[0].address instanceof
+            Address
         ).toBe(true);
       });
     });
