@@ -210,7 +210,7 @@ def partner_psl():
 
 @pytest.fixture
 def partner_auth(partner, settings) -> dict[str, str]:
-    secret = settings.PARTNERS_SECRETS[partner.slug]
+    secret = settings.PARTNERS_SECRETS[partner.slug] = "secret"
     b64 = base64.b64encode(f"{partner.slug}:{secret}".encode()).decode()
     return {"authorization": f"Basic {b64}"}
 
