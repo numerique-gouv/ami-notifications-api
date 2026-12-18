@@ -1,0 +1,37 @@
+{% extends "agent_admin/base.html" %}
+{% load static dsfr_tags %}
+
+{% block content %}
+  <h1>Gestion des univers</h1>
+
+  <div class="fr-table fr-table--multiline">
+    <div class="fr-table__wrapper">
+      <div class="fr-table__container">
+        <div class="fr-table__content">
+          <table>
+            <tbody>
+              {% for universe in object_list %}
+                <tr>
+                  <td>
+                    <svg class="fr-artwork" aria-hidden="true" viewBox="0 0 80 80" width="80px" height="80px">
+                      <use class="fr-artwork-decorative" href="{% static 'dsfr/dist/artwork/pictograms/' %}{{ universe.pictogram }}.svg#artwork-decorative"></use>
+                      <use class="fr-artwork-minor" href="{% static 'dsfr/dist/artwork/pictograms/' %}{{ universe.pictogram }}.svg#artwork-minor"></use>
+                      <use class="fr-artwork-major" href="{% static 'dsfr/dist/artwork/pictograms/' %}{{ universe.pictogram }}.svg#artwork-major"></use>
+                    </svg>
+                  </td>
+                  <td>
+                    {{ universe.title }}
+                  </td>
+                  <td>
+                    <a href="{% url 'agent-admin:manage:detail-universe' universe.id %}" class="fr-link"><span class="fr-text--xs">détail</span></a>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% dsfr_button_group btn_group %}
+{% endblock %}
