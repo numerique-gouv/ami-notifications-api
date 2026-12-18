@@ -98,7 +98,5 @@ jobs:
       - name: Run tests
         working-directory: ./public/mobile-app
         env:
-          AUTH_COOKIE_JWT_SECRET: secret
-          PARTNERS_PSL_SECRET: secret
           PUBLIC_WEBSITE_PUBLIC: true
         run: npm test
