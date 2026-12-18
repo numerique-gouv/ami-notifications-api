@@ -3,6 +3,7 @@ import '@testing-library/jest-dom/vitest';
 import { Address } from '$lib/address';
 import { Item as AgendaItem } from '$lib/agenda';
 import type { APIAgendaItem } from '$lib/api-agenda';
+import { Mairie } from '$lib/mairie';
 import * as matomoMethods from '$lib/matomo';
 import { Preferences } from '$lib/state/preferences';
 import { parseISODate } from '$lib/utils';
@@ -15,15 +16,39 @@ describe('/preferences.ts', () => {
         const preferences_data = { _zones: [], _addresses: [], _themes: [] };
 
         // When
-        const preferences = Preferences.fromJSON(preferences_data);
+        const preferences = Preferences.fromJSON(preferences_data, undefined);
 
         // Then
         expect(preferences instanceof Preferences).toBe(true);
         expect(preferences.zones).toEqual([]);
         expect(preferences.addresses).toEqual([]);
         expect(preferences.themes).toEqual([]);
+        expect(preferences.mairies).toEqual([]);
       });
       test('should init with values - not empty values', async () => {
+        // Given
+        const address1 = new Address('some random city');
+        const address2 = new Address('some other random city');
+        const mairie1 = new Mairie(address1, 'manual');
+        const mairie2 = new Mairie(address2, 'user_address');
+        const preferences_data = {
+          _zones: ['Zone A', 'Martinique'],
+          _addresses: [address1, address2],
+          _themes: ['school-holidays', 'other'],
+          _mairies: [mairie1, mairie2],
+        };
+
+        // When
+        const preferences = Preferences.fromJSON(preferences_data, address1);
+
+        // Then
+        expect(preferences instanceof Preferences).toBe(true);
+        expect(preferences.zones).toEqual(['Zone A', 'Martinique']);
+        expect(preferences.addresses).toEqual([address1, address2]);
+        expect(preferences.themes).toEqual(['school-holidays', 'other']);
+        expect(preferences.mairies).toEqual([mairie1, mairie2]);
+      });
+      test('should init with values - not empty values but without mairies', async () => {
         // Given
         const address1 = new Address('some random city');
         const address2 = new Address('some other random city');
@@ -34,13 +59,14 @@ describe('/preferences.ts', () => {
         };
 
         // When
-        const preferences = Preferences.fromJSON(preferences_data);
+        const preferences = Preferences.fromJSON(preferences_data, address1);
 
         // Then
         expect(preferences instanceof Preferences).toBe(true);
         expect(preferences.zones).toEqual(['Zone A', 'Martinique']);
         expect(preferences.addresses).toEqual([address1, address2]);
         expect(preferences.themes).toEqual(['school-holidays', 'other']);
+        expect(preferences.mairies).toEqual([new Mairie(address1, 'user_address')]);
       });
     });
 

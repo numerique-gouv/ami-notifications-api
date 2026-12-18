@@ -2,6 +2,7 @@ import type { Address as AddressType } from '$lib/address';
 import { Address, zones } from '$lib/address';
 import type { Item as AgendaItem } from '$lib/agenda';
 import type { APIAgendaItem } from '$lib/api-agenda';
+import { Mairie } from '$lib/mairie';
 import { trackZone } from '$lib/matomo';
 import type { ToggleTag } from '$lib/types/components/toggletag';
 
@@ -15,23 +16,34 @@ type PreferencesJSON = {
   _zones: string[];
   _addresses: AddressType[];
   _themes: string[];
+  _mairies?: Mairie[];
 };
 
 export class Preferences {
   constructor(
     private _zones: string[],
     private _addresses: AddressType[],
-    private _themes: string[]
+    private _themes: string[],
+    private _mairies?: Mairie[]
   ) {}
 
-  static fromJSON(json: Preferences | PreferencesJSON): Preferences {
+  static fromJSON(
+    json: Preferences | PreferencesJSON,
+    address: AddressType | undefined
+  ): Preferences {
     if (json instanceof Preferences) {
       return json;
+    }
+    const mairies = json._mairies?.map((mairie) => Mairie.fromJSON(mairie)) || [];
+    if (json._mairies === undefined && address !== undefined) {
+      // legacy & incomplete data, init mairies with user address if defined
+      mairies.push(new Mairie(address, 'user_address'));
     }
     return new Preferences(
       json._zones || [],
       json._addresses.map((address) => Address.fromJSON(address)) || [],
-      json._themes || []
+      json._themes || [],
+      mairies
     );
   }
 
@@ -47,21 +59,26 @@ export class Preferences {
     return this._themes;
   }
 
+  get mairies(): Mairie[] {
+    return this._mairies || [];
+  }
+
   static getDefault(userAddress: AddressType | undefined): Preferences {
     const defaultZones = ['Zone A', 'Zone B', 'Zone C', 'Corse'];
-    const defaultPreferences = new Preferences(defaultZones, [], []);
 
     if (userAddress === undefined) {
-      return defaultPreferences;
+      return new Preferences(defaultZones, [], [], []);
     }
+
+    const defaultMairies = [new Mairie(userAddress, 'user_address')];
 
     const userZone = userAddress.zone;
 
     if (defaultZones.includes(userZone)) {
-      return defaultPreferences;
+      return new Preferences(defaultZones, [], [], defaultMairies);
     }
 
-    return new Preferences([userZone], [], []);
+    return new Preferences([userZone], [], [], defaultMairies);
   }
 
   isSchoolHolidayConcernedByZones(holiday: APIAgendaItem): boolean {
