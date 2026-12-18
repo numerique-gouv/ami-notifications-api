@@ -818,7 +818,7 @@ describe('/preferences.ts', () => {
     });
 
     describe('addTheme', () => {
-      test('should add thele', async () => {
+      test('should add theme', async () => {
         // Given
         const preferences1 = new Preferences([], [], []);
         const preferences2 = new Preferences([], [], ['other']);
@@ -852,6 +852,306 @@ describe('/preferences.ts', () => {
         expect(preferences1.themes).toEqual([]);
         expect(preferences2.themes).toEqual(['other']);
         expect(preferences3.themes).toEqual(['other']);
+      });
+    });
+
+    describe('addMairie', () => {
+      test('should add mairie - from user_address', async () => {
+        // Given
+        const address1 = new Address(
+          'Orly',
+          '94, Val-de-Marne, Île-de-France',
+          '94054_0070_00023',
+          '23 Rue des Aubépines 94310 Orly',
+          '23 Rue des Aubépines',
+          '94310',
+          '94054'
+        );
+        const address2 = new Address(
+          'Bastia',
+          '2B, Haute-Corse, Corse',
+          '2B033',
+          'Bastia',
+          'Bastia',
+          '20200',
+          '2B033'
+        );
+        const address3 = new Address(
+          'Orly',
+          '94, Val-de-Marne, Île-de-France',
+          '94054',
+          'Orly',
+          'Orly',
+          '94310',
+          '94054'
+        );
+        const preferences1 = new Preferences([], [], [], []);
+        const preferences2 = new Preferences(
+          [],
+          [],
+          [],
+          [new Mairie(address1, 'user_address')]
+        );
+        const preferences3 = new Preferences(
+          [],
+          [],
+          [],
+          [new Mairie(address3, 'manual')]
+        );
+        const preferences4 = new Preferences(
+          [],
+          [],
+          [],
+          [new Mairie(address1, 'user_address'), new Mairie(address2, 'manual')]
+        );
+        const preferences5 = new Preferences(
+          [],
+          [],
+          [],
+          [new Mairie(address3, 'manual'), new Mairie(address2, 'manual')]
+        );
+
+        // When
+        preferences1.addMairie(address1, 'user_address');
+        preferences2.addMairie(address1, 'user_address');
+        preferences3.addMairie(address1, 'user_address');
+        preferences4.addMairie(address1, 'user_address');
+        preferences5.addMairie(address1, 'user_address');
+
+        // Then
+        expect(preferences1.mairies).toEqual([new Mairie(address1, 'user_address')]);
+        expect(preferences2.mairies).toEqual([new Mairie(address1, 'user_address')]);
+        expect(preferences3.mairies).toEqual([new Mairie(address1, 'user_address')]);
+        expect(preferences4.mairies).toEqual([
+          new Mairie(address1, 'user_address'),
+          new Mairie(address2, 'manual'),
+        ]);
+        expect(preferences5.mairies).toEqual([
+          new Mairie(address2, 'manual'),
+          new Mairie(address1, 'user_address'),
+        ]);
+      });
+      test('should add mairie - from manual', async () => {
+        // Given
+        const address1 = new Address(
+          'Orly',
+          '94, Val-de-Marne, Île-de-France',
+          '94054_0070_00023',
+          '23 Rue des Aubépines 94310 Orly',
+          '23 Rue des Aubépines',
+          '94310',
+          '94054'
+        );
+        const address2 = new Address(
+          'Bastia',
+          '2B, Haute-Corse, Corse',
+          '2B033',
+          'Bastia',
+          'Bastia',
+          '20200',
+          '2B033'
+        );
+        const address3 = new Address(
+          'Orly',
+          '94, Val-de-Marne, Île-de-France',
+          '94054',
+          'Orly',
+          'Orly',
+          '94310',
+          '94054'
+        );
+        const preferences1 = new Preferences([], [], [], []);
+        const preferences2 = new Preferences(
+          [],
+          [],
+          [],
+          [new Mairie(address1, 'user_address')]
+        );
+        const preferences3 = new Preferences(
+          [],
+          [],
+          [],
+          [new Mairie(address3, 'manual')]
+        );
+        const preferences4 = new Preferences(
+          [],
+          [],
+          [],
+          [new Mairie(address1, 'user_address'), new Mairie(address2, 'manual')]
+        );
+        const preferences5 = new Preferences(
+          [],
+          [],
+          [],
+          [new Mairie(address3, 'manual'), new Mairie(address2, 'manual')]
+        );
+
+        // When
+        preferences1.addMairie(address3, 'manual');
+        preferences2.addMairie(address3, 'manual');
+        preferences3.addMairie(address3, 'manual');
+        preferences4.addMairie(address3, 'manual');
+        preferences5.addMairie(address3, 'manual');
+
+        // Then
+        expect(preferences1.mairies).toEqual([new Mairie(address3, 'manual')]);
+        expect(preferences2.mairies).toEqual([new Mairie(address1, 'user_address')]);
+        expect(preferences3.mairies).toEqual([new Mairie(address3, 'manual')]);
+        expect(preferences4.mairies).toEqual([
+          new Mairie(address1, 'user_address'),
+          new Mairie(address2, 'manual'),
+        ]);
+        expect(preferences5.mairies).toEqual([
+          new Mairie(address3, 'manual'),
+          new Mairie(address2, 'manual'),
+        ]);
+      });
+    });
+
+    describe('removeMairie', () => {
+      test('should remove mairie - from user address', async () => {
+        // Given
+        const address1 = new Address(
+          'Orly',
+          '94, Val-de-Marne, Île-de-France',
+          '94054_0070_00023',
+          '23 Rue des Aubépines 94310 Orly',
+          '23 Rue des Aubépines',
+          '94310',
+          '94054'
+        );
+        const address2 = new Address(
+          'Bastia',
+          '2B, Haute-Corse, Corse',
+          '2B033',
+          'Bastia',
+          'Bastia',
+          '20200',
+          '2B033'
+        );
+        const address3 = new Address(
+          'Orly',
+          '94, Val-de-Marne, Île-de-France',
+          '94054',
+          'Orly',
+          'Orly',
+          '94310',
+          '94054'
+        );
+        const preferences1 = new Preferences([], [], [], []);
+        const preferences2 = new Preferences(
+          [],
+          [],
+          [],
+          [new Mairie(address1, 'user_address')]
+        );
+        const preferences3 = new Preferences(
+          [],
+          [],
+          [],
+          [new Mairie(address3, 'manual')]
+        );
+        const preferences4 = new Preferences(
+          [],
+          [],
+          [],
+          [new Mairie(address1, 'user_address'), new Mairie(address2, 'manual')]
+        );
+        const preferences5 = new Preferences(
+          [],
+          [],
+          [],
+          [new Mairie(address3, 'manual'), new Mairie(address2, 'manual')]
+        );
+
+        // When
+        preferences1.removeMairie(address1, 'user_address');
+        preferences2.removeMairie(address1, 'user_address');
+        preferences3.removeMairie(address1, 'user_address');
+        preferences4.removeMairie(address1, 'user_address');
+        preferences5.removeMairie(address1, 'user_address');
+
+        // Then
+        expect(preferences1.mairies).toEqual([]);
+        expect(preferences2.mairies).toEqual([]);
+        expect(preferences3.mairies).toEqual([new Mairie(address3, 'manual')]);
+        expect(preferences4.mairies).toEqual([new Mairie(address2, 'manual')]);
+        expect(preferences5.mairies).toEqual([
+          new Mairie(address3, 'manual'),
+          new Mairie(address2, 'manual'),
+        ]);
+      });
+      test('should remove mairie - from manual', async () => {
+        // Given
+        const address1 = new Address(
+          'Orly',
+          '94, Val-de-Marne, Île-de-France',
+          '94054_0070_00023',
+          '23 Rue des Aubépines 94310 Orly',
+          '23 Rue des Aubépines',
+          '94310',
+          '94054'
+        );
+        const address2 = new Address(
+          'Bastia',
+          '2B, Haute-Corse, Corse',
+          '2B033',
+          'Bastia',
+          'Bastia',
+          '20200',
+          '2B033'
+        );
+        const address3 = new Address(
+          'Orly',
+          '94, Val-de-Marne, Île-de-France',
+          '94054',
+          'Orly',
+          'Orly',
+          '94310',
+          '94054'
+        );
+        const preferences1 = new Preferences([], [], [], []);
+        const preferences2 = new Preferences(
+          [],
+          [],
+          [],
+          [new Mairie(address1, 'user_address')]
+        );
+        const preferences3 = new Preferences(
+          [],
+          [],
+          [],
+          [new Mairie(address3, 'manual')]
+        );
+        const preferences4 = new Preferences(
+          [],
+          [],
+          [],
+          [new Mairie(address1, 'user_address'), new Mairie(address2, 'manual')]
+        );
+        const preferences5 = new Preferences(
+          [],
+          [],
+          [],
+          [new Mairie(address3, 'manual'), new Mairie(address2, 'manual')]
+        );
+
+        // When
+        preferences1.removeMairie(address3, 'manual');
+        preferences2.removeMairie(address3, 'manual');
+        preferences3.removeMairie(address3, 'manual');
+        preferences4.removeMairie(address3, 'manual');
+        preferences5.removeMairie(address3, 'manual');
+
+        // Then
+        expect(preferences1.mairies).toEqual([]);
+        expect(preferences2.mairies).toEqual([new Mairie(address1, 'user_address')]);
+        expect(preferences3.mairies).toEqual([]);
+        expect(preferences4.mairies).toEqual([
+          new Mairie(address1, 'user_address'),
+          new Mairie(address2, 'manual'),
+        ]);
+        expect(preferences5.mairies).toEqual([new Mairie(address2, 'manual')]);
       });
     });
 

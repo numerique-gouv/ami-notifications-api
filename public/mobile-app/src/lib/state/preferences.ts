@@ -2,7 +2,7 @@ import type { Address as AddressType } from '$lib/address';
 import { Address, zones } from '$lib/address';
 import type { Item as AgendaItem } from '$lib/agenda';
 import type { APIAgendaItem } from '$lib/api-agenda';
-import { Mairie } from '$lib/mairie';
+import { Mairie, type Origin as MairieOrigin } from '$lib/mairie';
 import { trackZone } from '$lib/matomo';
 import type { ToggleTag } from '$lib/types/components/toggletag';
 
@@ -217,6 +217,27 @@ export class Preferences {
 
   clearThemes() {
     this._themes = [];
+  }
+
+  addMairie(address: AddressType, origin: MairieOrigin) {
+    if (origin === 'user_address') {
+      // remove hypothetical matching manual mairie
+      this.removeMairie(address, 'manual');
+    }
+    if (
+      this.mairies.filter((mairie) => mairie.address.citycode === address.citycode)
+        .length
+    ) {
+      return;
+    }
+    this.mairies.push(new Mairie(address, origin));
+  }
+
+  removeMairie(address: AddressType, origin: MairieOrigin) {
+    this._mairies = this.mairies.filter(
+      (mairie) =>
+        mairie.address.citycode !== address.citycode || mairie.origin !== origin
+    );
   }
 
   getZoneInfos(userAddress: AddressType | undefined): ZoneInfo[] {
