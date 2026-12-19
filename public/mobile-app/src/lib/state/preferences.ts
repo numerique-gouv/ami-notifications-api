@@ -15,13 +15,15 @@ type PreferencesJSON = {
   _zones: string[];
   _addresses: AddressType[];
   _themes: string[];
+  _universes: string[];
 };
 
 export class Preferences {
   constructor(
     private _zones: string[],
     private _addresses: AddressType[],
-    private _themes: string[]
+    private _themes: string[],
+    private _universes: string[]
   ) {}
 
   static fromJSON(json: Preferences | PreferencesJSON): Preferences {
@@ -31,7 +33,8 @@ export class Preferences {
     return new Preferences(
       json._zones || [],
       json._addresses.map((address) => Address.fromJSON(address)) || [],
-      json._themes || []
+      json._themes || [],
+      json._universes || []
     );
   }
 
@@ -47,9 +50,13 @@ export class Preferences {
     return this._themes;
   }
 
+  get universes(): string[] {
+    return this._universes;
+  }
+
   static getDefault(userAddress: AddressType | undefined): Preferences {
     const defaultZones = ['Zone A', 'Zone B', 'Zone C', 'Corse'];
-    const defaultPreferences = new Preferences(defaultZones, [], []);
+    const defaultPreferences = new Preferences(defaultZones, [], [], []);
 
     if (userAddress === undefined) {
       return defaultPreferences;
@@ -61,7 +68,7 @@ export class Preferences {
       return defaultPreferences;
     }
 
-    return new Preferences([userZone], [], []);
+    return new Preferences([userZone], [], [], []);
   }
 
   isSchoolHolidayConcernedByZones(holiday: APIAgendaItem): boolean {
@@ -200,6 +207,20 @@ export class Preferences {
 
   clearThemes() {
     this._themes = [];
+  }
+
+  addUniverse(universe: string) {
+    if (this._universes.includes(universe)) {
+      return;
+    }
+    this._universes.push(universe);
+  }
+
+  removeUniverse(universe: string) {
+    if (!this._universes.includes(universe)) {
+      return;
+    }
+    this._universes = this._universes.filter((value) => universe !== value);
   }
 
   getZoneInfos(userAddress: AddressType | undefined): ZoneInfo[] {

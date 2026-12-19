@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { PUBLIC_FEATURE_FLAG_UNIVERSES_ENABLED } from '$env/static/public';
   import { AMIGoto } from '$lib/ami-navigation';
   import NavWithBackButton from '$lib/components/NavWithBackButton.svelte';
   import SideMenu from '$lib/components/SideMenu.svelte';
@@ -10,30 +11,34 @@
 
   let sideMenuEntries: SideMenuItem[] = $state([
     {
-      isEnabled: true,
       url: '/#/preferences/consents',
       title: 'Suivi des démarches',
       id: 'consents',
     },
     {
-      isEnabled: true,
       url: '/#/preferences/notifications',
       title: 'Notifications',
       id: 'notifications',
     },
     {
-      isEnabled: true,
       url: '/#/preferences/zones',
       title: 'Zones scolaires',
       id: 'zones',
     },
     {
-      isEnabled: true,
       url: '/#/preferences/personal-data-consent',
       title: 'Consentement données personnelles',
       id: 'personal-data-consent',
     },
   ]);
+
+  if (PUBLIC_FEATURE_FLAG_UNIVERSES_ENABLED === 'true') {
+    sideMenuEntries.push({
+      url: '/#/preferences/universes',
+      title: 'Ma situation',
+      id: 'universes',
+    });
+  }
 
   onMount(async () => {
     if (!userStore.connected) {

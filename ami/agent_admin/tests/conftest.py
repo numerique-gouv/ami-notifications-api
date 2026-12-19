@@ -2,7 +2,7 @@ import pytest
 
 from ami.checklist.models import CheckList
 from ami.partner.models import Partner
-from ami.service.models import Service
+from ami.service.models import Organism, Service, Universe
 
 
 @pytest.fixture
@@ -48,6 +48,33 @@ def services(service: Service, partner_dn: Partner, partner_psl: Partner) -> lis
         url="https://localhost:8000/service4",
     )
     return [service, service2, service3, service4]
+
+
+@pytest.fixture
+def universe() -> Universe:
+    universe = Universe.objects.create(
+        slug="univers-1",
+        title="Univers 1",
+        pictogram="pictogram-1",
+        enabled=True,
+    )
+    Organism.objects.create(
+        universe=universe,
+        title="Organisme 1",
+        url="url-organisme-1",
+    )
+    return universe
+
+
+@pytest.fixture
+def universes(universe: Universe) -> list[Universe]:
+    universe2 = Universe.objects.create(
+        slug="univers-2",
+        title="Univers 2",
+        pictogram="pictogram-2",
+        enabled=True,
+    )
+    return [universe, universe2]
 
 
 @pytest.fixture
