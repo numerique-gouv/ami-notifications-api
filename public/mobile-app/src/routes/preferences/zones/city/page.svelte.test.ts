@@ -37,6 +37,7 @@ describe('/+page.svelte', () => {
       const preferences = new Preferences(
         ['Zone A', 'Zone B', 'Zone C', 'Corse'],
         [],
+        [],
         []
       );
       const newMockUserIdentity = JSON.parse(JSON.stringify(mockUserIdentity));
@@ -109,7 +110,7 @@ describe('/+page.svelte', () => {
 
     test('should update preferences when user clicks on a result', async () => {
       // Given
-      const preferences = new Preferences(['Zone A'], [], []);
+      const preferences = new Preferences(['Zone A'], [], [], []);
       const newMockUserIdentity = JSON.parse(JSON.stringify(mockUserIdentity));
       newMockUserIdentity.preferences = preferences;
       localStorage.setItem('user_identity', JSON.stringify(newMockUserIdentity));
@@ -177,6 +178,7 @@ describe('/+page.svelte', () => {
       const preferences = new Preferences(
         ['Zone A', 'Zone B', 'Zone C', 'Corse'],
         [],
+        [],
         []
       );
       const newMockUserIdentity = JSON.parse(JSON.stringify(mockUserIdentity));
@@ -217,6 +219,7 @@ describe('/+page.svelte', () => {
       // Given
       const preferences = new Preferences(
         ['Zone A', 'Zone B', 'Zone C', 'Corse'],
+        [],
         [],
         []
       );
