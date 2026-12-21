@@ -5,13 +5,14 @@
 
   interface Props {
     items: Item[];
+    className: string;
   }
 
-  let { sideMenus } = $props();
+  let { sideMenus, className } = $props();
 </script>
 
 <div>
-  <nav class="fr-sidemenu am-sidemenu fr-mb-3w fr-mx-0">
+  <nav class="fr-sidemenu fr-mx-0 am-sidemenu {className ?? 'fr-mb-3w'}">
     <div class="fr-sidemenu__inner">
       <ul class="fr-sidemenu__list" data-testid="sidemenu">
         {#if sideMenus}
@@ -28,15 +29,27 @@
                   data-testid="sidemenu-button-{item.id}"
                   onclick={() => AMIGoto(item.url)}
                 >
+                  {#if item.pictogram}
+                    <span class="fr-mr-2w am-pictogram-64">
+                      <Pictogram id={item.pictogram} />
+                    </span>
+                  {/if}
+                  {#if item.logo}
+                    <span class="fr-mr-2w am-img-40">
+                      <img
+                        class="fr-responsive-img am-img"
+                        aria-hidden="true"
+                        src={item.url.logo}
+                        alt=""
+                      >
+                    </span>
+                  {/if}
                   <span class="am-sidemenu-details">
                     {#if item.date}
                       <span
                         class="am-sidemenu-date fr-text--xs fr-text--regular fr-text-mention--grey"
                         >{item.date}
                       </span>
-                    {/if}
-                    {#if item.pictogram}
-                      <Pictogram id={item.pictogram} />
                     {/if}
                     <span class="am-sidemenu-label">{item.title}</span>
                     {#if item.desc}
@@ -71,9 +84,6 @@
 
   .am-sidemenu {
     &.fr-sidemenu {
-      box-shadow:
-        inset 0 -1px 0 0 var(--border-default-grey),
-        inset 0 0 0 0 var(--border-default-grey);
       .fr-sidemenu__btn {
         min-height: 4.5rem;
 
@@ -101,6 +111,12 @@
         transform: translateY(-50%);
       }
 
+    }
+
+    &.am-menu-univers {
+      .fr-sidemenu__btn, .fr-sidemenu__link {
+        padding: .5rem 1rem;
+      }
     }
   }
 </style>

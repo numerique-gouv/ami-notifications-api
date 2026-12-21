@@ -58,21 +58,24 @@
   {#await waitForPageData()}
     <UniversesSkeleton />
   {:then pageDataLoaded}
-    <div class="universes-container fr-pt-10w fr-pb-14w" data-testid="universes">
-      <p>
+    <div class="universes-container fr-pt-12w fr-pb-14w" data-testid="universes">
+      <p class="fr-mb-1w">
         Activer un univers pour accéder à son espace dédié et y retrouver les démarches
         et services associés
       </p>
       {#if services}
-        {#each services.universes as universe}
-          <Toggle
-            id={universe.id}
-            label={universe.title}
-            pictogram={universe.pictogram}
-            isChecked={selectedUniverses.includes(universe.id)}
-            onChangeAction={saveUniverses}
-          />
-        {/each}
+        <div class="am-list-universe">
+          {#each services.universes as universe, index}
+            <Toggle
+              id={universe.id}
+              label={universe.title}
+              pictogram={universe.pictogram}
+              isChecked={selectedUniverses.includes(universe.id)}
+              isLastChild={index === services.universes.length - 1}
+              onChangeAction={saveUniverses}
+            />
+          {/each}
+        </div>
       {/if}
       <div class="fr-p-2w universes-footer">
         <button

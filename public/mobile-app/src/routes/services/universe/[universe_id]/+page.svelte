@@ -59,17 +59,17 @@
 {#if universe}
   <div class="universe fr-px-2w">
     <NavWithBackButton title="Je suis {universe.title.toLowerCase()}" {backUrl} />
-    <div class="universe-container fr-pt-10w fr-pb-14w" data-testid="universe">
+    <div class="universe-container fr-pt-14w fr-pb-14w" data-testid="universe">
       {#if organismsEntries.length}
-        <h5>Mes organismes</h5>
+        <h2 class="fr-h5 fr-mb-3v">Mes organismes</h2>
         <div data-testid="organisms">
           <SideMenu sideMenus={organismsEntries} />
         </div>
       {/if}
       {#if stepsItems.length}
-        <h2 class="fr-h5 fr-mb-1w">Comment faire si ... ?</h2>
+        <h2 class="fr-h5 fr-mb-0">Comment faire si ... ?</h2>
 
-        <nav class="fr-sidemenu cfsi-sidemenu fr-mb-3w fr-mx-0">
+        <nav class="fr-sidemenu fr-mb-3w fr-mx-0 am-sidemenu cfsi-sidemenu">
           <div class="fr-sidemenu__inner">
             <ul class="fr-sidemenu__list" data-testid="steps">
               {#each stepsItems as steps}
@@ -93,8 +93,11 @@
         </nav>
       {/if}
       {#if catalogItems.length}
-        <h2 class="fr-h5 fr-mb-1w">Démarches et outils</h2>
-        <nav class="fr-sidemenu services-sidemenu" aria-labelledby="fr-sidemenu-title">
+        <h2 class="fr-h5 fr-mb-0">Démarches et outils</h2>
+        <nav
+          class="fr-sidemenu fr-mx-0 am-sidemenu services-sidemenu"
+          aria-labelledby="fr-sidemenu-title"
+        >
           <div class="fr-sidemenu__inner">
             <div id="fr-sidemenu-wrapper">
               <ul class="fr-sidemenu__list" data-testid="catalog">
@@ -115,3 +118,8 @@
     </div>
   </div>
 {/if}
+
+<style>
+  .universe {
+  }
+</style>

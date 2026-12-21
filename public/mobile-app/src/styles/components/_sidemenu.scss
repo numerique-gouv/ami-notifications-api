@@ -1,0 +1,24 @@
+.fr-sidemenu.am-sidemenu {
+	box-shadow: none;
+
+	.fr-sidemenu__item:last-child:before {
+		box-shadow: inset 0 -1px 0 0 var(--border-default-grey);
+	}
+
+	&.cfsi-sidemenu {
+		.fr-sidemenu__btn {
+			min-height: 4.5rem;
+
+			&:before {
+				margin-right: 0.5rem;
+			}
+		}
+
+		.icon {
+			position: absolute;
+			right: 0;
+			top: 50%;
+			transform: translateY(-50%);
+		}
+	}
+}
