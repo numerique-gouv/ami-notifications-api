@@ -186,6 +186,7 @@ def test_silent_login_ami_fi_data_mode_foyer(
     caplog,
 ) -> None:
     settings.PUBLIC_FC_PROXY_BASE_URL = "https://fake-fc-proxy"
+    settings.FC_DATAPASS_EXTRA_SCOPES = []
     FAKE_NONCE = "some-random-nonce"
     monkeypatch.setattr("ami.authentication.views.generate_nonce", lambda: FAKE_NONCE)
     response = app.get("/silent-login-ami-fi?data-mode=foyer")
