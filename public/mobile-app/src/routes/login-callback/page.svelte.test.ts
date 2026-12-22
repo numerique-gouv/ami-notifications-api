@@ -123,7 +123,7 @@ describe('/+page.svelte', () => {
     });
   });
 
-  test('should grab data (and navigate to "foyer") if data-nonce is given', async () => {
+  test('should grab data (and navigate to "foyer") if data-nonce is given with foyer nonce', async () => {
     // Given
     const { page } = await import('$app/state');
     await userStore.login(mockUserInfo);
@@ -159,6 +159,45 @@ describe('/+page.svelte', () => {
         goto_url: 'https://localhost:5173/#/profile/foyer',
       });
       expect(window.localStorage.getItem('user_data_foyer'));
+    });
+  });
+
+  test('should grab data (and navigate to "vehicles") if data-nonce is given with vehicles nonce', async () => {
+    // Given
+    const { page } = await import('$app/state');
+    await userStore.login(mockUserInfo);
+    const mockSearchParams = new URLSearchParams();
+    mockSearchParams.set('redirect_to_hash', '/profile/vehicles');
+    mockSearchParams.set('data-nonce', 'fake-vehicles-nonce');
+    window.localStorage.setItem('user_data', 'fake-user-data');
+    window.localStorage.removeItem('user_data_vehicles');
+    vi.spyOn(franceConnectHelpers, 'parseJwt').mockReturnValue(mockUserInfo);
+    vi.spyOn(page.url, 'searchParams', 'get').mockReturnValue(mockSearchParams);
+    vi.spyOn(initializeDataFromAPIMethods, 'initializeData').mockResolvedValue();
+    const spy = vi
+      .spyOn(AMINavigationMethods, 'AMIGoto')
+      .mockImplementation(() => Promise.resolve());
+    const spyEmit = vi.spyOn(NativeBridgeMethods, 'emit').mockResolvedValue();
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(JSON.stringify({ vehicles: { foo: 'bar' } }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      })
+    );
+
+    // When
+    render(Page);
+
+    // Then
+    await waitFor(() => {
+      expect(spy).toHaveBeenCalledWith('/#/profile/vehicles');
+      expect(fetchSpy).toHaveBeenCalledWith(
+        '/api/v1/users/login-data?nonce=fake-vehicles-nonce'
+      );
+      expect(spyEmit).toHaveBeenCalledWith('user_authentication_phase_completed', {
+        goto_url: 'https://localhost:5173/#/profile/vehicles',
+      });
+      expect(window.localStorage.getItem('user_data_vehicles'));
     });
   });
 });

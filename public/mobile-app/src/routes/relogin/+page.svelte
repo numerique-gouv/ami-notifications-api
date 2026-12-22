@@ -24,6 +24,12 @@
       const data_mode = page.url.searchParams.get('data-mode');
       if (data_mode) {
         url = `${url}?data-mode=${data_mode}`;
+
+        const pending_vehicles_registration_numbers: string =
+          localStorage.getItem('pending_vehicles_registration_numbers') || '';
+        if (data_mode === 'vehicles' && pending_vehicles_registration_numbers) {
+          url = `${url}&data-fc-endpoint=${pending_vehicles_registration_numbers}`;
+        }
       }
       AMIGoto(url);
     } catch {

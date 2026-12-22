@@ -3,6 +3,7 @@ import '@testing-library/jest-dom/vitest';
 import {
   dateToISO,
   formatDate,
+  formatDateLongMonth,
   formatShortDate,
   parseISODate,
   reviver,
@@ -29,6 +30,28 @@ describe('/lib/utils.ts', () => {
 
       // Then
       expect(formattedDate).toEqual('24/08/1962');
+    });
+  });
+  describe('formatDateLongMonth', () => {
+    test('should format date str to "DD month YYYY" format', async () => {
+      // Given
+      const date = '1962-08-24';
+
+      // When
+      const formattedDate = formatDateLongMonth(date);
+
+      // Then
+      expect(formattedDate).toEqual('24 août 1962');
+    });
+    test('should format date object to "DD month YYYY" format', async () => {
+      // Given
+      const date = new Date(1962, 7, 24);
+
+      // When
+      const formattedDate = formatDateLongMonth(date);
+
+      // Then
+      expect(formattedDate).toEqual('24 août 1962');
     });
   });
   describe('formatDate', () => {

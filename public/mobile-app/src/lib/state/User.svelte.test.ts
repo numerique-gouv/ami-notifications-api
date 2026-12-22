@@ -8,7 +8,8 @@ import * as franceConnectHelpers from '$lib/france-connect';
 import * as notificationsMethods from '$lib/notifications';
 import { Preferences } from '$lib/state/preferences';
 import { User, userStore } from '$lib/state/User.svelte';
-import type { FoyerData as FoyerDataType } from '$lib/user-data';
+import type { FoyerData as FoyerDataType, VehicleData } from '$lib/user-data';
+import * as vehiclesHelpers from '$lib/vehicles';
 import {
   mockUser,
   mockUserIdentity,
@@ -859,6 +860,37 @@ describe('/lib/state/User.svelte.ts', () => {
         expect(userStore.connected?.getFoyer()?.quotient_familial?.fournisseur).toEqual(
           'CAF'
         );
+      });
+    });
+
+    describe('setVehicles', () => {
+      test('should call _setVehicles from vehicles', async () => {
+        // Given
+        const data = null;
+        const spy = vi.spyOn(vehiclesHelpers, '_setVehicles');
+
+        // When
+        await userStore.login(mockUserInfo);
+        userStore.connected?.setVehicles(data);
+
+        // Then
+        expect(spy).toHaveBeenCalledWith(data);
+      });
+    });
+
+    describe('getVehicles', () => {
+      test('should call _getVehicles from vehicles', async () => {
+        // Given
+        const vehicles: Map<string, VehicleData> = new Map();
+        const spy = vi.spyOn(vehiclesHelpers, '_getVehicles').mockReturnValue(vehicles);
+
+        // When
+        await userStore.login(mockUserInfo);
+        const result = userStore.connected?.getVehicles();
+
+        // Then
+        expect(spy).toHaveBeenCalled();
+        expect(result).toEqual(vehicles);
       });
     });
   });

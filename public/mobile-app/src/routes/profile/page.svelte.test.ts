@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/svelte';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
+import * as envModule from '$env/static/public';
 import * as AMINavigationMethods from '$lib/ami-navigation';
 import * as APIAnnuaireSPMethods from '$lib/api-annuaire-sp';
 import * as personalDataConsentMethods from '$lib/personal-data-consent';
@@ -14,6 +15,13 @@ import Page from './+page.svelte';
 
 describe('/+page.svelte', () => {
   beforeEach(() => {
+    vi.mock('$env/static/public', async (importOriginal) => {
+      const original = (await importOriginal()) as Record<string, unknown>;
+      return Promise.resolve({
+        ...original,
+        PUBLIC_FEATURE_FLAG_MES_VEHICULES_ENABLED: 'true',
+      });
+    });
     vi.spyOn(APIAnnuaireSPMethods, 'retrieveMairie').mockResolvedValue(null);
   });
   test('user has to be connected', async () => {
@@ -64,6 +72,39 @@ describe('/+page.svelte', () => {
       expect(initial).toHaveTextContent('P');
       const fullName = screen.getByTestId('fullname');
       expect(fullName).toHaveTextContent('Pierre DUBOIS');
+    });
+  });
+
+  describe('"Mes véhicules" menu entry', () => {
+    test('should display "Mes véhicules" menu entry when feature flag is set', async () => {
+      // Given
+      vi.mocked(envModule).PUBLIC_FEATURE_FLAG_MES_VEHICULES_ENABLED = 'true';
+
+      await userStore.login(mockUserInfo);
+
+      // When
+      render(Page);
+
+      // Then
+      await waitFor(() => {
+        const vehiclesSidemenu = screen.getByTestId('sidemenu-button-vehicles');
+        expect(vehiclesSidemenu).toHaveTextContent('Mes véhicules');
+      });
+    });
+
+    test('should not display "Mes véhicules" menu entry when feature flag is not set', async () => {
+      // Given
+      vi.mocked(envModule).PUBLIC_FEATURE_FLAG_MES_VEHICULES_ENABLED = 'false';
+
+      await userStore.login(mockUserInfo);
+
+      // When
+      const { container } = render(Page);
+
+      // Then
+      await waitFor(() => {
+        expect(container).not.toHaveTextContent('Mes véhicules');
+      });
     });
   });
 

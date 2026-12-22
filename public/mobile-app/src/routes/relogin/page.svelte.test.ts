@@ -97,6 +97,67 @@ describe('/+page.svelte', () => {
     });
   });
 
+  test('should call authorize endpoint with data-mode when click on FranceConnect login button and data-mode in searchParams and pending_vehicles_registration_numbers in localStorage', async () => {
+    // Given
+    await userStore.login(mockUserInfo);
+    const { page } = await import('$app/state');
+    const mockSearchParams = new URLSearchParams('data-mode=vehicles');
+    vi.spyOn(page.url, 'searchParams', 'get').mockReturnValue(mockSearchParams);
+
+    localStorage.setItem(
+      'pending_vehicles_registration_numbers',
+      'FC-123-AB,TM-001-YB'
+    );
+
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('', { status: 200 }));
+    const spy = vi
+      .spyOn(AMINavigationMethods, 'AMIGoto')
+      .mockImplementation(() => Promise.resolve());
+
+    render(Page);
+    await waitFor(() => {
+      const franceConnectLoginButton = screen.getByRole('button', {
+        name: 'S’identifier avec FranceConnect',
+      });
+
+      // When
+      franceConnectLoginButton.click();
+
+      // Then
+      expect(spy).toHaveBeenCalledWith(
+        '/relogin-france-connect?data-mode=vehicles&data-fc-endpoint=FC-123-AB,TM-001-YB'
+      );
+    });
+  });
+
+  test('should not call authorize endpoint with data-mode when click on FranceConnect login button and data-mode in searchParams and no pending_vehicles_registration_numbers in localStorage', async () => {
+    // Given
+    await userStore.login(mockUserInfo);
+    const { page } = await import('$app/state');
+    const mockSearchParams = new URLSearchParams('data-mode=vehicles');
+    vi.spyOn(page.url, 'searchParams', 'get').mockReturnValue(mockSearchParams);
+
+    localStorage.removeItem('pending_vehicles_registration_numbers');
+
+    vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('', { status: 200 }));
+    const spy = vi
+      .spyOn(AMINavigationMethods, 'AMIGoto')
+      .mockImplementation(() => Promise.resolve());
+
+    render(Page);
+    await waitFor(() => {
+      const franceConnectLoginButton = screen.getByRole('button', {
+        name: 'S’identifier avec FranceConnect',
+      });
+
+      // When
+      franceConnectLoginButton.click();
+
+      // Then
+      expect(spy).toHaveBeenCalledWith('/relogin-france-connect?data-mode=vehicles');
+    });
+  });
+
   test('should not display any error message if the user aborted the connection', async () => {
     // Given
     await userStore.login(mockUserInfo);
