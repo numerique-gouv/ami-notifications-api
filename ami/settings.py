@@ -316,6 +316,7 @@ FEATURE_FLAG_REQUEST_ADDRESS_ON_LOGIN = (
 
 FC_DATA_PROVIDERS = {
     "api_particulier_quotient": "API Particulier - Quotient familial CAF & MSA",
+    "api_particulier_vehicules": "API Particulier - Extrait d’immatriculation véhicule",
 }
 
 SECTOR_IDENTIFIER_URL = CONFIG.get("SECTOR_IDENTIFIER_URL", "")
@@ -365,6 +366,9 @@ API_PARTICULIER_QUOTIENT_ENDPOINT = (
     f"/v3/dss/quotient_familial/france_connect?recipient={API_PARTICULIER_RECIPIENT_ID}"
 )
 API_PARTICULIER_QUOTIENT_BASE_URL = API_PARTICULIER_BASE_URL
+
+API_PARTICULIER_VEHICULES_ENDPOINT = "/v3/ants/extrait_immatriculation_vehicule/france_connect"
+API_PARTICULIER_VEHICULES_BASE_URL = API_PARTICULIER_BASE_URL
 
 # API data.education.gouv
 API_DATA_EDUCATION_BASE_URL = CONFIG["API_DATA_EDUCATION_BASE_URL"]

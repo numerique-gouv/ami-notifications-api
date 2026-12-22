@@ -11,8 +11,9 @@ from django.utils.timezone import now
 from ami.authentication.exception import FCError
 from ami.authentication.schemas import data_providers
 from ami.notification.models import ScheduledNotification
+from ami.settings import API_PARTICULIER_RECIPIENT_ID
 from ami.user.models import User
-from ami.user.serializers import ApiParticulierCafSerializer
+from ami.user.serializers import ApiParticulierCafSerializer, ApiParticulierVehiculeSerializer
 from ami.user.utils import build_fc_hash
 from ami.utils.httpx import AsyncClient, Response
 from ami.utils.jwks_client import get_jwks_client
@@ -21,7 +22,12 @@ logger = logging.getLogger(__name__)
 
 
 async def get_fc_userinfo(
-    *, token_type: str, access_token: str, httpx_async_client: AsyncClient, create_user: bool = True
+    *,
+    token_type: str,
+    access_token: str,
+    params: dict[str, str],
+    httpx_async_client: AsyncClient,
+    create_user: bool = True,
 ) -> tuple[dict[str, Any], uuid.UUID | None]:
     response = await httpx_async_client.get(
         f"{settings.PUBLIC_FC_BASE_URL}{settings.FC_USERINFO_ENDPOINT}",
@@ -123,7 +129,12 @@ async def get_data_from_api_particulier_quotient(
 
 
 async def get_address_from_api_particulier_quotient(
-    *, token_type: str, access_token: str, httpx_async_client: AsyncClient, **kwargs
+    *,
+    token_type: str,
+    access_token: str,
+    params: dict[str, str],
+    httpx_async_client: AsyncClient,
+    **kwargs,
 ) -> str | None:
     data = await get_data_from_api_particulier_quotient(
         token_type=token_type, access_token=access_token, httpx_async_client=httpx_async_client
@@ -137,7 +148,12 @@ async def get_address_from_api_particulier_quotient(
 
 
 async def get_infos_foyer_from_api_particulier_quotient(
-    *, token_type: str, access_token: str, httpx_async_client: AsyncClient, **kwargs
+    *,
+    token_type: str,
+    access_token: str,
+    params: dict[str, str],
+    httpx_async_client: AsyncClient,
+    **kwargs,
 ) -> str | None:
     raw_data = await get_data_from_api_particulier_quotient(
         token_type=token_type, access_token=access_token, httpx_async_client=httpx_async_client
@@ -156,6 +172,97 @@ async def get_infos_foyer_from_api_particulier_quotient(
     if data["quotient_familial"]["fournisseur"] == "CNAF":
         data["quotient_familial"]["fournisseur"] = "CAF"
     return data
+
+
+async def call_data_provider_with_params(
+    *,
+    token_type: str,
+    access_token: str,
+    provider_id: str,
+    params: dict[str, str],
+    httpx_async_client: AsyncClient,
+) -> Response:
+    url_params = "&".join(f"{k}={v}" for k, v in params.items())
+    url = (
+        f"{data_providers[provider_id].url}?{url_params}"
+        if url_params
+        else data_providers[provider_id].url
+    )
+    response = await httpx_async_client.get(
+        url,
+        headers={"authorization": f"{token_type} {access_token}"},
+    )
+    return response
+
+
+async def call_api_particulier_vehicules(
+    *,
+    token_type: str,
+    access_token: str,
+    registration_number: str,
+    httpx_async_client: AsyncClient,
+) -> Response:
+    params = {"recipient": API_PARTICULIER_RECIPIENT_ID, "immatriculation": registration_number}
+    response = await call_data_provider_with_params(
+        token_type=token_type,
+        access_token=access_token,
+        provider_id="api_particulier_vehicules",
+        params=params,
+        httpx_async_client=httpx_async_client,
+    )
+    return response
+
+
+async def get_data_from_api_particulier_vehicules(
+    *,
+    token_type: str,
+    access_token: str,
+    registration_number: str,
+    httpx_async_client: AsyncClient,
+    **kwargs,
+):
+    response = await call_api_particulier_vehicules(
+        token_type=token_type,
+        access_token=access_token,
+        registration_number=registration_number,
+        httpx_async_client=httpx_async_client,
+    )
+    if response.status_code != 200:
+        log_error_to_sentry(response)
+        return None
+    return response.json()
+
+
+async def get_infos_vehicles_from_api_particulier_vehicules(
+    *,
+    token_type: str,
+    access_token: str,
+    params: dict[str, str],
+    httpx_async_client: AsyncClient,
+    **kwargs,
+) -> list[Any] | None:
+    result = []
+    for vehicules_registration_number in params["vehicule_registration_numbers"]:
+        raw_data = await get_data_from_api_particulier_vehicules(
+            token_type=token_type,
+            access_token=access_token,
+            registration_number=vehicules_registration_number,
+            httpx_async_client=httpx_async_client,
+        )
+
+        if raw_data is None:
+            return None
+        data = raw_data["data"]
+        serializer = ApiParticulierVehiculeSerializer(data=data)
+        if not serializer.is_valid():
+            logger.error(
+                "Invalid data in API Particulier - Extrait d’immatriculation véhicule response",
+                extra={"errors": serializer.errors},
+            )
+            return None
+
+        result.append(data)
+    return result
 
 
 def log_error_to_sentry(response):

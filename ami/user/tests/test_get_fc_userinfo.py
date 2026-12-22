@@ -36,6 +36,7 @@ async def test_get_fc_userinfo(monkeypatch, httpx_mock, userinfo, mock_jwk_clien
         user_decoded_info, user_id = await get_fc_userinfo(
             token_type="token-type",
             access_token="access-token",
+            params={},
             httpx_async_client=httpx_async_client,
         )
 
@@ -53,6 +54,7 @@ async def test_get_fc_userinfo(monkeypatch, httpx_mock, userinfo, mock_jwk_clien
         user_decoded_info, user_id = await get_fc_userinfo(
             token_type="token-type",
             access_token="access-token",
+            params={},
             httpx_async_client=httpx_async_client,
         )
 
@@ -79,6 +81,7 @@ async def test_get_fc_userinfo_no_create_user(monkeypatch, httpx_mock, userinfo,
         user_decoded_info, user_id = await get_fc_userinfo(
             token_type="token-type",
             access_token="access-token",
+            params={},
             httpx_async_client=httpx_async_client,
             create_user=False,
         )

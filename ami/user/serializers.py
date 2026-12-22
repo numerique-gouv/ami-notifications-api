@@ -115,3 +115,63 @@ class ApiParticulierCafSerializer(serializers.Serializer):
     allocataires = serializers.ListField(child=ApiParticulierCafPersonSerializer())
     enfants = serializers.ListField(child=ApiParticulierCafPersonSerializer())
     quotient_familial = ApiParticulierCafQuotientFamilialSerializer()
+
+
+class ApiParticulierVehiculeCodeLabelSerializer(serializers.Serializer):
+    code = serializers.CharField(allow_null=True)
+    label = serializers.CharField(allow_null=True)
+
+
+class ApiParticulierVehiculeCaracteristiquesTechniquesSerializer(serializers.Serializer):
+    marque = serializers.CharField(allow_null=True)
+    type_variante_version = serializers.CharField(allow_null=True)
+    denomination_commerciale = serializers.CharField(allow_null=True)
+    masse_charge_maximale = serializers.IntegerField(allow_null=True)
+    categorie_vehicule = ApiParticulierVehiculeCodeLabelSerializer()
+    genre_national = ApiParticulierVehiculeCodeLabelSerializer()
+    cylindree = serializers.IntegerField()
+    type_carburant = ApiParticulierVehiculeCodeLabelSerializer()
+    taux_co2 = serializers.IntegerField()
+    classe_environnementale = ApiParticulierVehiculeCodeLabelSerializer()
+
+
+class ApiParticulierVehiculeDonneesImmatriculationSerializer(serializers.Serializer):
+    numero_immatriculation = serializers.CharField()
+    date_premiere_immatriculation = serializers.CharField()
+    statut_location = ApiParticulierVehiculeCodeLabelSerializer()
+
+
+class ApiParticulierVehiculeAdresseSerializer(serializers.Serializer):
+    complement_information = serializers.CharField(allow_null=True)
+    num_voie = serializers.CharField()
+    type_voie = serializers.CharField()
+    libelle_voie = serializers.CharField()
+    code_postal_ville = serializers.CharField()
+    libelle_commune = serializers.CharField()
+    lieu_dit = serializers.CharField(allow_null=True)
+    etage_escalier_appartement = serializers.CharField(allow_null=True)
+    extension = serializers.CharField(allow_null=True)
+    pays = serializers.CharField()
+
+
+class ApiParticulierVehiculeIdentiteSerializer(serializers.Serializer):
+    nom = serializers.CharField()
+    prenom = serializers.CharField()
+    sexe_etat_civil = serializers.CharField()
+    annee_date_naissance = serializers.IntegerField()
+    mois_date_naissance = serializers.IntegerField()
+    jour_date_naissance = serializers.IntegerField()
+    code_departement_naissance = serializers.CharField()
+
+
+class ApiParticulierVehiculeSerializer(serializers.Serializer):
+    identite_particulier = ApiParticulierVehiculeIdentiteSerializer()
+    adresse_particulier = ApiParticulierVehiculeAdresseSerializer()
+    statut_rattachement = serializers.CharField()
+    donnees_immatriculation_vehicule = ApiParticulierVehiculeDonneesImmatriculationSerializer()
+    caracteristiques_techniques_vehicule = (
+        ApiParticulierVehiculeCaracteristiquesTechniquesSerializer()
+    )
+
+
+# many=False ?
