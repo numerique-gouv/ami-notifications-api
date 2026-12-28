@@ -8,7 +8,7 @@
     id: string;
     label: string;
     isChecked: boolean;
-    isLastChild: boolean;
+    isLastChild?: boolean;
     onChangeAction: (id: string, checked: boolean) => void;
     onRemoveAction?: (id: string) => void;
     tags?: ToggleTag[];
@@ -18,7 +18,7 @@
     id,
     label,
     isChecked,
-    isLastChild,
+    isLastChild = false,
     onChangeAction,
     onRemoveAction,
     tags = [],
@@ -27,7 +27,7 @@
 
   // universes description
 
-  const universesDescription = {
+  const universesDescription: Record<string, string> = {
     'particulier-employeur':
       'Recours à domicile à une garde d’enfant, une aide ménagère etc.',
     association: 'Membre du bureau',

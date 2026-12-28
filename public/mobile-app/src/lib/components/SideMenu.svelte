@@ -5,10 +5,10 @@
 
   interface Props {
     items: Item[];
-    className: string;
+    className?: string;
   }
 
-  let { sideMenus, className } = $props();
+  let { sideMenus, className = '' } = $props();
 </script>
 
 <div>

@@ -84,7 +84,7 @@ export class AutoPromo {
       'Gagnez du temps',
       'En utilisant vos données administratives',
       '',
-      'contract.svg',
+      'document/contract',
       'PersonalDataConsentModal'
     );
   }
@@ -98,7 +98,7 @@ export class AutoPromo {
       'Renseignez votre adresse',
       'Gagnez du temps en la renseignant une seule fois',
       '/#/profile/addresses/edit-address',
-      'house.svg',
+      'buildings/house',
       null
     );
   }
@@ -121,7 +121,7 @@ export class AutoPromo {
       'Opération Tranquillité Vacances',
       'Protégez votre domicile pendant votre absence',
       `/#/services/service/psl/OperationTranquilliteVacances?date=${dateToISO(startDate)}`,
-      'luggage.svg',
+      'map/luggage',
       null
     );
   }
