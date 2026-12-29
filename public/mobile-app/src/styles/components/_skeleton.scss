@@ -1,0 +1,31 @@
+@keyframes skeletonSpinner {
+	0%,
+	100% {
+		opacity: 0.4;
+	}
+	50% {
+		opacity: 1;
+	}
+}
+
+.skeleton {
+	.line,
+	.line1,
+	.line2,
+	.icon,
+	.tag,
+	.date {
+		animation: skeletonSpinner 1s ease-in-out infinite;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.line,
+	.line1,
+	.line2,
+	.icon,
+	.tag,
+	.date {
+		animation: none;
+	}
+}
