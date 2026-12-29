@@ -105,27 +105,27 @@
         <li role="presentation">
           <button
             type="button"
-            id="tab-6497"
+            id="tab-6496"
             class="fr-tabs__tab fr-m-0 fr-text--sm fr-text--regular"
             tabindex="0"
             role="tab"
             aria-selected="true"
-            aria-controls="tab-6497-panel"
+            aria-controls="tab-6496-panel"
           >
-            Démarches et outils
+            Se laisser guider
           </button>
         </li>
         <li role="presentation">
           <button
             type="button"
-            id="tab-6496"
+            id="tab-6497"
             class="fr-tabs__tab fr-m-0 fr-text--sm fr-text--regular"
             tabindex="-1"
             role="tab"
             aria-selected="false"
-            aria-controls="tab-6496-panel"
+            aria-controls="tab-6497-panel"
           >
-            Trouver de l’aide
+            Faire une démarche
           </button>
         </li>
       </ul>
@@ -137,44 +137,7 @@
         tabindex="0"
       >
         <div class="services--container" data-testid="services">
-          {#if services && services.hasAnyUniverses()}
-            <div class="am-univers-flex-btw">
-              <h2 class="fr-h5 fr-mb-0">Pour moi</h2>
-              <div class="universes-set">
-                <button
-                  type="button"
-                  class="fr-btn fr-btn--tertiary fr-icon-settings-3-line fr-btn--icon-left"
-                  onclick={goToUniversesPreferences}
-                  data-testid="set-universes"
-                  aria-label="Choisir mes univers"
-                  disabled={!universesEntries.length}
-                >
-                  Gérer
-                </button>
-              </div>
-            </div>
-            {#if universesEntries.length}
-              <div data-testid="universes">
-                <SideMenu
-                  className="fr-mb-2w am-menu-univers"
-                  sideMenus={universesEntries}
-                />
-              </div>
-            {:else}
-              <div class="fr-mb-2w fr-pt-2w universes-init">
-                <button
-                  type="button"
-                  class="fr-btn fr-btn--lg fr-btn--secondary"
-                  onclick={goToUniversesPreferences}
-                  data-testid="init-universes"
-                  aria-label="Choisir mes univers"
-                >
-                  Préciser ma situation
-                </button>
-              </div>
-            {/if}
-            <h2 class="fr-h5 fr-mb-0">Pour tout le monde</h2>
-          {/if}
+          <h2 class="fr-h5 fr-mb-0">Toutes les démarches</h2>
           <nav
             class="fr-sidemenu am-sidemenu services-sidemenu"
             aria-labelledby="fr-sidemenu-title"
@@ -216,31 +179,42 @@
         tabindex="0"
         data-testid="sos"
       >
-        <h2 class="fr-h5 fr-mb-2w fr-pt-1w">SOS, j’ai un problème !</h2>
-        {#if services && services.sos.length}
-          <div class="am-container-sos">
-            {#each services.sos as sos}
+        {#if services && services.hasAnyUniverses()}
+          <div class="am-univers-flex-btw">
+            <h2 class="fr-h5 fr-mb-0">Pour moi</h2>
+            <div class="universes-set">
               <button
                 type="button"
-                class="fr-tag fr-mb-2w fr-mr-1w {sos.icon} {sos.icon ? 'fr-tag--icon-left': ''}"
-                data-testid="service-{sos.id}"
-                onclick={()=> goToService(sos)}
+                class="fr-btn fr-btn--tertiary fr-icon-settings-3-line fr-btn--icon-left"
+                onclick={goToUniversesPreferences}
+                data-testid="set-universes"
+                aria-label="Choisir mes univers"
+                disabled={!universesEntries.length}
               >
-                {sos.title}
+                Gérer
               </button>
-            {/each}
+            </div>
           </div>
-        {/if}
-        {#if PUBLIC_SP_ORIENTEUR_URL}
-          <p class="fr-mb-4w">
-            <button
-              type="button"
-              class="fr-link fr-icon-arrow-right-line fr-link--icon-right am-link-bordered"
-              onclick={()=> AMIGoto(PUBLIC_SP_ORIENTEUR_URL)}
-            >
-              J’ai besoin d’aide sur un autre sujet
-            </button>
-          </p>
+          {#if universesEntries.length}
+            <div data-testid="universes">
+              <SideMenu
+                className="fr-mb-2w am-menu-univers"
+                sideMenus={universesEntries}
+              />
+            </div>
+          {:else}
+            <div class="fr-mb-2w fr-pt-2w universes-init">
+              <button
+                type="button"
+                class="fr-btn fr-btn--lg fr-btn--secondary"
+                onclick={goToUniversesPreferences}
+                data-testid="init-universes"
+                aria-label="Choisir mes univers"
+              >
+                Préciser ma situation
+              </button>
+            </div>
+          {/if}
         {/if}
 
         <h2 class="fr-h5 fr-mb-1w">Comment faire si ... ?</h2>
@@ -269,6 +243,33 @@
             </ul>
           </div>
         </nav>
+
+        <h2 class="fr-h5 fr-mb-2w fr-pt-1w">SOS, j’ai un problème !</h2>
+        {#if services && services.sos.length}
+          <div class="am-container-sos">
+            {#each services.sos as sos}
+              <button
+                type="button"
+                class="fr-tag fr-mb-2w fr-mr-1w {sos.icon} {sos.icon ? 'fr-tag--icon-left': ''}"
+                data-testid="service-{sos.id}"
+                onclick={()=> goToService(sos)}
+              >
+                {sos.title}
+              </button>
+            {/each}
+          </div>
+        {/if}
+        {#if PUBLIC_SP_ORIENTEUR_URL}
+          <p class="fr-mb-4w">
+            <button
+              type="button"
+              class="fr-link fr-icon-arrow-right-line fr-link--icon-right am-link-bordered"
+              onclick={()=> AMIGoto(PUBLIC_SP_ORIENTEUR_URL)}
+            >
+              J’ai besoin d’aide sur un autre sujet
+            </button>
+          </p>
+        {/if}
 
         {#if PUBLIC_SP_ANNUAIRE_URL}
           <h2 class="fr-h5">Je recherche un service public, une administration </h2>
