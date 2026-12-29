@@ -450,6 +450,7 @@ describe('/FollowupItemDetailHeader.svelte', () => {
       'last message title',
       'external-url',
       'icon',
+      [],
       true
     );
     const services = new Services();
@@ -501,6 +502,7 @@ describe('/FollowupItemDetailHeader.svelte', () => {
       'last message title',
       'external-url',
       'icon',
+      [],
       false
     );
     const services = new Services();

@@ -6,8 +6,10 @@ import * as nativeInfosMethods from '$lib/bridges/nativeInfos';
 import {
   buildServices,
   buildServicesFromLocalStorage,
+  Organism,
   Services,
   ServicesItem,
+  Universe,
 } from '$lib/services';
 import { userStore } from '$lib/state/User.svelte';
 import { mockAddress, mockUserInfo } from '$tests/utils';
@@ -26,6 +28,7 @@ describe('/services.ts', () => {
           'description',
           'external-url',
           'icon',
+          [],
           false
         );
 
@@ -48,6 +51,7 @@ describe('/services.ts', () => {
           'description',
           'external-url',
           'icon',
+          [],
           false
         );
         const item2 = new ServicesItem(
@@ -59,6 +63,7 @@ describe('/services.ts', () => {
           'description {date}',
           'external-url',
           'icon',
+          [],
           false
         );
 
@@ -84,6 +89,7 @@ describe('/services.ts', () => {
           'description',
           'external-url?id_hash_fc={fc_hash}',
           'icon',
+          [],
           false
         );
 
@@ -104,6 +110,7 @@ describe('/services.ts', () => {
           'description',
           'external-url?id_hash_fc={fc_hash}',
           'icon',
+          [],
           false
         );
 
@@ -127,6 +134,7 @@ describe('/services.ts', () => {
           'description',
           'external-url?id_version={app_version_id}',
           'icon',
+          [],
           false
         );
 
@@ -148,6 +156,7 @@ describe('/services.ts', () => {
           'description',
           'external-url?id_version={app_version_id}',
           'icon',
+          [],
           false
         );
 
@@ -176,6 +185,7 @@ describe('/services.ts', () => {
           'description',
           'external-url?caller={back_param_otv_jwt_token}',
           'icon',
+          [],
           false
         );
 
@@ -216,6 +226,7 @@ describe('/services.ts', () => {
           'description',
           'external-url?caller={back_param_otv_jwt_token}',
           'icon',
+          [],
           false
         );
 
@@ -254,6 +265,7 @@ describe('/services.ts', () => {
           'description',
           'external-url?caller={back_param_otv_jwt_token}',
           'icon',
+          [],
           false
         );
 
@@ -292,6 +304,7 @@ describe('/services.ts', () => {
           'description',
           'external-url?caller={back_param_otv_jwt_token}',
           'icon',
+          [],
           false
         );
 
@@ -317,6 +330,7 @@ describe('/services.ts', () => {
           description: 'Vous partez en vacances ? **Securisez votre logement.**',
           url: 'http://external-url',
           icon: 'icon',
+          universes: [],
           with_silent_login: true,
         };
         const servicesItem2 = {
@@ -328,6 +342,7 @@ describe('/services.ts', () => {
           description: 'Vous déménagez ? **Indiquez votre nouvelle adresse.**',
           url: 'http://external-url',
           icon: 'icon',
+          universes: [],
           with_silent_login: false,
         };
         const servicesItem3 = {
@@ -339,6 +354,7 @@ describe('/services.ts', () => {
           description: 'Vous partez en vacances ? **Securisez votre logement.**',
           url: 'http://external-url',
           icon: 'icon',
+          universes: [],
           with_silent_login: true,
         };
         const servicesItem4 = {
@@ -350,6 +366,7 @@ describe('/services.ts', () => {
           description: 'Vous déménagez ? **Indiquez votre nouvelle adresse.**',
           url: 'http://external-url',
           icon: 'icon',
+          universes: [],
           with_silent_login: false,
         };
         const servicesItem5 = {
@@ -361,6 +378,7 @@ describe('/services.ts', () => {
           description: 'Vous partez en vacances ? **Securisez votre logement.**',
           url: 'http://external-url',
           icon: 'icon',
+          universes: [],
           with_silent_login: true,
         };
         const servicesItem6 = {
@@ -372,12 +390,13 @@ describe('/services.ts', () => {
           description: 'Vous déménagez ? **Indiquez votre nouvelle adresse.**',
           url: 'http://external-url',
           icon: 'icon',
+          universes: [],
           with_silent_login: false,
         };
 
         // When
         const services = new Services({
-          internal: [
+          items: [
             servicesItem1,
             servicesItem2,
             servicesItem3,
@@ -385,6 +404,7 @@ describe('/services.ts', () => {
             servicesItem5,
             servicesItem6,
           ],
+          universes: [],
         });
 
         // Then
@@ -400,6 +420,7 @@ describe('/services.ts', () => {
               'Vous déménagez ? **Indiquez votre nouvelle adresse.**',
               'http://external-url',
               'icon',
+              [],
               false
             )
           )
@@ -415,6 +436,7 @@ describe('/services.ts', () => {
               'Vous partez en vacances ? **Securisez votre logement.**',
               'http://external-url',
               'icon',
+              [],
               true
             )
           )
@@ -431,6 +453,7 @@ describe('/services.ts', () => {
               'Vous déménagez ? **Indiquez votre nouvelle adresse.**',
               'http://external-url',
               'icon',
+              [],
               false
             )
           )
@@ -446,6 +469,7 @@ describe('/services.ts', () => {
               'Vous partez en vacances ? **Securisez votre logement.**',
               'http://external-url',
               'icon',
+              [],
               true
             )
           )
@@ -462,6 +486,7 @@ describe('/services.ts', () => {
               'Vous déménagez ? **Indiquez votre nouvelle adresse.**',
               'http://external-url',
               'icon',
+              [],
               false
             )
           )
@@ -477,8 +502,62 @@ describe('/services.ts', () => {
               'Vous partez en vacances ? **Securisez votre logement.**',
               'http://external-url',
               'icon',
+              [],
               true
             )
+          )
+        ).toBe(true);
+      });
+      test('should order universes', async () => {
+        // Given
+        const universe1 = {
+          id: 'id1',
+          title: 'Univers 1',
+          pictogram: 'picto-1',
+          organisms: [],
+        };
+        const universe2 = {
+          id: 'id2',
+          title: 'Univers 2',
+          pictogram: 'picto-2',
+          organisms: [],
+        };
+        const universe3 = {
+          id: 'id3',
+          title: 'Univers 3',
+          pictogram: 'picto-3',
+          organisms: [
+            {
+              title: 'Organisme 1',
+              url: 'url-1',
+            },
+            {
+              title: 'Organisme 2',
+              url: 'url-2',
+            },
+          ],
+        };
+
+        // When
+        const services = new Services({
+          items: [],
+          universes: [universe1, universe3, universe2],
+        });
+
+        // Then
+        expect(services.universes.length).equal(3);
+        expect(
+          services.universes[0].equals(new Universe('id1', 'Univers 1', 'picto-1', []))
+        ).toBe(true);
+        expect(
+          services.universes[1].equals(new Universe('id2', 'Univers 2', 'picto-2', []))
+        ).toBe(true);
+        expect(
+          services.universes[2].equals(
+            new Universe('id3', 'Univers 3', 'picto-3', [
+              new Organism('Organisme 1', 'url-1'),
+              new Organism('Organisme 2', 'url-2'),
+            ])
           )
         ).toBe(true);
       });
@@ -495,13 +574,15 @@ describe('/services.ts', () => {
           description: 'Vous partez en vacances ? **Securisez votre logement.**',
           url: 'http://external-url',
           icon: 'icon',
+          universes: [],
           with_silent_login: true,
         };
         const addAll = vi.spyOn(MiniSearch.prototype, 'addAll');
 
         // When
         const services = new Services({
-          internal: [servicesItem],
+          items: [servicesItem],
+          universes: [],
         });
         const result = services.search('Opération');
 
@@ -521,6 +602,7 @@ describe('/services.ts', () => {
               'Vous partez en vacances ? **Securisez votre logement.**',
               'http://external-url',
               'icon',
+              [],
               true
             )
           )
@@ -540,12 +622,14 @@ describe('/services.ts', () => {
           description: 'Vous partez en vacances ? **Securisez votre logement.**',
           url: 'http://external-url',
           icon: 'icon',
+          universes: [],
           with_silent_login: true,
         };
 
         // When
         new Services({
-          internal: [servicesItem],
+          items: [servicesItem],
+          universes: [],
         }); // no error
         spy.mockRestore();
       });
@@ -560,16 +644,19 @@ describe('/services.ts', () => {
           description: 'Vous partez en vacances ? **Securisez votre logement.**',
           url: 'http://external-url',
           icon: 'icon',
+          universes: [],
           with_silent_login: true,
         };
         new Services({
-          internal: [servicesItem],
+          items: [servicesItem],
+          universes: [],
         }); // populate cache
         const addAll = vi.spyOn(MiniSearch.prototype, 'addAll');
 
         // When
         const services = new Services({
-          internal: [servicesItem],
+          items: [servicesItem],
+          universes: [],
         });
         const result = services.search('Opération');
 
@@ -589,6 +676,7 @@ describe('/services.ts', () => {
               'Vous partez en vacances ? **Securisez votre logement.**',
               'http://external-url',
               'icon',
+              [],
               true
             )
           )
@@ -606,13 +694,15 @@ describe('/services.ts', () => {
           description: 'Vous partez en vacances ? **Securisez votre logement.**',
           url: 'http://external-url',
           icon: 'icon',
+          universes: [],
           with_silent_login: true,
         };
         const addAll = vi.spyOn(MiniSearch.prototype, 'addAll');
 
         // When
         const services = new Services({
-          internal: [servicesItem],
+          items: [servicesItem],
+          universes: [],
         });
         const result = services.search('Opération');
 
@@ -632,6 +722,7 @@ describe('/services.ts', () => {
               'Vous partez en vacances ? **Securisez votre logement.**',
               'http://external-url',
               'icon',
+              [],
               true
             )
           )
@@ -650,6 +741,7 @@ describe('/services.ts', () => {
           description: 'Vous partez en vacances ? **Securisez votre logement.**',
           url: 'http://external-url',
           icon: 'icon',
+          universes: [],
           with_silent_login: true,
         };
         const servicesItem2 = {
@@ -661,6 +753,7 @@ describe('/services.ts', () => {
           description: 'Vous déménagez ? **Indiquez votre nouvelle adresse.**',
           url: 'http://external-url',
           icon: 'icon',
+          universes: [],
           with_silent_login: false,
         };
         const servicesItem3 = {
@@ -672,6 +765,7 @@ describe('/services.ts', () => {
           description: 'Vous déménagez ? **Indiquez votre nouvelle adresse.**',
           url: 'http://external-url',
           icon: 'icon',
+          universes: [],
           with_silent_login: false,
         };
         const servicesItem4 = {
@@ -683,6 +777,7 @@ describe('/services.ts', () => {
           description: 'Vous partez en vacances ? **Securisez votre logement.**',
           url: 'http://external-url',
           icon: 'icon',
+          universes: [],
           with_silent_login: true,
         };
         const servicesItem5 = {
@@ -694,6 +789,7 @@ describe('/services.ts', () => {
           description: 'Vous partez en vacances ? **Securisez votre logement.**',
           url: 'http://external-url',
           icon: 'icon',
+          universes: [],
           with_silent_login: true,
         };
         const servicesItem6 = {
@@ -705,10 +801,11 @@ describe('/services.ts', () => {
           description: 'Vous partez en vacances ? **Securisez votre logement.**',
           url: 'http://external-url',
           icon: 'icon',
+          universes: [],
           with_silent_login: true,
         };
         const services = new Services({
-          internal: [
+          items: [
             servicesItem1,
             servicesItem2,
             servicesItem3,
@@ -716,6 +813,7 @@ describe('/services.ts', () => {
             servicesItem5,
             servicesItem6,
           ],
+          universes: [],
         });
 
         // When
@@ -739,6 +837,7 @@ describe('/services.ts', () => {
               'Vous partez en vacances ? **Securisez votre logement.**',
               'http://external-url',
               'icon',
+              [],
               true
             )
           )
@@ -759,10 +858,385 @@ describe('/services.ts', () => {
               'Vous partez en vacances ? **Securisez votre logement.**',
               'http://external-url',
               'icon',
+              [],
               true
             )
           )
         ).toBe(true);
+      });
+    });
+    describe('findUniverse', () => {
+      test('should return only one matching universe', async () => {
+        // Given
+        const universe1 = {
+          id: 'id1',
+          title: 'Univers 1',
+          pictogram: 'picto-1',
+          organisms: [],
+        };
+        const universe2 = {
+          id: 'id2',
+          title: 'Univers 2',
+          pictogram: 'picto-2',
+          organisms: [],
+        };
+        const universe3 = {
+          id: 'id2',
+          title: 'Univers 3',
+          pictogram: 'picto-3',
+          organisms: [],
+        };
+        const services = new Services({
+          items: [],
+          universes: [universe1, universe2, universe3],
+        });
+
+        // When
+        const find1 = services.findUniverse('id1');
+        const find2 = services.findUniverse('id2');
+        const find3 = services.findUniverse('unknown');
+
+        // Then
+        expect(find1).not.toBeNull();
+        expect(find1?.equals(new Universe('id1', 'Univers 1', 'picto-1', []))).toBe(
+          true
+        );
+        expect(find2).toBeNull();
+        expect(find3).toBeNull();
+      });
+    });
+    describe('getCatalogForUniverse', () => {
+      test('should get catalog of the universe', async () => {
+        // Given
+        const universe1 = {
+          id: 'universe-1',
+          title: 'Univers 1',
+          pictogram: 'picto-1',
+          organisms: [],
+        };
+        const universe2 = {
+          id: 'universe-2',
+          title: 'Univers 2',
+          pictogram: 'picto-2',
+          organisms: [],
+        };
+        const universe3 = {
+          id: 'universe-3',
+          title: 'Univers 3',
+          pictogram: 'picto-3',
+          organisms: [],
+        };
+        const universe4 = {
+          id: 'universe-4',
+          title: 'Univers 4',
+          pictogram: 'picto-4',
+          organisms: [],
+        };
+        const servicesItem1 = {
+          partner_id: 'psl',
+          item_type: 'Service1',
+          kind: 'catalog',
+          title: 'title',
+          service_name: 'service name',
+          description: 'description',
+          url: 'http://external-url',
+          icon: 'icon',
+          universes: ['universe-1', 'universe-2'],
+          with_silent_login: true,
+        };
+        const servicesItem2 = {
+          partner_id: 'dinum-dn',
+          item_type: 'Service2',
+          kind: 'catalog',
+          title: 'title',
+          service_name: 'service name',
+          description: 'description',
+          url: 'http://external-url',
+          icon: 'icon',
+          universes: ['universe-1', 'universe-3'],
+          with_silent_login: false,
+        };
+        const servicesItem3 = {
+          partner_id: 'dinum-dn',
+          item_type: 'Service3',
+          kind: 'catalog',
+          title: 'title',
+          service_name: 'service name',
+          description: 'description',
+          url: 'http://external-url',
+          icon: 'icon',
+          universes: [],
+          with_silent_login: false,
+        };
+        const servicesItem4 = {
+          partner_id: 'psl',
+          item_type: 'Service4',
+          kind: 'sos',
+          title: 'title',
+          service_name: 'service name',
+          description: 'description',
+          url: 'http://external-url',
+          icon: 'icon',
+          universes: ['universe-1', 'universe-2'],
+          with_silent_login: true,
+        };
+        const servicesItem5 = {
+          partner_id: 'dinum-dn',
+          item_type: 'Service5',
+          kind: 'sos',
+          title: 'title',
+          service_name: 'service name',
+          description: 'description',
+          url: 'http://external-url',
+          icon: 'icon',
+          universes: ['universe-1', 'universe-3'],
+          with_silent_login: false,
+        };
+        const servicesItem6 = {
+          partner_id: 'dinum-dn',
+          item_type: 'Service6',
+          kind: 'sos',
+          title: 'title',
+          service_name: 'service name',
+          description: 'description',
+          url: 'http://external-url',
+          icon: 'icon',
+          universes: [],
+          with_silent_login: false,
+        };
+        const servicesItem7 = {
+          partner_id: 'psl',
+          item_type: 'Service7',
+          kind: 'steps',
+          title: 'title',
+          service_name: 'service name',
+          description: 'description',
+          url: 'http://external-url',
+          icon: 'icon',
+          universes: ['universe-1', 'universe-2'],
+          with_silent_login: true,
+        };
+        const servicesItem8 = {
+          partner_id: 'dinum-dn',
+          item_type: 'Service8',
+          kind: 'steps',
+          title: 'title',
+          service_name: 'service name',
+          description: 'description',
+          url: 'http://external-url',
+          icon: 'icon',
+          universes: ['universe-1', 'universe-3'],
+          with_silent_login: false,
+        };
+        const servicesItem9 = {
+          partner_id: 'dinum-dn',
+          item_type: 'Service9',
+          kind: 'steps',
+          title: 'title',
+          service_name: 'service name',
+          description: 'description',
+          url: 'http://external-url',
+          icon: 'icon',
+          universes: [],
+          with_silent_login: false,
+        };
+        const services = new Services({
+          items: [
+            servicesItem1,
+            servicesItem2,
+            servicesItem3,
+            servicesItem4,
+            servicesItem5,
+            servicesItem6,
+            servicesItem7,
+            servicesItem8,
+            servicesItem9,
+          ],
+          universes: [universe1, universe2, universe3, universe4],
+        });
+
+        // When
+        const catalog1 = services.getCatalogForUniverse('universe-1');
+        const catalog2 = services.getCatalogForUniverse('universe-2');
+        const catalog3 = services.getCatalogForUniverse('universe-3');
+        const catalog4 = services.getCatalogForUniverse('universe-4');
+
+        // Then
+        expect(catalog1.length).toEqual(2);
+        expect(catalog1[0].id).toEqual('catalog:psl:Service1');
+        expect(catalog1[1].id).toEqual('catalog:dinum-dn:Service2');
+        expect(catalog2.length).toEqual(1);
+        expect(catalog2[0].id).toEqual('catalog:psl:Service1');
+        expect(catalog3.length).toEqual(1);
+        expect(catalog3[0].id).toEqual('catalog:dinum-dn:Service2');
+        expect(catalog4.length).toEqual(0);
+      });
+    });
+    describe('getStepsForUniverse', () => {
+      test('should get steps of the universe', async () => {
+        // Given
+        const universe1 = {
+          id: 'universe-1',
+          title: 'Univers 1',
+          pictogram: 'picto-1',
+          organisms: [],
+        };
+        const universe2 = {
+          id: 'universe-2',
+          title: 'Univers 2',
+          pictogram: 'picto-2',
+          organisms: [],
+        };
+        const universe3 = {
+          id: 'universe-3',
+          title: 'Univers 3',
+          pictogram: 'picto-3',
+          organisms: [],
+        };
+        const universe4 = {
+          id: 'universe-4',
+          title: 'Univers 4',
+          pictogram: 'picto-4',
+          organisms: [],
+        };
+        const servicesItem1 = {
+          partner_id: 'psl',
+          item_type: 'Service1',
+          kind: 'catalog',
+          title: 'title',
+          service_name: 'service name',
+          description: 'description',
+          url: 'http://external-url',
+          icon: 'icon',
+          universes: ['universe-1', 'universe-2'],
+          with_silent_login: true,
+        };
+        const servicesItem2 = {
+          partner_id: 'dinum-dn',
+          item_type: 'Service2',
+          kind: 'catalog',
+          title: 'title',
+          service_name: 'service name',
+          description: 'description',
+          url: 'http://external-url',
+          icon: 'icon',
+          universes: ['universe-1', 'universe-3'],
+          with_silent_login: false,
+        };
+        const servicesItem3 = {
+          partner_id: 'dinum-dn',
+          item_type: 'Service3',
+          kind: 'catalog',
+          title: 'title',
+          service_name: 'service name',
+          description: 'description',
+          url: 'http://external-url',
+          icon: 'icon',
+          universes: [],
+          with_silent_login: false,
+        };
+        const servicesItem4 = {
+          partner_id: 'psl',
+          item_type: 'Service4',
+          kind: 'sos',
+          title: 'title',
+          service_name: 'service name',
+          description: 'description',
+          url: 'http://external-url',
+          icon: 'icon',
+          universes: ['universe-1', 'universe-2'],
+          with_silent_login: true,
+        };
+        const servicesItem5 = {
+          partner_id: 'dinum-dn',
+          item_type: 'Service5',
+          kind: 'sos',
+          title: 'title',
+          service_name: 'service name',
+          description: 'description',
+          url: 'http://external-url',
+          icon: 'icon',
+          universes: ['universe-1', 'universe-3'],
+          with_silent_login: false,
+        };
+        const servicesItem6 = {
+          partner_id: 'dinum-dn',
+          item_type: 'Service6',
+          kind: 'sos',
+          title: 'title',
+          service_name: 'service name',
+          description: 'description',
+          url: 'http://external-url',
+          icon: 'icon',
+          universes: [],
+          with_silent_login: false,
+        };
+        const servicesItem7 = {
+          partner_id: 'psl',
+          item_type: 'Service7',
+          kind: 'steps',
+          title: 'title',
+          service_name: 'service name',
+          description: 'description',
+          url: 'http://external-url',
+          icon: 'icon',
+          universes: ['universe-1', 'universe-2'],
+          with_silent_login: true,
+        };
+        const servicesItem8 = {
+          partner_id: 'dinum-dn',
+          item_type: 'Service8',
+          kind: 'steps',
+          title: 'title',
+          service_name: 'service name',
+          description: 'description',
+          url: 'http://external-url',
+          icon: 'icon',
+          universes: ['universe-1', 'universe-3'],
+          with_silent_login: false,
+        };
+        const servicesItem9 = {
+          partner_id: 'dinum-dn',
+          item_type: 'Service9',
+          kind: 'steps',
+          title: 'title',
+          service_name: 'service name',
+          description: 'description',
+          url: 'http://external-url',
+          icon: 'icon',
+          universes: [],
+          with_silent_login: false,
+        };
+        const services = new Services({
+          items: [
+            servicesItem1,
+            servicesItem2,
+            servicesItem3,
+            servicesItem4,
+            servicesItem5,
+            servicesItem6,
+            servicesItem7,
+            servicesItem8,
+            servicesItem9,
+          ],
+          universes: [universe1, universe2, universe3, universe4],
+        });
+
+        // When
+        const steps1 = services.getStepsForUniverse('universe-1');
+        const steps2 = services.getStepsForUniverse('universe-2');
+        const steps3 = services.getStepsForUniverse('universe-3');
+        const steps4 = services.getStepsForUniverse('universe-4');
+
+        // Then
+        expect(steps1.length).toEqual(2);
+        expect(steps1[0].id).toEqual('steps:psl:Service7');
+        expect(steps1[1].id).toEqual('steps:dinum-dn:Service8');
+        expect(steps2.length).toEqual(1);
+        expect(steps2[0].id).toEqual('steps:psl:Service7');
+        expect(steps3.length).toEqual(1);
+        expect(steps3[0].id).toEqual('steps:dinum-dn:Service8');
+        expect(steps4.length).toEqual(0);
       });
     });
   });
@@ -778,6 +1252,7 @@ describe('/services.ts', () => {
         description: 'Vous partez en vacances ? **Securisez votre logement.**',
         url: 'http://external-url',
         icon: 'icon',
+        universes: [],
         with_silent_login: true,
       };
       const servicesItem2 = {
@@ -789,6 +1264,7 @@ describe('/services.ts', () => {
         description: 'Vous partez en vacances ? **Securisez votre logement.**',
         url: 'http://external-url',
         icon: 'icon',
+        universes: [],
         with_silent_login: true,
       };
       const servicesItem3 = {
@@ -800,10 +1276,18 @@ describe('/services.ts', () => {
         description: 'Vous partez en vacances ? **Securisez votre logement.**',
         url: 'http://external-url',
         icon: 'icon',
+        universes: [],
         with_silent_login: true,
       };
+      const universe1 = {
+        id: 'id1',
+        title: 'Univers 1',
+        pictogram: 'picto-1',
+        organisms: [],
+      };
       const spy = vi.spyOn(apiServicesMethods, 'retrieveServices').mockResolvedValue({
-        internal: [servicesItem1, servicesItem2, servicesItem3],
+        items: [servicesItem1, servicesItem2, servicesItem3],
+        universes: [universe1],
       });
 
       // When
@@ -824,6 +1308,7 @@ describe('/services.ts', () => {
             'Vous partez en vacances ? **Securisez votre logement.**',
             'http://external-url',
             'icon',
+            [],
             true
           )
         )
@@ -840,6 +1325,7 @@ describe('/services.ts', () => {
             'Vous partez en vacances ? **Securisez votre logement.**',
             'http://external-url',
             'icon',
+            [],
             true
           )
         )
@@ -856,9 +1342,14 @@ describe('/services.ts', () => {
             'Vous partez en vacances ? **Securisez votre logement.**',
             'http://external-url',
             'icon',
+            [],
             true
           )
         )
+      ).toBe(true);
+      expect(services.universes.length).equal(1);
+      expect(
+        services.universes[0].equals(new Universe('id1', 'Univers 1', 'picto-1', []))
       ).toBe(true);
     });
   });
@@ -866,7 +1357,6 @@ describe('/services.ts', () => {
     test('should init services with data from localStorage when localStorage has data', async () => {
       // Given
       const apiServicesData = {
-        status: 'success',
         items: [
           {
             partner_id: 'psl',
@@ -877,6 +1367,7 @@ describe('/services.ts', () => {
             description: 'Vous partez en vacances ? **Securisez votre logement.**',
             url: 'http://external-url',
             icon: 'icon',
+            universes: [],
             with_silent_login: true,
             created_at: '2026-02-23T17:24:00Z',
             updated_at: '2026-02-24T17:24:00Z',
@@ -890,6 +1381,7 @@ describe('/services.ts', () => {
             description: 'Vous partez en vacances ? **Securisez votre logement.**',
             url: 'http://external-url',
             icon: 'icon',
+            universes: [],
             with_silent_login: true,
             created_at: '2026-01-26T17:24:00Z',
             updated_at: '2026-01-27T17:24:00Z',
@@ -903,18 +1395,23 @@ describe('/services.ts', () => {
             description: 'Vous partez en vacances ? **Securisez votre logement.**',
             url: 'http://external-url',
             icon: 'icon',
+            universes: [],
             with_silent_login: true,
             created_at: '2026-01-20T17:24:00Z',
             updated_at: '2026-01-21T17:24:00Z',
           },
         ],
-        expires_at: new Date(Date.now() + 60 * 60 * 24),
+        universes: [
+          {
+            id: 'id1',
+            title: 'Univers 1',
+            pictogram: 'picto-1',
+            organisms: [],
+          },
+        ],
       };
 
-      window.localStorage.setItem(
-        'internal_services_source',
-        JSON.stringify(apiServicesData)
-      );
+      window.localStorage.setItem('services_source', JSON.stringify(apiServicesData));
 
       const spy = vi.spyOn(apiServicesMethods, 'retrieveServices');
 
@@ -936,6 +1433,7 @@ describe('/services.ts', () => {
             'Vous partez en vacances ? **Securisez votre logement.**',
             'http://external-url',
             'icon',
+            [],
             true
           )
         )
@@ -952,6 +1450,7 @@ describe('/services.ts', () => {
             'Vous partez en vacances ? **Securisez votre logement.**',
             'http://external-url',
             'icon',
+            [],
             true
           )
         )
@@ -968,9 +1467,14 @@ describe('/services.ts', () => {
             'Vous partez en vacances ? **Securisez votre logement.**',
             'http://external-url',
             'icon',
+            [],
             true
           )
         )
+      ).toBe(true);
+      expect(services.universes.length).equal(1);
+      expect(
+        services.universes[0].equals(new Universe('id1', 'Univers 1', 'picto-1', []))
       ).toBe(true);
     });
 
@@ -987,6 +1491,7 @@ describe('/services.ts', () => {
         description: 'Vous partez en vacances ? **Securisez votre logement.**',
         url: 'http://external-url',
         icon: 'icon',
+        universes: [],
         with_silent_login: true,
       };
       const servicesItem2 = {
@@ -998,6 +1503,7 @@ describe('/services.ts', () => {
         description: 'Vous partez en vacances ? **Securisez votre logement.**',
         url: 'http://external-url',
         icon: 'icon',
+        universes: [],
         with_silent_login: true,
       };
       const servicesItem3 = {
@@ -1009,10 +1515,18 @@ describe('/services.ts', () => {
         description: 'Vous partez en vacances ? **Securisez votre logement.**',
         url: 'http://external-url',
         icon: 'icon',
+        universes: [],
         with_silent_login: true,
       };
+      const universe1 = {
+        id: 'id1',
+        title: 'Univers 1',
+        pictogram: 'picto-1',
+        organisms: [],
+      };
       const spy = vi.spyOn(apiServicesMethods, 'retrieveServices').mockResolvedValue({
-        internal: [servicesItem1, servicesItem2, servicesItem3],
+        items: [servicesItem1, servicesItem2, servicesItem3],
+        universes: [universe1],
       });
 
       // When
@@ -1033,6 +1547,7 @@ describe('/services.ts', () => {
             'Vous partez en vacances ? **Securisez votre logement.**',
             'http://external-url',
             'icon',
+            [],
             true
           )
         )
@@ -1049,6 +1564,7 @@ describe('/services.ts', () => {
             'Vous partez en vacances ? **Securisez votre logement.**',
             'http://external-url',
             'icon',
+            [],
             true
           )
         )
@@ -1065,9 +1581,14 @@ describe('/services.ts', () => {
             'Vous partez en vacances ? **Securisez votre logement.**',
             'http://external-url',
             'icon',
+            [],
             true
           )
         )
+      ).toBe(true);
+      expect(services.universes.length).equal(1);
+      expect(
+        services.universes[0].equals(new Universe('id1', 'Univers 1', 'picto-1', []))
       ).toBe(true);
     });
   });

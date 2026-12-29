@@ -1,6 +1,7 @@
 <script lang="ts">
   import { AMIGoto } from '$lib/ami-navigation';
   import { AutoPromoItem as Item } from '$lib/auto-promo';
+  import Pictogram from '$lib/components/Pictogram.svelte';
 
   interface Props {
     item: Item;
@@ -14,12 +15,10 @@
   class="am-blue fr-enlarge-button fr-p-2w fr-background-contrast--blue-france {className}"
 >
   <div>
-    <div
-      id="am-splide-img-{item.image}"
-      class="am-blue__img fr-mb-1w"
-      data-fr-inject-svg="true"
-    >
-      <img class="am-icon" aria-hidden="true" src="/remixicons/{item.image}" alt="">
+    <div class="am-blue__img fr-mb-1w">
+      {#if item.image}
+        <Pictogram id={item.image} />
+      {/if}
     </div>
     <h3 class="fr-mb-0 fr-text--md fr-text-label--blue-france">
       {#if item.link}

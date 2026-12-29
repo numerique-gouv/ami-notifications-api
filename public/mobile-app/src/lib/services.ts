@@ -5,6 +5,7 @@ import MiniSearch, {
 import type {
   APIServices,
   APIServicesItem,
+  APIUniverse,
   Parameter,
   ParameterKey,
   ServicesItemsParameters,
@@ -133,6 +134,57 @@ const searchOptions: Options<IndexedServicesItem> = {
   },
 };
 
+export class Organism {
+  constructor(
+    private _title: string,
+    private _url: string
+  ) {}
+
+  get title(): string {
+    return this._title;
+  }
+
+  get url(): string {
+    return this._url;
+  }
+}
+
+export class Universe {
+  constructor(
+    private _id: string,
+    private _title: string,
+    private _pictogram: string,
+    private _organisms: Organism[]
+  ) {}
+
+  equals(other: Universe): boolean {
+    if (!(other instanceof Universe)) {
+      return false;
+    }
+    return JSON.stringify(this) === JSON.stringify(other);
+  }
+
+  get id(): string {
+    return this._id;
+  }
+
+  get title(): string {
+    return this._title;
+  }
+
+  get pictogram(): string {
+    return this._pictogram;
+  }
+
+  get organisms(): Organism[] {
+    return this._organisms;
+  }
+
+  get url(): string {
+    return `/#/services/universe/${this.id}`;
+  }
+}
+
 export class ServicesItem {
   constructor(
     private _partner_id: string,
@@ -144,6 +196,7 @@ export class ServicesItem {
     private _description: string,
     private _link: string,
     private _icon: string,
+    private _universes: string[],
 
     private _with_silent_login: boolean
   ) {}
@@ -189,6 +242,10 @@ export class ServicesItem {
 
   get icon(): string | null {
     return this._icon;
+  }
+
+  get universes(): string[] {
+    return this._universes;
   }
 
   get with_silent_login(): boolean {
@@ -271,12 +328,14 @@ export class ServicesItem {
 export class Services {
   private _items: ServicesItem[] = [];
   private _miniSearch: MiniSearch<IndexedServicesItem> | null = null;
+  private _universes: Universe[] = [];
 
   constructor(apiServices: APIServices | null = null) {
-    const internal: APIServicesItem[] = apiServices?.internal || [];
+    const items: APIServicesItem[] = apiServices?.items || [];
+    const universes: APIUniverse[] = apiServices?.universes || [];
 
     // build items
-    internal.forEach((item) => {
+    items.forEach((item) => {
       const servicesItem = this.createServicesItem(item);
       this._items.push(servicesItem);
     });
@@ -286,6 +345,15 @@ export class Services {
 
     // load miniSearch
     this.loadMiniSeach();
+
+    // build universes
+    universes.forEach((universe) => {
+      const universeItem = this.createUniverse(universe);
+      this._universes.push(universeItem);
+    });
+
+    // sort universes by title
+    this._universes.sort((a, b) => a.title.localeCompare(b.title, 'fr'));
   }
 
   private createServicesItem(item: APIServicesItem): ServicesItem {
@@ -298,6 +366,7 @@ export class Services {
       item.description,
       item.url,
       item.icon,
+      item.universes,
       item.with_silent_login
     );
   }
@@ -319,6 +388,15 @@ export class Services {
       }
     }
     this._miniSearch = this.createMiniSearch();
+  }
+
+  private createUniverse(universe: APIUniverse): Universe {
+    const organisms: Organism[] = [];
+    universe.organisms.forEach((organism) => {
+      const organismItem = new Organism(organism.title, organism.url);
+      organisms.push(organismItem);
+    });
+    return new Universe(universe.id, universe.title, universe.pictogram, organisms);
   }
 
   private createMiniSearch(): MiniSearch<IndexedServicesItem> | null {
@@ -349,6 +427,10 @@ export class Services {
 
   get steps(): ServicesItem[] {
     return this.items.filter((item) => item.kind === 'steps');
+  }
+
+  get universes(): Universe[] {
+    return this._universes;
   }
 
   find(kind: string, partner_id: string, item_type: string): ServicesItem | null {
@@ -386,6 +468,31 @@ export class Services {
       terms: terms,
       services: filteredServices,
     };
+  }
+
+  hasAnyUniverses(): boolean {
+    return this.universes.length > 0;
+  }
+
+  findUniverse(id: string): Universe | null {
+    const found = this.universes.filter((universe) => universe.id === id);
+    if (found.length === 0) {
+      console.log(`Can not find Universe ${id}: no result`);
+      return null;
+    }
+    if (found.length > 1) {
+      console.log(`Can not find Universe ${id}: many results`);
+      return null;
+    }
+    return found[0];
+  }
+
+  getCatalogForUniverse(universe_id: string): ServicesItem[] {
+    return this.catalog.filter((item) => item.universes.includes(universe_id));
+  }
+
+  getStepsForUniverse(universe_id: string): ServicesItem[] {
+    return this.steps.filter((item) => item.universes.includes(universe_id));
   }
 }
 

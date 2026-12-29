@@ -24,7 +24,7 @@ describe('/+page.svelte', () => {
   describe('should display themes according to user preferences', async () => {
     test('no theme in preferences', async () => {
       // Given
-      const preferences = new Preferences([], [], []);
+      const preferences = new Preferences([], [], [], []);
       const newMockUserIdentity = JSON.parse(JSON.stringify(mockUserIdentity));
       newMockUserIdentity.preferences = preferences;
       localStorage.setItem('user_identity', JSON.stringify(newMockUserIdentity));
@@ -41,7 +41,7 @@ describe('/+page.svelte', () => {
     });
     test('with themes in preferences', async () => {
       // Given
-      const preferences = new Preferences([], [], ['school-holiday', 'other']);
+      const preferences = new Preferences([], [], ['school-holiday', 'other'], []);
       const newMockUserIdentity = JSON.parse(JSON.stringify(mockUserIdentity));
       newMockUserIdentity.preferences = preferences;
       localStorage.setItem('user_identity', JSON.stringify(newMockUserIdentity));
@@ -64,7 +64,7 @@ describe('/+page.svelte', () => {
   describe('Theme toggle', () => {
     test('should enable theme when user toggles on', async () => {
       // Given
-      const preferences = new Preferences([], [], ['school-holiday', 'other']);
+      const preferences = new Preferences([], [], ['school-holiday', 'other'], []);
       const newMockUserIdentity = JSON.parse(JSON.stringify(mockUserIdentity));
       newMockUserIdentity.preferences = preferences;
       localStorage.setItem('user_identity', JSON.stringify(newMockUserIdentity));
@@ -89,7 +89,7 @@ describe('/+page.svelte', () => {
     });
     test('should disable theme when user toggles off', async () => {
       // Given
-      const preferences = new Preferences([], [], ['school-holiday', 'other']);
+      const preferences = new Preferences([], [], ['school-holiday', 'other'], []);
       const newMockUserIdentity = JSON.parse(JSON.stringify(mockUserIdentity));
       newMockUserIdentity.preferences = preferences;
       localStorage.setItem('user_identity', JSON.stringify(newMockUserIdentity));
@@ -114,7 +114,7 @@ describe('/+page.svelte', () => {
   describe('Clear action', () => {
     test('should clear themes in preferences', async () => {
       // Given
-      const preferences = new Preferences([], [], ['school-holiday', 'other']);
+      const preferences = new Preferences([], [], ['school-holiday', 'other'], []);
       const newMockUserIdentity = JSON.parse(JSON.stringify(mockUserIdentity));
       newMockUserIdentity.preferences = preferences;
       localStorage.setItem('user_identity', JSON.stringify(newMockUserIdentity));

@@ -4,6 +4,8 @@
 {% block content %}
   <h1>Gestion du catalogue de démarches</h1>
 
+  <a href="{% url 'agent-admin:manage:list-universes' %}" class="fr-link">Gestion des univers</a>
+
   <div class="fr-tabs">
     <ul class="fr-tabs__list" role="tablist" aria-label="Onglets des listes d’agents">
       <li role="presentation">
@@ -29,6 +31,11 @@
                         {{ service.title }}
                         <br />
                         <span class="fr-text--xs">{{ service.service_name }}</span>
+                      </td>
+                      <td>
+                        {% for universe in service.universes.all|dictsort:"title" %}
+                          {{ universe }}{% if not forloop.last %}, {% endif %}
+                        {% endfor %}
                       </td>
                       <td>
                         <a href="{% url 'agent-admin:manage:edit-service' service.id %}" class="fr-link"><span class="fr-text--xs">modifier</span></a>
@@ -83,6 +90,11 @@
                         <span class="{{ service.icon }}"></span> {{ service.title }}
                         <br />
                         <span class="fr-text--xs">{{ service.service_name }}</span>
+                      </td>
+                      <td>
+                        {% for universe in service.universes.all|dictsort:"title" %}
+                          {{ universe }}{% if not forloop.last %}, {% endif %}
+                        {% endfor %}
                       </td>
                       <td>
                         <a href="{% url 'agent-admin:manage:edit-service' service.id %}" class="fr-link"><span class="fr-text--xs">modifier</span></a>

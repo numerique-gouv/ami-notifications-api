@@ -25,6 +25,17 @@ def audit(action, author, extra_data):
             extra_data[f"{key}_item_type"] = extra_data[key].item_type
             del extra_data[key]
 
+    for key in ["organism", "old_organism_values"]:
+        if key in extra_data:
+            extra_data[f"{key}_title"] = extra_data[key].title
+            extra_data["universe"] = extra_data[key].universe
+            del extra_data[key]
+
+    for key in ["universe", "old_universe_values"]:
+        if key in extra_data:
+            extra_data[f"{key}_slug"] = extra_data[key].slug
+            del extra_data[key]
+
     for key in ["checklist", "old_checklist_values"]:
         if key in extra_data:
             extra_data[f"{key}_partner_id"] = extra_data[key].partner.slug

@@ -80,10 +80,5 @@
         color: var(--text-active-blue-france);
       }
     }
-    &:last-child::before {
-      box-shadow:
-        0 -1px 0 0 var(--border-default-grey),
-        inset 0 -1px 0 0 var(--border-default-grey);
-    }
   }
 </style>

@@ -4,9 +4,10 @@ import * as AMINavigationMethods from '$lib/ami-navigation';
 import * as followupMethods from '$lib/followup';
 import { Followup } from '$lib/followup';
 import * as servicesMethods from '$lib/services';
-import { Services, ServicesItem } from '$lib/services';
+import { Services, ServicesItem, Universe } from '$lib/services';
+import { Preferences } from '$lib/state/preferences';
 import { userStore } from '$lib/state/User.svelte';
-import { mockUserInfo } from '$tests/utils';
+import { mockUserIdentity, mockUserInfo, waitAfterSkeleton } from '$tests/utils';
 import Page from './+page.svelte';
 
 describe('/+page.svelte', () => {
@@ -41,6 +42,68 @@ describe('/+page.svelte', () => {
     // Then
     expect(document.querySelector('.skeleton')).not.toBeNull();
   });
+  describe('Should display universes according to user preferences', async () => {
+    test('no universe', async () => {
+      await userStore.login(mockUserInfo);
+      const services = new Services();
+      vi.spyOn(servicesMethods, 'buildServices').mockResolvedValue(services);
+
+      // When
+      render(Page);
+      await waitAfterSkeleton();
+
+      // Then
+      expect(screen.queryByTestId('universes')).toBeNull();
+      expect(screen.queryByTestId('set-universes')).toBeNull();
+      expect(screen.queryByTestId('init-universes')).toBeNull();
+    });
+    test('no universe in preferences', async () => {
+      // Given
+      const preferences = new Preferences([], [], [], []);
+      const newMockUserIdentity = JSON.parse(JSON.stringify(mockUserIdentity));
+      newMockUserIdentity.preferences = preferences;
+      localStorage.setItem('user_identity', JSON.stringify(newMockUserIdentity));
+      await userStore.login(newMockUserIdentity);
+      const services = new Services();
+      vi.spyOn(services, 'universes', 'get').mockReturnValue([
+        new Universe('universe-1', 'Univers 1', 'picto-1', []),
+        new Universe('universe-2', 'Univers 2', 'picto-2', []),
+      ]);
+      vi.spyOn(servicesMethods, 'buildServices').mockResolvedValue(services);
+
+      // When
+      render(Page);
+      await waitAfterSkeleton();
+
+      // Then
+      expect(screen.queryByTestId('universes')).toBeNull();
+      expect(screen.getByTestId('set-universes')).toBeDisabled();
+      expect(screen.queryByTestId('init-universes')).not.toBeNull();
+    });
+    test('with universes in preferences', async () => {
+      // Given
+      const preferences = new Preferences([], [], [], ['universe-1', 'other']);
+      const newMockUserIdentity = JSON.parse(JSON.stringify(mockUserIdentity));
+      newMockUserIdentity.preferences = preferences;
+      localStorage.setItem('user_identity', JSON.stringify(newMockUserIdentity));
+      await userStore.login(newMockUserIdentity);
+      const services = new Services();
+      vi.spyOn(services, 'universes', 'get').mockReturnValue([
+        new Universe('universe-1', 'Univers 1', 'picto-1', []),
+        new Universe('universe-2', 'Univers 2', 'picto-2', []),
+      ]);
+      vi.spyOn(servicesMethods, 'buildServices').mockResolvedValue(services);
+
+      // When
+      render(Page);
+      await waitAfterSkeleton();
+
+      // Then
+      expect(screen.getByTestId('universes')).toHaveTextContent('Univers 1');
+      expect(screen.getByTestId('set-universes')).toBeEnabled();
+      expect(screen.queryByTestId('init-universes')).toBeNull();
+    });
+  });
   test('Should display services', async () => {
     // Given
     await userStore.login(mockUserInfo);
@@ -55,6 +118,7 @@ describe('/+page.svelte', () => {
         'Vous partez en vacances ? **Securisez votre logement.**',
         'http://external-url',
         'icon',
+        [],
         true
       ),
     ]);
@@ -68,6 +132,7 @@ describe('/+page.svelte', () => {
         'Vous partez en vacances ? **Securisez votre logement.**',
         'http://external-url',
         'icon',
+        [],
         true
       ),
     ]);
@@ -81,6 +146,7 @@ describe('/+page.svelte', () => {
         'Vous partez en vacances ? **Securisez votre logement.**',
         'http://external-url',
         'icon',
+        [],
         true
       ),
     ]);
@@ -125,6 +191,7 @@ describe('/+page.svelte', () => {
             'Vous partez en vacances ? **Securisez votre logement.**',
             'http://external-url',
             'icon',
+            [],
             false
           ),
         ]);
@@ -166,6 +233,7 @@ describe('/+page.svelte', () => {
             'Vous partez en vacances ? **Securisez votre logement.**',
             'http://external-url',
             'icon',
+            [],
             true
           ),
         ]);
@@ -209,6 +277,7 @@ describe('/+page.svelte', () => {
             'Vous partez en vacances ? **Securisez votre logement.**',
             'http://external-url',
             'icon',
+            [],
             true
           ),
         ]);
@@ -244,6 +313,7 @@ describe('/+page.svelte', () => {
                 'Vous partez en vacances ? **Securisez votre logement.**',
                 'http://external-url',
                 'icon',
+                [],
                 true
               ),
             ]);
@@ -286,6 +356,7 @@ describe('/+page.svelte', () => {
                 'Vous partez en vacances ? **Securisez votre logement.**',
                 'http://external-url',
                 'icon',
+                [],
                 false
               ),
             ]);
@@ -330,6 +401,7 @@ describe('/+page.svelte', () => {
                 'Vous partez en vacances ? **Securisez votre logement.**',
                 'http://external-url',
                 'icon',
+                [],
                 true
               ),
             ]);
@@ -379,6 +451,7 @@ describe('/+page.svelte', () => {
           'Vous partez en vacances ? **Securisez votre logement.**',
           'http://external-url',
           'icon',
+          [],
           false
         ),
       ]);
@@ -420,6 +493,7 @@ describe('/+page.svelte', () => {
           'Vous partez en vacances ? **Securisez votre logement.**',
           'http://external-url',
           'icon',
+          [],
           true
         ),
       ]);
@@ -463,6 +537,7 @@ describe('/+page.svelte', () => {
           'Vous partez en vacances ? **Securisez votre logement.**',
           'http://external-url',
           'icon',
+          [],
           false
         ),
       ]);
@@ -504,6 +579,7 @@ describe('/+page.svelte', () => {
           'Vous partez en vacances ? **Securisez votre logement.**',
           'http://external-url',
           'icon',
+          [],
           true
         ),
       ]);

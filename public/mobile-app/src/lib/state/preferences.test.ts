@@ -12,7 +12,12 @@ describe('/preferences.ts', () => {
     describe('fromJSON', () => {
       test('should init with values - empty values', async () => {
         // Given
-        const preferences_data = { _zones: [], _addresses: [], _themes: [] };
+        const preferences_data = {
+          _zones: [],
+          _addresses: [],
+          _themes: [],
+          _universes: [],
+        };
 
         // When
         const preferences = Preferences.fromJSON(preferences_data);
@@ -22,6 +27,7 @@ describe('/preferences.ts', () => {
         expect(preferences.zones).toEqual([]);
         expect(preferences.addresses).toEqual([]);
         expect(preferences.themes).toEqual([]);
+        expect(preferences.universes).toEqual([]);
       });
       test('should init with values - not empty values', async () => {
         // Given
@@ -31,6 +37,7 @@ describe('/preferences.ts', () => {
           _zones: ['Zone A', 'Martinique'],
           _addresses: [address1, address2],
           _themes: ['school-holidays', 'other'],
+          _universes: ['foobar', 'other'],
         };
 
         // When
@@ -41,6 +48,7 @@ describe('/preferences.ts', () => {
         expect(preferences.zones).toEqual(['Zone A', 'Martinique']);
         expect(preferences.addresses).toEqual([address1, address2]);
         expect(preferences.themes).toEqual(['school-holidays', 'other']);
+        expect(preferences.universes).toEqual(['foobar', 'other']);
       });
     });
 
@@ -54,6 +62,7 @@ describe('/preferences.ts', () => {
         expect(preferences.zones).toEqual(['Zone A', 'Zone B', 'Zone C', 'Corse']);
         expect(preferences.addresses).toEqual([]);
         expect(preferences.themes).toEqual([]);
+        expect(preferences.universes).toEqual([]);
       });
       test('with address in hexagone: should init zones with A, B, C and Corse', async () => {
         // Given
@@ -74,6 +83,7 @@ describe('/preferences.ts', () => {
         expect(preferences.zones).toEqual(['Zone A', 'Zone B', 'Zone C', 'Corse']);
         expect(preferences.addresses).toEqual([]);
         expect(preferences.themes).toEqual([]);
+        expect(preferences.universes).toEqual([]);
       });
       test('with address in Corse: should init zones with A, B, C and Corse', async () => {
         // Given
@@ -94,6 +104,7 @@ describe('/preferences.ts', () => {
         expect(preferences.zones).toEqual(['Zone A', 'Zone B', 'Zone C', 'Corse']);
         expect(preferences.addresses).toEqual([]);
         expect(preferences.themes).toEqual([]);
+        expect(preferences.universes).toEqual([]);
       });
       test('with address out of hexagone and Corse: should init zones with the corresponding zone', async () => {
         // Given
@@ -114,6 +125,7 @@ describe('/preferences.ts', () => {
         expect(preferences.zones).toEqual(['Réunion']);
         expect(preferences.addresses).toEqual([]);
         expect(preferences.themes).toEqual([]);
+        expect(preferences.universes).toEqual([]);
       });
     });
 
@@ -131,7 +143,7 @@ describe('/preferences.ts', () => {
           emoji: 'foo',
           url: null,
         } as APIAgendaItem;
-        const preferences = new Preferences(['Zone A', 'Zone C'], [], []);
+        const preferences = new Preferences(['Zone A', 'Zone C'], [], [], []);
 
         // When
         const result = preferences.isSchoolHolidayConcernedByZones(item);
@@ -152,7 +164,7 @@ describe('/preferences.ts', () => {
           emoji: 'foo',
           url: null,
         } as APIAgendaItem;
-        const preferences = new Preferences(['Zone C', 'Corse'], [], []);
+        const preferences = new Preferences(['Zone C', 'Corse'], [], [], []);
 
         // When
         const result = preferences.isSchoolHolidayConcernedByZones(item);
@@ -173,7 +185,7 @@ describe('/preferences.ts', () => {
           emoji: 'foo',
           url: null,
         } as APIAgendaItem;
-        const preferences = new Preferences([], [], []);
+        const preferences = new Preferences([], [], [], []);
 
         // When
         const result = preferences.isSchoolHolidayConcernedByZones(item);
@@ -194,7 +206,7 @@ describe('/preferences.ts', () => {
           emoji: 'foo',
           url: null,
         } as APIAgendaItem;
-        const preferences = new Preferences(['Zone C', 'Corse'], [], []);
+        const preferences = new Preferences(['Zone C', 'Corse'], [], [], []);
 
         // When
         const result = preferences.isSchoolHolidayConcernedByZones(item);
@@ -218,7 +230,7 @@ describe('/preferences.ts', () => {
           emoji: 'foo',
           url: null,
         } as APIAgendaItem;
-        const preferences = new Preferences(['Zone A', 'Zone C'], [], []);
+        const preferences = new Preferences(['Zone A', 'Zone C'], [], [], []);
 
         // When
         const result = preferences.getSchoolHolidayDescription(item, undefined);
@@ -239,7 +251,7 @@ describe('/preferences.ts', () => {
           emoji: 'foo',
           url: null,
         } as APIAgendaItem;
-        const preferences = new Preferences(['Zone A', 'Zone C'], [], []);
+        const preferences = new Preferences(['Zone A', 'Zone C'], [], [], []);
 
         // When
         const result = preferences.getSchoolHolidayDescription(item, undefined);
@@ -260,7 +272,7 @@ describe('/preferences.ts', () => {
           emoji: 'foo',
           url: null,
         } as APIAgendaItem;
-        const preferences = new Preferences(['Zone A', 'Zone C'], [], []);
+        const preferences = new Preferences(['Zone A', 'Zone C'], [], [], []);
         const userAddress = new Address('Paris', '', '', 'Paris', 'Paris', '75000');
 
         // When
@@ -301,6 +313,7 @@ describe('/preferences.ts', () => {
         const preferences = new Preferences(
           ['Zone A', 'Zone C'],
           [address1, address2],
+          [],
           []
         );
 
@@ -344,6 +357,7 @@ describe('/preferences.ts', () => {
         const preferences = new Preferences(
           ['Zone A', 'Zone B', 'Zone C', 'Corse', 'Réunion'],
           [address1, address2, address3, address4],
+          [],
           []
         );
         const userAddress = new Address('Paris', '', '', 'Paris', 'Paris', '75000');
@@ -390,6 +404,7 @@ describe('/preferences.ts', () => {
         const preferences = new Preferences(
           ['Zone A', 'Zone B', 'Zone C', 'Corse'],
           [address1, address2, address3, address4],
+          [],
           []
         );
         const userAddress = new Address('Paris', '', '', 'Paris', 'Paris', '75000');
@@ -413,7 +428,7 @@ describe('/preferences.ts', () => {
           emoji: 'foo',
           url: null,
         } as APIAgendaItem;
-        const preferences = new Preferences(['Zone C', 'Corse'], [], []);
+        const preferences = new Preferences(['Zone C', 'Corse'], [], [], []);
 
         // When
         const result = preferences.getSchoolHolidayDescription(item, undefined);
@@ -434,7 +449,7 @@ describe('/preferences.ts', () => {
           emoji: 'foo',
           url: null,
         } as APIAgendaItem;
-        const preferences = new Preferences([], [], []);
+        const preferences = new Preferences([], [], [], []);
 
         // When
         const result = preferences.getSchoolHolidayDescription(item, undefined);
@@ -455,7 +470,7 @@ describe('/preferences.ts', () => {
           emoji: 'foo',
           url: null,
         } as APIAgendaItem;
-        const preferences = new Preferences(['Zone C', 'Corse'], [], []);
+        const preferences = new Preferences(['Zone C', 'Corse'], [], [], []);
 
         // When
         const result = preferences.getSchoolHolidayDescription(item, undefined);
@@ -476,7 +491,7 @@ describe('/preferences.ts', () => {
           '',
           new Date()
         );
-        const preferences = new Preferences([], [], ['school-holiday', 'other']);
+        const preferences = new Preferences([], [], ['school-holiday', 'other'], []);
 
         // When
         const result = preferences.isAgendaItemConcernedByThemes(item);
@@ -494,7 +509,7 @@ describe('/preferences.ts', () => {
           '',
           new Date()
         );
-        const preferences = new Preferences([], [], ['public-holiday', 'other']);
+        const preferences = new Preferences([], [], ['public-holiday', 'other'], []);
 
         // When
         const result = preferences.isAgendaItemConcernedByThemes(item);
@@ -512,7 +527,7 @@ describe('/preferences.ts', () => {
           '',
           new Date()
         );
-        const preferences = new Preferences([], [], []);
+        const preferences = new Preferences([], [], [], []);
 
         // When
         const result = preferences.isAgendaItemConcernedByThemes(item);
@@ -523,7 +538,7 @@ describe('/preferences.ts', () => {
       test('should return false as item kinds are empty', async () => {
         // Given
         const item = new AgendaItem('fake-id', [], 'Holiday foo', '', '', new Date());
-        const preferences = new Preferences([], [], ['other']);
+        const preferences = new Preferences([], [], ['other'], []);
 
         // When
         const result = preferences.isAgendaItemConcernedByThemes(item);
@@ -536,9 +551,9 @@ describe('/preferences.ts', () => {
     describe('addZone', () => {
       test('should add zone', async () => {
         // Given
-        const preferences1 = new Preferences([], [], []);
-        const preferences2 = new Preferences(['Foo'], [], []);
-        const preferences3 = new Preferences(['Foo', 'Bar'], [], []);
+        const preferences1 = new Preferences([], [], [], []);
+        const preferences2 = new Preferences(['Foo'], [], [], []);
+        const preferences3 = new Preferences(['Foo', 'Bar'], [], [], []);
         const trackZoneSpy = vi
           .spyOn(matomoMethods, 'trackZone')
           .mockResolvedValue(undefined);
@@ -561,9 +576,9 @@ describe('/preferences.ts', () => {
     describe('removeZone', () => {
       test('should remove zone', async () => {
         // Given
-        const preferences1 = new Preferences([], [], []);
-        const preferences2 = new Preferences(['Foo'], [], []);
-        const preferences3 = new Preferences(['Foo', 'Bar'], [], []);
+        const preferences1 = new Preferences([], [], [], []);
+        const preferences2 = new Preferences(['Foo'], [], [], []);
+        const preferences3 = new Preferences(['Foo', 'Bar'], [], [], []);
         const trackZoneSpy = vi
           .spyOn(matomoMethods, 'trackZone')
           .mockResolvedValue(undefined);
@@ -617,20 +632,23 @@ describe('/preferences.ts', () => {
           '3 Rue de Paris',
           '97400'
         );
-        const preferences1 = new Preferences([], [], []);
+        const preferences1 = new Preferences([], [], [], []);
         const preferences2 = new Preferences(
           ['Zone A', 'Zone B', 'Zone C'],
           [address1, address2],
+          [],
           []
         );
         const preferences3 = new Preferences(
           ['Zone A', 'Zone B', 'Zone C', 'Réunion'],
           [address1, address2],
+          [],
           []
         );
         const preferences4 = new Preferences(
           ['Zone A', 'Zone B', 'Zone C', 'Réunion'],
           [address1, address2, address3bis],
+          [],
           []
         );
         const trackZoneSpy = vi
@@ -701,25 +719,29 @@ describe('/preferences.ts', () => {
           '',
           '97460'
         );
-        const preferences1 = new Preferences([], [], []);
+        const preferences1 = new Preferences([], [], [], []);
         const preferences2 = new Preferences(
           ['Zone A', 'Zone B', 'Zone C'],
           [address1, address2],
+          [],
           []
         );
         const preferences3 = new Preferences(
           ['Zone A', 'Zone B', 'Zone C', 'Réunion'],
           [address1, address2],
+          [],
           []
         );
         const preferences4 = new Preferences(
           ['Zone A', 'Zone B', 'Zone C', 'Réunion'],
           [address1, address2, address3bis],
+          [],
           []
         );
         const preferences5 = new Preferences(
           ['Zone A', 'Zone B', 'Zone C', 'Réunion'],
           [address1, address2, address3bis, address4],
+          [],
           []
         );
         const trackZoneSpy = vi
@@ -767,10 +789,11 @@ describe('/preferences.ts', () => {
           'Bastia',
           '20200'
         );
-        const preferences1 = new Preferences([], [], []);
+        const preferences1 = new Preferences([], [], [], []);
         const preferences2 = new Preferences(
           ['Zone A', 'Zone B', 'Zone C'],
           [address1, address2],
+          [],
           []
         );
 
@@ -792,11 +815,11 @@ describe('/preferences.ts', () => {
     });
 
     describe('addTheme', () => {
-      test('should add thele', async () => {
+      test('should add theme', async () => {
         // Given
-        const preferences1 = new Preferences([], [], []);
-        const preferences2 = new Preferences([], [], ['other']);
-        const preferences3 = new Preferences([], [], ['other', 'citizenship']);
+        const preferences1 = new Preferences([], [], [], []);
+        const preferences2 = new Preferences([], [], ['other'], []);
+        const preferences3 = new Preferences([], [], ['other', 'citizenship'], []);
 
         // When
         preferences1.addTheme('citizenship');
@@ -813,9 +836,9 @@ describe('/preferences.ts', () => {
     describe('removeTheme', () => {
       test('should remove theme', async () => {
         // Given
-        const preferences1 = new Preferences([], [], []);
-        const preferences2 = new Preferences([], [], ['other']);
-        const preferences3 = new Preferences([], [], ['other', 'citizenship']);
+        const preferences1 = new Preferences([], [], [], []);
+        const preferences2 = new Preferences([], [], ['other'], []);
+        const preferences3 = new Preferences([], [], ['other', 'citizenship'], []);
 
         // When
         preferences1.removeTheme('citizenship');
@@ -832,8 +855,8 @@ describe('/preferences.ts', () => {
     describe('clearThemes', () => {
       test('should clear themes', async () => {
         // Given
-        const preferences1 = new Preferences([], [], []);
-        const preferences2 = new Preferences([], [], ['other', 'citizenship']);
+        const preferences1 = new Preferences([], [], [], []);
+        const preferences2 = new Preferences([], [], ['other', 'citizenship'], []);
 
         // When
         preferences1.clearThemes();
@@ -845,10 +868,48 @@ describe('/preferences.ts', () => {
       });
     });
 
+    describe('addUniverse', () => {
+      test('should add universe', async () => {
+        // Given
+        const preferences1 = new Preferences([], [], [], []);
+        const preferences2 = new Preferences([], [], [], ['other']);
+        const preferences3 = new Preferences([], [], [], ['other', 'foobar']);
+
+        // When
+        preferences1.addUniverse('foobar');
+        preferences2.addUniverse('foobar');
+        preferences3.addUniverse('foobar');
+
+        // Then
+        expect(preferences1.universes).toEqual(['foobar']);
+        expect(preferences2.universes).toEqual(['other', 'foobar']);
+        expect(preferences3.universes).toEqual(['other', 'foobar']);
+      });
+    });
+
+    describe('removeUniverse', () => {
+      test('should remove universe', async () => {
+        // Given
+        const preferences1 = new Preferences([], [], [], []);
+        const preferences2 = new Preferences([], [], [], ['other']);
+        const preferences3 = new Preferences([], [], [], ['other', 'foobar']);
+
+        // When
+        preferences1.removeUniverse('foobar');
+        preferences2.removeUniverse('foobar');
+        preferences3.removeUniverse('foobar');
+
+        // Then
+        expect(preferences1.universes).toEqual([]);
+        expect(preferences2.universes).toEqual(['other']);
+        expect(preferences3.universes).toEqual(['other']);
+      });
+    });
+
     describe('getZoneInfos', () => {
       test('user has no address and no preferences', async () => {
         // Given
-        const preferences = new Preferences([], [], []);
+        const preferences = new Preferences([], [], [], []);
 
         // When
         const result = preferences.getZoneInfos(undefined);
@@ -924,7 +985,7 @@ describe('/preferences.ts', () => {
       });
       test('user has preferences but no address', async () => {
         // Given
-        const preferences = new Preferences(['Zone A', 'Zone B'], [], []);
+        const preferences = new Preferences(['Zone A', 'Zone B'], [], [], []);
 
         // When
         const result = preferences.getZoneInfos(undefined);
@@ -1035,6 +1096,7 @@ describe('/preferences.ts', () => {
         const preferences = new Preferences(
           ['Zone A', 'Zone B', 'Zone C'],
           [address1, address2, address4],
+          [],
           []
         );
 

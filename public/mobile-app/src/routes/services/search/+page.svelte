@@ -112,7 +112,7 @@
               </div>
             {:else}
               {#if searchResult.services.length > 0}
-                <nav class="fr-sidemenu cfsi-sidemenu fr-mb-3w fr-mx-0">
+                <nav class="fr-sidemenu am-sidemenu fr-mb-3w fr-mx-0">
                   <div class="fr-sidemenu__inner">
                     <ul class="fr-sidemenu__list" data-testid="search-result">
                       {#each searchResult.services as service, index}
@@ -191,9 +191,6 @@
     }
 
     .fr-sidemenu {
-      box-shadow:
-        inset 0 -1px 0 0 var(--border-default-grey),
-        inset 0 0 0 0 var(--border-default-grey);
       .fr-sidemenu__btn {
         min-height: 4.5rem;
 

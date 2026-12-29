@@ -47,7 +47,7 @@ describe('/auto-promo.ts', () => {
             'Gagnez du temps',
             'En utilisant vos données administratives',
             '',
-            'contract.svg',
+            'document/contract',
             'PersonalDataConsentModal'
           )
         )
@@ -81,7 +81,7 @@ describe('/auto-promo.ts', () => {
             'Renseignez votre adresse',
             'Gagnez du temps en la renseignant une seule fois',
             '/#/profile/addresses/edit-address',
-            'house.svg',
+            'buildings/house',
             null
           )
         )
@@ -123,7 +123,7 @@ describe('/auto-promo.ts', () => {
             'Renseignez votre adresse',
             'Gagnez du temps en la renseignant une seule fois',
             '/#/profile/addresses/edit-address',
-            'house.svg',
+            'buildings/house',
             null
           )
         )
@@ -135,7 +135,7 @@ describe('/auto-promo.ts', () => {
             'Opération Tranquillité Vacances',
             'Protégez votre domicile pendant votre absence',
             '/#/services/service/psl/OperationTranquilliteVacances?date=2026-01-17',
-            'luggage.svg',
+            'map/luggage',
             null
           )
         )
@@ -178,7 +178,7 @@ describe('/auto-promo.ts', () => {
             'Renseignez votre adresse',
             'Gagnez du temps en la renseignant une seule fois',
             '/#/profile/addresses/edit-address',
-            'house.svg',
+            'buildings/house',
             null
           )
         )
@@ -243,7 +243,7 @@ describe('/auto-promo.ts', () => {
             'Opération Tranquillité Vacances',
             'Protégez votre domicile pendant votre absence',
             '/#/services/service/psl/OperationTranquilliteVacances?date=2026-01-17',
-            'luggage.svg',
+            'map/luggage',
             null
           )
         )

@@ -10,20 +10,33 @@
   import ServicesItemModal from '$lib/components/modal/ServicesItemModal.svelte';
   import Navigation from '$lib/components/Navigation.svelte';
   import ServicesItem from '$lib/components/ServicesItem.svelte';
+  import SideMenu from '$lib/components/SideMenu.svelte';
   import ServicesSkeleton from '$lib/components/skeletons/ServicesSkeleton.svelte';
   import type { Followup } from '$lib/followup';
   import { buildFollowup } from '$lib/followup';
   import type { ServicesItem as Item, Services } from '$lib/services';
   import { buildServices } from '$lib/services';
+  import type { SideMenuItem } from '$lib/side-menu';
   import { skeletonDebugDelay } from '$lib/skeleton';
   import { userStore } from '$lib/state/User.svelte';
 
   let services: Services | null = $state(null);
   let followup: Followup | null = $state(null);
+  let universesEntries: SideMenuItem[] = $state([]);
 
   const waitForPageData = async () => {
     await skeletonDebugDelay();
     [followup, services] = await Promise.all([buildFollowup(), buildServices()]);
+    services.universes.forEach((universe) => {
+      if (userStore.connected?.identity.preferences.universes.includes(universe.id)) {
+        universesEntries.push({
+          url: universe.url,
+          title: universe.title,
+          pictogram: universe.pictogram,
+          id: universe.id,
+        });
+      }
+    });
   };
 
   onMount(async () => {
@@ -41,6 +54,10 @@
   const goToSearch = async () => {
     AMIGoto('/#/services/search');
   };
+
+  const goToUniversesPreferences = async () => {
+    AMIGoto('/#/preferences/universes');
+  };
 </script>
 
 <svelte:head>
@@ -51,7 +68,7 @@
 
 <div class="services">
   <div class="fr-pt-3w fr-px-2w services--title">
-    <h2 class="fr-mb-1w">Services</h2>
+    <h1 class="fr-h2 fr-mb-1w">Services</h1>
   </div>
 
   <form class="search-form fr-px-2w">
@@ -120,39 +137,75 @@
         tabindex="0"
       >
         <div class="services--container" data-testid="services">
-          <div class="preferences-content-container">
-            <nav
-              class="fr-sidemenu services-sidemenu"
-              aria-labelledby="fr-sidemenu-title"
-            >
-              <div class="fr-sidemenu__inner">
-                <div id="fr-sidemenu-wrapper">
-                  <ul class="fr-sidemenu__list">
-                    {#if services && services.catalog.length}
-                      {#each services.catalog as item, i}
-                        <ServicesItem
-                          item={item}
-                          hasNonArchivedItems={followup?.hasNonArchivedItems(item.partner_id, item.item_type) || false}
-                          goToService={(item) => goToService(item)}
-                          index="services-items-{i}"
-                        />
-                        <ServicesItemModal item={item} index="services-items-{i}" />
-                      {/each}
-                    {/if}
-                  </ul>
-                </div>
+          {#if services && services.hasAnyUniverses()}
+            <div class="am-univers-flex-btw">
+              <h2 class="fr-h5 fr-mb-0">Pour moi</h2>
+              <div class="universes-set">
+                <button
+                  type="button"
+                  class="fr-btn fr-btn--tertiary fr-icon-settings-3-line fr-btn--icon-left"
+                  onclick={goToUniversesPreferences}
+                  data-testid="set-universes"
+                  aria-label="Choisir mes univers"
+                  disabled={!universesEntries.length}
+                >
+                  Gérer
+                </button>
               </div>
-            </nav>
-            {#if PUBLIC_SP_SEARCH_URL}
-              <button
-                type="button"
-                class="fr-btn fr-btn--secondary am-btn-w100"
-                onclick={()=> AMIGoto(PUBLIC_SP_SEARCH_URL)}
-              >
-                Voir toutes les démarches
-              </button>
+            </div>
+            {#if universesEntries.length}
+              <div data-testid="universes">
+                <SideMenu
+                  className="fr-mb-2w am-menu-univers"
+                  sideMenus={universesEntries}
+                />
+              </div>
+            {:else}
+              <div class="fr-mb-2w fr-pt-2w universes-init">
+                <button
+                  type="button"
+                  class="fr-btn fr-btn--lg fr-btn--secondary"
+                  onclick={goToUniversesPreferences}
+                  data-testid="init-universes"
+                  aria-label="Choisir mes univers"
+                >
+                  Préciser ma situation
+                </button>
+              </div>
             {/if}
-          </div>
+            <h2 class="fr-h5 fr-mb-0">Pour tout le monde</h2>
+          {/if}
+          <nav
+            class="fr-sidemenu am-sidemenu services-sidemenu"
+            aria-labelledby="fr-sidemenu-title"
+          >
+            <div class="fr-sidemenu__inner">
+              <div id="fr-sidemenu-wrapper">
+                <ul class="fr-sidemenu__list">
+                  {#if services && services.catalog.length}
+                    {#each services.catalog as item, i}
+                      <ServicesItem
+                        item={item}
+                        hasNonArchivedItems={followup?.hasNonArchivedItems(item.partner_id, item.item_type) || false}
+                        goToService={(item) => goToService(item)}
+                        index="services-items-{i}"
+                      />
+                      <ServicesItemModal item={item} index="services-items-{i}" />
+                    {/each}
+                  {/if}
+                </ul>
+              </div>
+            </div>
+          </nav>
+          {#if PUBLIC_SP_SEARCH_URL}
+            <button
+              type="button"
+              class="fr-btn fr-btn--secondary am-btn-w100"
+              onclick={()=> AMIGoto(PUBLIC_SP_SEARCH_URL)}
+            >
+              Voir toutes les démarches
+            </button>
+          {/if}
         </div>
       </div>
       <div
@@ -192,7 +245,7 @@
 
         <h2 class="fr-h5 fr-mb-1w">Comment faire si ... ?</h2>
 
-        <nav class="fr-sidemenu cfsi-sidemenu fr-mb-3w fr-mx-0">
+        <nav class="fr-sidemenu am-sidemenu cfsi-sidemenu fr-mb-3w fr-mx-0">
           <div class="fr-sidemenu__inner">
             <ul class="fr-sidemenu__list" data-testid="steps">
               {#if services && services.steps.length}
@@ -237,7 +290,6 @@
   .services {
     margin-bottom: 68px;
     .fr-sidemenu.services-sidemenu {
-      box-shadow: none;
       margin: 0 0 2rem;
     }
 
@@ -288,26 +340,6 @@
       }
     }
 
-    .cfsi-sidemenu {
-      box-shadow:
-        inset 0 -1px 0 0 var(--border-default-grey),
-        inset 0 0 0 0 var(--border-default-grey);
-      .fr-sidemenu__btn {
-        min-height: 4.5rem;
-        padding: 1rem 0;
-
-        &:before {
-          margin-right: 0.5rem;
-        }
-      }
-
-      .icon {
-        position: absolute;
-        right: 0;
-        top: 50%;
-        transform: translateY(-50%);
-      }
-    }
     .search-form {
       position: relative;
       .fr-input {
@@ -323,6 +355,14 @@
         z-index: 5;
         color: var(--text-default-grey);
       }
+    }
+
+    /* univers */
+
+    .am-univers-flex-btw {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
   }
 </style>
